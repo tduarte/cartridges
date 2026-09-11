@@ -9,6 +9,7 @@ enough to drive one end to end without any launcher installed.
 
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tests import fixtures
 
@@ -101,6 +102,91 @@ class TestDesktop(fixtures.FixtureTestCase):
 
         ids = {game.game_id for game in desktop.get_games()}
         self.assertNotIn("desktop_waydroid.com.example.game", ids)
+
+
+class TestSourceHost(fixtures.FixtureTestCase):
+    """A broken source must not take the app down with it."""
+
+    def test_a_corrupt_database_yields_an_empty_source(self):
+        """`sqlite3.Error` is not an `OSError`, and this runs in `do_startup`."""
+        from cartridges.sources import CONFIG, Source, itch
+
+        db = CONFIG / "itch" / "db" / "butler.db"
+        db.parent.mkdir(parents=True, exist_ok=True)
+        db.write_bytes(b"not a database")
+
+        with (
+            fixtures.application(),
+            self.assertLogs("cartridges.sources", level="ERROR") as logs,
+        ):
+            source = Source(itch, 0)
+
+        self.assertEqual(source.get_n_items(), 0)
+        self.assertEqual(len(logs.records), 1)
+        self.assertIn("itch", logs.output[0])
+
+    def test_a_missing_launcher_is_not_an_error(self):
+        """Most users are missing most launchers; that is not worth an error."""
+        from cartridges.sources import Source, itch
+
+        with (
+            fixtures.application(),
+            self.assertNoLogs("cartridges.sources", level="INFO"),
+        ):
+            source = Source(itch, 0)
+
+        self.assertEqual(source.get_n_items(), 0)
+
+    def test_a_friendly_error_is_queued_for_the_user(self):
+        """Nothing can show a dialog yet; `do_activate` drains the queue."""
+        from cartridges import errors
+        from cartridges.errors import FriendlyError
+        from cartridges.sources import Source
+
+        class _Broken:
+            ID, NAME = "broken", "Broken"
+
+            @staticmethod
+            def get_games():
+                title, subtitle = "Broken", "Nothing to see here"
+                raise FriendlyError(title, subtitle)
+                yield  # pragma: no cover
+
+        self.addCleanup(errors.drain)
+        source = Source(_Broken, 0)  # pyright: ignore[reportArgumentType]
+
+        self.assertEqual(source.get_n_items(), 0)
+        queued = errors.drain()
+        self.assertEqual(len(queued), 1)
+        self.assertEqual(queued[0].title, "Broken")
+
+
+class TestDesktopPaths(fixtures.FixtureTestCase):
+    """The desktop source resolves its paths lazily."""
+
+    def test_no_desktop_directory(self):
+        """`get_user_special_dir` returns None when there is no desktop dir.
+
+        It used to be resolved at module import time, where `Path(None)` raised
+        before any source guard could see it -- and a source module that fails
+        to import takes down `do_startup`.
+        """
+        from gi.repository import GLib
+
+        from cartridges.sources import desktop
+
+        fixtures.desktop_entry(
+            _applications_dir() / "fixture-game.desktop",
+            Name="Fixture Game",
+            Exec="true",
+            Type="Application",
+            Categories="Game;",
+        )
+
+        with mock.patch.object(GLib, "get_user_special_dir", return_value=None):
+            ids = {game.game_id for game in desktop.get_games()}
+
+        self.assertIn("desktop_fixture-game", ids)
 
 
 if __name__ == "__main__":

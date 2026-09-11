@@ -8,12 +8,12 @@ Nothing here touches the user's real library: every path is derived from the
 run time rather than committed as a binary blob.
 """
 
-import gc
 import json
 import os
 import unittest
 from collections.abc import Generator
 from contextlib import contextmanager
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -144,6 +144,20 @@ def desktop_entry(path: Path, **keys: str) -> Path:
     return path
 
 
+@cache
+def _application() -> Gio.Application:
+    # One per process, deliberately. `register()` exports the app on the session
+    # bus, and the export only goes away when the object is finalized -- which
+    # a lingering reference anywhere (a captured traceback, for instance) can
+    # delay past the next test, where registering again fails outright.
+    app = Gio.Application(
+        application_id="page.kramo.Cartridges.Tests",
+        flags=Gio.ApplicationFlags.NON_UNIQUE,
+    )
+    app.register()
+    return app
+
+
 @contextmanager
 def application() -> Generator[Gio.Application]:
     """Register a bare `Gio.Application` and run a GLib-backed asyncio loop.
@@ -153,20 +167,10 @@ def application() -> Generator[Gio.Application]:
     `AttributeError`. This mirrors `cartridges/__main__.py` closely enough that
     they behave the way they do in the real app.
     """
-    app = Gio.Application(
-        application_id="page.kramo.Cartridges.Tests",
-        flags=Gio.ApplicationFlags.NON_UNIQUE,
-    )
-    app.register()
+    app = _application()
 
     with GLibEventLoopPolicy():
-        try:
-            yield app
-        finally:
-            # `Gio.Application.set_default()` rejects None through introspection;
-            # GApplication clears the default itself when it is finalized.
-            del app
-            gc.collect()
+        yield app
 
 
 class FixtureTestCase(unittest.TestCase):
