@@ -16,7 +16,7 @@ from typing import Final, Protocol, cast
 
 from gi.repository import Gio, GLib, GObject
 
-from cartridges import errors
+from cartridges import errors, games
 from cartridges.errors import FriendlyError
 from cartridges.games import Game
 
@@ -132,8 +132,23 @@ class Source(GObject.Object, Gio.ListModel[Game]):
         self.items_changed(pos, 0, 1)
 
     def _get_games(self, added: int) -> Generator[Game]:
+        # The one place a scan and the user's own state meet. Sources stay
+        # authoritative for which games exist; disk is authoritative for
+        # everything the user did to them.
+        stored = games.stored()
+
         for game in self._module.get_games():
+            first_seen = game.game_id not in stored
+            game.merge_stored(stored.get(game.game_id, {}))
+
+            # A source that knows when a game was installed keeps its own
+            # answer; otherwise the run that first sees it stamps now, and
+            # `save()` below is what stops that answer moving every launch.
             game.added = game.added or added
+
+            if first_seen:
+                game.save()
+
             yield game
 
 
