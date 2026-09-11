@@ -162,6 +162,36 @@ starts, because `dbus-daemon` reads it once to find activatable services; and it
 has to include `/usr/share`'s `mime` and `glycin-loaders`, or `GdkPixbuf` cannot
 recognise a `.tiff` cover and every result comes back without its icon.
 
+#### Never start a private bus that can activate services
+
+`tests/bus.sh` is sourced by both scripts and is the only place a bus is
+started. Its `private_bus` helper writes the config, re-runs the calling script
+on it, and then **checks that the machine's document portal is still mounted**,
+restarting it and failing the run if it is not. That check is the backstop; the
+config is the actual fix, and **it is a safety measure, not a convenience.**
+
+`dbus-run-session`'s stock configuration pulls in the standard session service
+directories. A private bus that can reach `/usr/share/dbus-1/services` starts
+a **second**
+`xdg-desktop-portal` the first time GTK asks one a question — and the document
+portal's FUSE mount at `$XDG_RUNTIME_DIR/doc` is **one fixed path shared by
+every bus on the machine**. When the private bus ends and that second instance
+exits, it unmounts the real session's, and **every Flatpak on the machine stops
+launching** — `flatpak run` bind-mounts that path. Recovery is
+`systemctl --user restart xdg-document-portal.service`.
+
+Narrowing `XDG_DATA_DIRS` does **not** prevent this. The `.service` files carry
+`SystemdService=`, so activation is handed to the user's own `systemd`, which
+has the real bus address in its environment. Only a config with no
+`<servicedir>` (`smoke.sh`) or exactly one (`search-provider.sh`, which needs
+its own service activatable and nothing else) contains it.
+
+So: **never run `dbus-run-session` by hand here.** If a check needs a bus, call
+`private_bus` from `tests/bus.sh` — that is what it is for, and it is what puts
+the portal back if any of this ever stops being enough. The symptom of getting
+it wrong used to be invisible — both harnesses passed — and it was the
+developer's desktop breaking half an hour later.
+
 ### Seeing what a change looks like
 
 Neither gate renders anything, and a design change has to be looked at. The way

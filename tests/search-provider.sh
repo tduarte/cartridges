@@ -21,6 +21,9 @@ root="$PWD"
 install="$root/_install"
 fixtures="$root/_fixtures/search-provider"
 
+# shellcheck source=tests/bus.sh
+. "$root/tests/bus.sh"
+
 [ -x "$install/libexec/cartridges-search-provider" ] || {
     echo "tests/search-provider.sh: not installed yet. Run tests/run.sh first." >&2
     exit 1
@@ -37,9 +40,6 @@ for shared in mime glycin-loaders; do
     [ -e "/usr/share/$shared" ] && ln -sfn "/usr/share/$shared" "$fixtures/data-dirs/$shared"
 done
 
-# Exported before the bus is started, not after: `dbus-daemon` reads
-# `XDG_DATA_DIRS` once, at startup, to find the `.service` files it can
-# activate. Setting it afterwards leaves the provider unactivatable.
 export HOME="$fixtures/home"
 export XDG_DATA_HOME="$fixtures/data"
 export XDG_CONFIG_HOME="$fixtures/config"
@@ -49,12 +49,11 @@ export GSETTINGS_SCHEMA_DIR="$install/share/glib-2.0/schemas"
 export GSETTINGS_BACKEND=memory
 export PYTHONPATH="$(echo "$install"/lib/python3.*/site-packages)${PYTHONPATH:+:$PYTHONPATH}"
 
-if [ -z "${CARTRIDGES_PRIVATE_BUS:-}" ]; then
-    # Re-enter once on a bus of our own. Without this the provider would claim
-    # its name on the developer's real session bus. The variable is what stops
-    # the re-entered run from doing it all over again.
-    exec dbus-run-session -- env CARTRIDGES_PRIVATE_BUS=1 "$0" "$@"
-fi
+# A bus that can activate exactly one thing: the provider, out of the install
+# prefix. Naming that one directory is both what makes activation real here --
+# the installed `.service` file is part of what this script tests -- and what
+# keeps it contained. See `tests/bus.sh`.
+private_bus "$fixtures/bus.conf" "$install/share/dbus-1/services" "$@"
 
 games="$XDG_DATA_HOME/cartridges/games"
 covers="$XDG_DATA_HOME/cartridges/covers"

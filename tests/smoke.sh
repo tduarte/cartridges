@@ -28,16 +28,23 @@ install="$root/_install"
 fixtures="$root/_fixtures"
 applog="$fixtures/cache/cartridges/logs/cartridges.log"
 
+# shellcheck source=tests/bus.sh
+. "$root/tests/bus.sh"
+
 [ -x "$install/bin/cartridges" ] || {
     echo "tests/smoke.sh: not installed yet. Run tests/run.sh first." >&2
     exit 1
 }
 
-if [ "${1:-}" != "--keep" ]; then
+if [ "${1:-}" != "--keep" ] && [ -z "${CARTRIDGES_PRIVATE_BUS:-}" ]; then
     rm -rf "$fixtures"
 fi
 mkdir -p "$fixtures"/{data,config,cache,runtime,data-dirs,home}
 chmod 700 "$fixtures/runtime"
+
+# Nothing here needs an activatable service: the app owns its name directly.
+# See `tests/bus.sh` for what that buys.
+private_bus "$fixtures/bus.conf" "" "$@"
 
 # `$fixtures/data-dirs` stands in for the system data directories, so the desktop
 # source sees no real applications. Two things still have to come from the host:
@@ -61,6 +68,7 @@ isolated() {
         PYTHONPATH="$site${PYTHONPATH:+:$PYTHONPATH}" \
         GSETTINGS_SCHEMA_DIR="$install/share/glib-2.0/schemas" \
         GSETTINGS_BACKEND=memory \
+        GTK_A11Y=none \
         LOGLEVEL="$loglevel" \
         XDG_DATA_HOME="$fixtures/data" \
         XDG_CONFIG_HOME="$fixtures/config" \
