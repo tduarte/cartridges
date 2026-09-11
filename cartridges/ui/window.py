@@ -14,6 +14,7 @@ from gi.repository import Adw, Gio, GLib, GObject, Gtk
 from cartridges import STATE_SETTINGS
 from cartridges.collections import Collection
 from cartridges.config import PREFIX, PROFILE
+from cartridges.errors import FriendlyError
 from cartridges.gamepads import GamepadNavigable
 from cartridges.games import Game
 
@@ -123,6 +124,7 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
         self.model = games.model
 
         self._history: dict[Adw.Toast, _UndoFunc] = {}
+        self._errors: list[FriendlyError] = []
 
     def move_focus(self, direction: Gtk.DirectionType):
         """Move focus in main page."""
@@ -208,6 +210,28 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
             self._history[toast] = undo
 
         self.toast_overlay.add_toast(toast)
+
+    def send_error(self, error: FriendlyError):
+        """Show `error` to the user, behind any error already showing.
+
+        Several sources can fail in the same startup, and stacking their dialogs
+        on top of each other would hide all but the last.
+        """
+        self._errors.append(error)
+        if len(self._errors) == 1:
+            self._present_error()
+
+    def _present_error(self):
+        error = self._errors[0]
+        dialog = Adw.AlertDialog(heading=error.title, body=error.subtitle)
+        dialog.add_response("close", _("Close"))
+        dialog.connect("closed", lambda *_: self._error_dismissed())
+        dialog.present(self)
+
+    def _error_dismissed(self):
+        self._errors.pop(0)
+        if self._errors:
+            self._present_error()
 
     def _get_focused_game(self) -> Gtk.Widget | None:
         if (focused_game := self.props.focus_widget) and focused_game.get_ancestor(

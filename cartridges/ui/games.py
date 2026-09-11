@@ -4,10 +4,11 @@
 # SPDX-FileCopyrightText: Copyright 2025 Jamie Gravendeel
 
 import locale
+import logging
 from gettext import gettext as _
 from typing import TYPE_CHECKING, Any, cast
 
-from gi.repository import Gio, GObject, Gtk
+from gi.repository import Gio, GLib, GObject, Gtk
 
 from cartridges import STATE_SETTINGS, sources
 from cartridges.games import Game
@@ -16,7 +17,15 @@ from cartridges.sources import imported
 from . import closures
 
 if TYPE_CHECKING:
+    import subprocess
+
     from .window import Window
+
+_logger = logging.getLogger(__name__)
+
+# Long enough for a shell to have failed, short enough to still be about this
+# launch rather than the game quitting normally.
+_LAUNCH_CHECK_DELAY = 500
 
 _SORT_MODES = {
     "last_played": ("last-played", True),
@@ -40,7 +49,7 @@ class GameActions(Gio.SimpleActionGroup):
         self.add_action_entries((
             ("add", lambda *_: add()),
             ("edit", lambda *_: edit(self.game)),
-            ("play", lambda *_: self.game.play()),
+            ("play", lambda *_: play(self.game)),
             ("hide", lambda *_: hide(self.game)),
             ("unhide", lambda *_: unhide(self.game)),
             ("remove", lambda *_: remove(self.game)),
@@ -118,6 +127,26 @@ def edit(game: Game):
     window.details.game = game
     window.navigation_view.push_by_tag("details")
     window.details.edit()
+
+
+def play(game: Game):
+    """Launch `game`, and tell the user if it does not start."""
+    process = game.play()
+    GLib.timeout_add(_LAUNCH_CHECK_DELAY, _check_launch, game, process)
+
+
+def _check_launch(game: Game, process: "subprocess.Popen[bytes]") -> bool:
+    # A command that does not exist fails inside the shell, which exits 127 a
+    # moment later; `Popen` reports nothing, so without this the user clicks
+    # Play and sees no response at all.
+    if (status := process.poll()) not in (None, 0):
+        _logger.warning("%s exited %s immediately", game.game_id, status)
+        # There may be no window: the game could have been launched from the
+        # command line, with nothing presented.
+        if window := _window():
+            window.send_toast(_("Couldn't launch {}").format(game.name))
+
+    return GLib.SOURCE_REMOVE
 
 
 def hide(game: Game):
