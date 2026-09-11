@@ -13,7 +13,6 @@ from cartridges.config import PREFIX
 from cartridges.sources import Source
 
 from . import games
-from . import sources as ui_sources
 
 _BIDIRECTIONAL = GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.BIDIRECTIONAL
 
@@ -60,7 +59,7 @@ class Preferences(Adw.PreferencesDialog):
         # module dropped into `cartridges/sources/` gets its row from this,
         # which is the whole reason the settings are keyed by source id rather
         # than declared one key at a time the way v2.x did.
-        self.sources_group.bind_model(ui_sources.model, _row)
+        self.sources_group.bind_model(_model, _row)
 
     @Gtk.Template.Callback()
     def _remove_all(self, *_args: object):
@@ -145,17 +144,36 @@ def reset():
         app.quit()
 
 
+def _order(left: Source, right: Source, *_args: object) -> int:
+    """Sort the sources that expand ahead of the ones that do not."""
+    first = (not left.locations, left.name.casefold())
+    second = (not right.locations, right.name.casefold())
+
+    return (first > second) - (first < second)
+
+
+# Alphabetical within each shape, but every expander first. An expander keeps
+# its switch inboard to leave room for the chevron, so interleaving the two
+# shapes reads as a column of switches that cannot hold a line -- which is why
+# v2.x listed its one plain source last as well. `separate-rows` on the group
+# does the other half of the work, giving each source its own card so the
+# remaining step between the two shapes falls on a card edge.
+_model = Gtk.SortListModel(model=sources.model, sorter=Gtk.CustomSorter.new(_order))
+
+
 def _row(item: GObject.Object) -> Gtk.Widget:
     source = cast(Source, item)
 
+    if source.locations:
+        return _LocatedSourceRow(source)
+
     # A source that reads from everywhere at once has nowhere to be pointed, so
     # it gets a plain switch rather than somewhere to put a path.
-    if not source.locations:
-        row = Adw.SwitchRow(title=source.name)
-        source.bind_property("enabled", row, "active", _BIDIRECTIONAL)
-        return row
+    row = Adw.SwitchRow(title=source.name)
+    row.add_prefix(Gtk.Image(icon_name=source.icon_name))
+    source.bind_property("enabled", row, "active", _BIDIRECTIONAL)
 
-    return _LocatedSourceRow(source)
+    return row
 
 
 class _LocatedSourceRow(Adw.ExpanderRow):
@@ -168,6 +186,7 @@ class _LocatedSourceRow(Adw.ExpanderRow):
 
         self._source = source
         source.bind_property("enabled", self, "enable-expansion", _BIDIRECTIONAL)
+        self.add_prefix(Gtk.Image(icon_name=source.icon_name))
 
         self._reset = Gtk.Button(
             icon_name="edit-clear-symbolic",
@@ -185,7 +204,10 @@ class _LocatedSourceRow(Adw.ExpanderRow):
         choose.add_css_class("flat")
         choose.connect("clicked", self._choose)
 
+        # `.property` is what makes the path the thing being read and the
+        # label the caption above it, rather than the other way around.
         self._location = Adw.ActionRow(title=_("Location"), subtitle_lines=1)
+        self._location.add_css_class("property")
         self._location.add_suffix(self._reset)
         self._location.add_suffix(choose)
         self.add_row(self._location)
