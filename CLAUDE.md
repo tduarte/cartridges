@@ -305,6 +305,39 @@ no file until it is saved.
 Window geometry, sort mode, and sidebar visibility live in the separate
 `<APP_ID>.State` schema.
 
+### Covers
+
+`cover.py` owns the files; `ui/cover.py` only draws them. A user's cover is
+`COVERS_DIR/<id>.gif` when the image is animated and `.tiff` otherwise — v2.x's
+convention, kept because the same files have to answer for the old app and for
+the search provider Phase 8 adds. `cover.save()` writes one and unlinks the other
+variant, so a game can never have two.
+
+`cover.convert()` opens whatever the user picked: PIL first, then
+`Gdk.Texture.new_from_filename` for the formats it rejects — SVG above all. It
+answers `None` rather than raising, because the file came from a chooser or a
+drop and picking the wrong one is a thing users do. Note that GTK 4.20+ decodes
+through **glycin**, not gdk-pixbuf: without `$XDG_DATA_DIRS/glycin-loaders` and
+`$XDG_DATA_DIRS/mime` that fallback fails, which is why `tests/run.sh` symlinks
+both into the fixture tree.
+
+Images are bounded to `cover.MAX_SIZE` on the way in and otherwise stored at
+their native aspect ratio. The old app stretched or blurred them to fit; the
+rewrite does not need to, because `ui/cover.py:_content_fit` already chooses
+`COVER` or `CONTAIN` per image and `game-details.blp` renders the blurred
+backdrop.
+
+The override is applied in `Source._get_games`, so it works for **every** source,
+not just manually added games. `cover.update_async()` — the network fetch itch
+and Legendary use — checks `cover.exists()` first, or it would land after that
+merge and quietly replace the user's choice.
+
+`GameEditable` stages a cover rather than writing one: `stage_cover()` /
+`stage_cover_removal()` set `cover` and `cover_staged`, and `apply()` is what
+touches disk. The `cover_staged` flag is load-bearing — `cover` is `None` both
+before the user touches it and after they remove one, and an edit that never
+mentioned the cover must not write over it.
+
 ### Gamepad support
 
 `gamepads.py` is Linux-only (Manette). `__init__.py` still guards its
@@ -347,8 +380,12 @@ most fragile part of the codebase.
 
 Verified missing or unwired — check before assuming a feature works:
 
-- Nothing ever writes to `COVERS_DIR`. Covers for imported games are read but
-  cannot be set — there is no file chooser, drop target, or SteamGridDB support.
+- No SteamGridDB support: a cover has to come from a file the user already has.
+- `Gtk.FileDialog` goes through the XDG desktop portal, so the "Set Cover" picker
+  cannot be driven from a headless display — `tests/smoke.sh` covers the staged
+  preview instead, and the picker itself is checked by hand.
+- Removing a cover from a *scanned* game clears the artwork its launcher
+  supplied too, until the next startup re-reads it.
 - `po/LINGUAS` is empty — the ~40 translations on `archive/main` were not carried over.
 - Sources present on `archive/main` but not yet rewritten: Bottles, Flatpak, RetroArch.
 - Also absent vs. `archive/main`: preferences dialog, the GNOME Shell search
