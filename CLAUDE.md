@@ -254,9 +254,14 @@ directory, so it needs no edit either).
 Each module is wrapped in a `Source`, which is itself a `Gio.ListModel[Game]`.
 `get_games()` is called once eagerly at startup and may raise `OSError` freely —
 the wrapper swallows it and yields an empty source (this is the normal path for a
-launcher the user doesn't have installed). The established idiom is a private
-`_data_dir()` / `_config_dir()` that walks a per-platform `_PATHS` tuple and
-raises `FileNotFoundError`.
+launcher the user doesn't have installed). The established idiom is a
+module-level `LOCATIONS` tuple of candidate directories plus a private
+`_data_dir()` / `_config_dir()` that is one line — `return resolve(ID, LOCATIONS)`.
+`sources.resolve` consults the user's override first and otherwise takes the
+first candidate that exists, raising `FileNotFoundError` when neither does.
+`LOCATIONS` is part of the `_SourceModule` Protocol but optional, read with
+`getattr(module, "LOCATIONS", ())`, so a source with nothing to locate can omit
+it.
 
 `sources/__init__.py` also owns all platform and sandbox path resolution
 (`DATA`, `CONFIG`, `CACHE`, `FLATPAK`, `APPDATA`, `APPLICATION_SUPPORT`, `OPEN`).
@@ -356,6 +361,30 @@ no file until it is saved.
 
 Window geometry, sort mode, and sidebar visibility live in the separate
 `<APP_ID>.State` schema.
+
+### Preferences, and why sources are not in the schema
+
+v2.x had one boolean and one location key per source — `steam`,
+`steam-location`, `lutris`, `lutris-location`. That is a hard-coded registry,
+and it contradicts the `pkgutil.iter_modules` discovery above: adding a `.py`
+file would suddenly need a gschema edit, a meson edit and a blueprint edit.
+**Do not reintroduce per-source keys.** There are two, keyed by source id:
+
+```xml
+<key name="disabled-sources" type="as"/>
+<key name="source-locations" type="a{ss}"/>
+```
+
+`Source.enabled` and `sources.location()` / `sources.set_location()` read them,
+and the "Sources" group in `ui/preferences.blp` is `bind_model`ed to
+`sources.model` the same way the sidebar is. Dropping a new module into
+`cartridges/sources/` therefore gets it a row for free — that is the regression
+test for this whole design, and `tests/test_preferences.py` runs it.
+
+`enabled` takes effect on the *next* launch, because `sources.load()` runs once
+in `do_startup`. An override that has gone missing raises rather than falling
+back to guessing: the user said where the launcher lives, and silently reading
+somewhere else is worse than an empty source.
 
 ### Covers
 
@@ -472,10 +501,15 @@ Verified missing or unwired — check before assuming a feature works:
 - Removing a cover from a *scanned* game clears the artwork its launcher
   supplied too, until the next startup re-reads it.
 - `po/LINGUAS` is empty — the ~40 translations on `archive/main` were not carried over.
-- Sources present on `archive/main` but not yet rewritten: Bottles, Flatpak, RetroArch.
-- Also absent vs. `archive/main`: preferences dialog and Windows/macOS
-  packaging (`build-aux/`). The code still has `win32`/`darwin` branches, but
-  there is no build path for those platforms.
+- There is no Flatpak source, deliberately. `sources/desktop.py` already walks
+  `XDG_DATA_DIRS`, which is where flatpak exports its `.desktop` files, and
+  filters on `Categories=Game` — the same test v2.x's Flatpak source used. The
+  consequence is that a v2.x `flatpak_<app-id>` game comes back as
+  `desktop_<app-id>`, so any hiding or blacklisting done to it in the old app
+  is not carried over.
+- Also absent vs. `archive/main`: Windows/macOS packaging (`build-aux/`). The
+  code still has `win32`/`darwin` branches, but there is no build path for
+  those platforms.
 - `sources.load()` runs exactly once, in `do_startup`. There is no refresh: a
   game installed while the app is open never appears, and one uninstalled while
   it is open leaves a stored file nothing prunes.
