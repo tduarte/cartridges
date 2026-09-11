@@ -4,12 +4,12 @@
 # SPDX-FileCopyrightText: Copyright 2025 Jamie Gravendeel
 
 import json
+import logging
 import os
+import shlex
 import subprocess
 from pathlib import Path
-from shlex import quote
-from types import UnionType
-from typing import Any, NamedTuple, Self
+from typing import Any, NamedTuple, Self, cast
 
 from gi.repository import Gdk, Gio, GObject
 
@@ -17,27 +17,38 @@ from . import DATA_DIR
 
 GAMES_DIR = DATA_DIR / "games"
 
+_logger = logging.getLogger(__name__)
+
 
 class _GameProp(NamedTuple):
     name: str
-    type_: type | UnionType
+    # A tuple, not a `type | UnionType`: `isinstance` raises rather than
+    # answering when a union holds a parameterized generic such as `list[str]`,
+    # and `from_data` is called inside an `except TypeError` that would read
+    # that crash as a failed validation and silently drop the game.
+    types: tuple[type, ...]
     required: bool = False
     editable: bool = False
 
 
+# `bool` values also accept `int` and `float` also accepts `int` because that is
+# what the v2.x app wrote: JSON `0`/`1` for flags, and a bare `2` for a version
+# it declared as a float.
 PROPERTIES: tuple[_GameProp, ...] = (
-    _GameProp("added", int),
-    _GameProp("executable", str | list[str], required=True, editable=True),
-    _GameProp("game_id", str, required=True),
-    _GameProp("source", str, required=True),
-    _GameProp("hidden", bool),
-    _GameProp("last_played", int),
-    _GameProp("name", str, required=True, editable=True),
-    _GameProp("developer", str, editable=True),
-    _GameProp("removed", bool),
-    _GameProp("blacklisted", bool),
-    _GameProp("version", float),
+    _GameProp("added", (int,)),
+    _GameProp("executable", (str, list), required=True, editable=True),
+    _GameProp("game_id", (str,), required=True),
+    _GameProp("source", (str,), required=True),
+    _GameProp("hidden", (bool, int)),
+    _GameProp("last_played", (int,)),
+    _GameProp("name", (str,), required=True, editable=True),
+    _GameProp("developer", (str,), editable=True),
+    _GameProp("removed", (bool, int)),
+    _GameProp("blacklisted", (bool, int)),
+    _GameProp("version", (float, int)),
 )
+
+_FLAGS = ("hidden", "removed", "blacklisted")
 
 _SPEC_VERSION = 2.0
 
@@ -72,12 +83,14 @@ class Game(Gio.SimpleActionGroup):
             if not prop.required and value is None:
                 continue
 
-            if not isinstance(value, prop.type_):
+            if not isinstance(value, prop.types):
                 raise TypeError
 
             match prop.name:
                 case "executable" if isinstance(value, list):
-                    value = " ".join(value)
+                    value = _join_executable(cast(list[Any], value))
+                case name if name in _FLAGS:
+                    value = bool(value)
                 case "version" if value and value > _SPEC_VERSION:
                     raise TypeError
                 case "version":
@@ -87,10 +100,17 @@ class Game(Gio.SimpleActionGroup):
 
         return game
 
-    def play(self):
-        """Run the executable command in a shell."""
-        subprocess.Popen(  # noqa: S602
-            format_executable(self.executable),
+    def play(self) -> "subprocess.Popen[bytes]":
+        """Run the executable command in a shell.
+
+        The handle is returned so a caller can notice the command failing; the
+        shell reports that by exiting, not by raising here.
+        """
+        command = format_executable(self.executable)
+        _logger.info("Launching %s: %r", self.game_id, command)
+
+        return subprocess.Popen(  # noqa: S602
+            command,
             cwd=Path.home(),
             shell=True,
             start_new_session=True,
@@ -107,10 +127,21 @@ class Game(Gio.SimpleActionGroup):
             json.dump(properties, f, indent=4, sort_keys=True)
 
 
+def _join_executable(argv: list[Any]) -> str:
+    """Join an argv-style executable into one shell command."""
+    if not all(isinstance(arg, str) for arg in argv):
+        raise TypeError
+
+    # `play()` runs the result through a shell, so a plain join would break any
+    # argument containing a space -- which is most of the reason a game was
+    # stored as a list in the first place.
+    return shlex.join(cast(list[str], argv))
+
+
 def format_executable(executable: str) -> str:
     """Get the correct executable for the user's environment."""
     return (
-        f"flatpak-spawn --host /bin/sh -c {quote(executable)}"
+        f"flatpak-spawn --host /bin/sh -c {shlex.quote(executable)}"
         if Path("/.flatpak-info").exists()
         else executable
     )
