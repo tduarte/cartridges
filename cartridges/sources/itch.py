@@ -5,6 +5,7 @@
 import asyncio
 import sqlite3
 from collections.abc import Generator
+from contextlib import closing
 from gettext import gettext as _
 from pathlib import Path
 from typing import cast
@@ -40,7 +41,7 @@ _QUERY = """
 def get_games() -> Generator[Game]:
     """Installed itch games."""
     app = cast(Gio.Application, Gio.Application.get_default())
-    with sqlite3.connect(_config_dir() / "db" / "butler.db") as conn:
+    with closing(sqlite3.connect(_config_dir() / "db" / "butler.db")) as conn:
         for row in conn.execute(_QUERY):
             game = Game(
                 executable=f"{OPEN} itch://caves/{row[4]}/launch",

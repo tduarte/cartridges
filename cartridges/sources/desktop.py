@@ -10,7 +10,6 @@ from collections.abc import Generator
 from contextlib import suppress
 from gettext import gettext as _
 from pathlib import Path
-from typing import cast
 
 from gi.repository import GLib, Gtk
 
@@ -23,10 +22,7 @@ ID, NAME = "desktop", _("Desktop")
 
 _DATA_PATHS = (DATA, *SYSTEM_DATA)
 _ICON_PATHS = tuple(path / "icons" for path in _DATA_PATHS)
-_DESKTOP_PATHS = (
-    Path(cast(str, GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP))),
-    *(path / "applications" for path in _DATA_PATHS),
-)
+_APPLICATION_PATHS = tuple(path / "applications" for path in _DATA_PATHS)
 
 _FILE_BLACKLIST = (
     "page.kramo.Cartridges.*",
@@ -56,10 +52,18 @@ _HIDDEN_KEYS = "NoDisplay", "Hidden"
 _ICON_FALLBACK = "application-x-executable"
 
 
+def _desktop_paths() -> tuple[Path, ...]:
+    # Not a module-level constant: `get_user_special_dir` returns None when the
+    # user has no desktop directory, and `Path(None)` raised at import time --
+    # before `Source.__init__` exists to catch it, so it took the app down.
+    desktop = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_DESKTOP)
+    return (*((Path(desktop),) if desktop else ()), *_APPLICATION_PATHS)
+
+
 def get_games() -> Generator[Game]:
     """Installed desktop entries."""
     seen = set()
-    paths = itertools.chain.from_iterable(p.glob("*.desktop") for p in _DESKTOP_PATHS)
+    paths = itertools.chain.from_iterable(p.glob("*.desktop") for p in _desktop_paths())
     for path in paths:
         if path.name in seen or any(path.match(pattern) for pattern in _FILE_BLACKLIST):
             continue

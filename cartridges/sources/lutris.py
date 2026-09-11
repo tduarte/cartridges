@@ -4,6 +4,7 @@
 
 import sqlite3
 from collections.abc import Generator
+from contextlib import closing
 from gettext import gettext as _
 from pathlib import Path
 
@@ -41,7 +42,7 @@ _QUERY = """
 def get_games() -> Generator[Game]:
     """Installed Lutris games."""
     coverart = _data_dir() / "coverart"
-    with sqlite3.connect(_data_dir() / "pga.db") as conn:
+    with closing(sqlite3.connect(_data_dir() / "pga.db")) as conn:
         for row in conn.execute(_QUERY):
             yield Game(
                 executable=f"{OPEN} lutris:rungameid/{row[0]}",

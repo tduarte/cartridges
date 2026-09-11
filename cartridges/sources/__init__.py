@@ -4,6 +4,7 @@
 # pyright: reportConstantRedefinition=false
 
 import importlib
+import logging
 import os
 import pkgutil
 import sys
@@ -15,7 +16,11 @@ from typing import Final, Protocol, cast
 
 from gi.repository import Gio, GLib, GObject
 
+from cartridges import errors
+from cartridges.errors import FriendlyError
 from cartridges.games import Game
+
+_logger = logging.getLogger(__name__)
 
 if Path("/.flatpak-info").exists():
     DATA = Path(os.getenv("HOST_XDG_DATA_HOME", Path.home() / ".local" / "share"))
@@ -87,8 +92,23 @@ class Source(GObject.Object, Gio.ListModel[Game]):
 
         try:
             self._games = list(self._get_games(added))
-        except OSError:
+        except FriendlyError as error:
             self._games = []
+            errors.queue(error)
+        except OSError as error:
+            # The normal path for a launcher the user does not have installed.
+            # Most users are missing most of them, so this is not worth a
+            # traceback, let alone an error.
+            self._games = []
+            _logger.debug("Source %r is not present: %r", self.id, error)
+        except Exception:
+            # A corrupt file raises whatever its parser feels like --
+            # `sqlite3.Error`, `struct.error`, `JSONDecodeError`, `GLib.Error`,
+            # `KeyError`. None of them are worth taking the whole app down for:
+            # `sources.load()` runs in `do_startup`, so anything escaping here
+            # means no window at all.
+            self._games = []
+            _logger.exception("Source %r failed to load", self.id)
 
     def do_get_item(self, position: int) -> Game | None:
         """Get the item at `position`."""
@@ -131,8 +151,15 @@ def get(ident: str) -> Source:
 def _get_sources() -> Generator[Source]:
     added = int(time.time())
     for info in pkgutil.iter_modules(__path__, prefix="."):
-        module = cast(_SourceModule, importlib.import_module(info.name, __package__))
-        yield Source(module, added)
+        try:
+            module = importlib.import_module(info.name, __package__)
+        except Exception:
+            # Source modules run code at import time; one that raises there
+            # never reaches `Source.__init__` to be guarded.
+            _logger.exception("Source module %r failed to import", info.name)
+            continue
+
+        yield Source(cast(_SourceModule, module), added)
 
 
 model = Gio.ListStore(item_type=Source)
