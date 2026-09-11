@@ -5,8 +5,10 @@ python.install_sources(
         'application.py',
         'collections.py',
         'cover.py',
+        'errors.py',
         'gamepads.py',
         'games.py',
+        'log.py',
     ),
     subdir: 'cartridges',
 )
