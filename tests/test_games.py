@@ -4,8 +4,10 @@
 """`Game`, and the on-disk format it has to keep reading.
 
 The v2.x app wrote files this one still has to load, and it was not strict about
-its own spec: flags came out as `0`/`1`, a version declared as a float came out
-as a bare `2`, and an executable could be either a string or an argv list.
+its own spec: flags came out as `0`/`1`, `developer` came out as `null`, and an
+executable could be either a string or an argv list. Its spec number is 1.5, and
+it drops any game numbered above its own -- so this app has to keep writing 1.5
+while still reading the 2.0 its own earlier builds stamped.
 """
 
 import contextlib
@@ -51,6 +53,26 @@ class TestFromData(fixtures.FixtureTestCase):
 
         game = Game.from_data(
             fixtures.game_data("imported_0", "imported", "Test Game", version=2)
+        )
+
+        self.assertEqual(game.game_id, "imported_0")
+
+    def test_null_developer(self):
+        """Most of a real v2.x library has no developer at all."""
+        from cartridges.games import Game
+
+        game = Game.from_data(
+            fixtures.game_data("imported_0", "imported", "Test Game", developer=None)
+        )
+
+        self.assertEqual(game.developer, "")
+
+    def test_accepts_the_spec_this_app_used_to_write(self):
+        """Earlier builds stamped 2.0, and those files are still on disk."""
+        from cartridges.games import Game
+
+        game = Game.from_data(
+            fixtures.game_data("imported_0", "imported", "Test Game", version=2.0)
         )
 
         self.assertEqual(game.game_id, "imported_0")

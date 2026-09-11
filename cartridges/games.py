@@ -34,9 +34,12 @@ class _GameProp(NamedTuple):
     editable: bool = False
 
 
-# `bool` values also accept `int` and `float` also accepts `int` because that is
-# what the v2.x app wrote: JSON `0`/`1` for flags, and a bare `2` for a version
-# it declared as a float.
+# The widened types are what a real v2.13.1 library turns out to hold: `hidden`
+# appears as both a JSON boolean and a bare `0`/`1` in the same directory, and
+# `developer` is frequently `null` (handled by the not-required skip below, not
+# here). `version` also accepts `int` defensively -- every file observed so far
+# writes the float `1.5`, but a `2` would be the same spec and is not worth
+# dropping a game over.
 PROPERTIES: tuple[_GameProp, ...] = (
     _GameProp("added", (int,)),
     _GameProp("executable", (str, list), required=True, editable=True),
@@ -59,7 +62,19 @@ _USER_STATE = ("added", "hidden", "removed", "blacklisted", "last_played")
 
 _BY_NAME = {prop.name: prop for prop in PROPERTIES}
 
-_SPEC_VERSION = 2.0
+# What `save()` stamps, and it is deliberately the *oldest* format this can
+# write rather than the newest it can read. v2.13.1 -- still installed alongside
+# this app for most people upgrading -- declares `SPEC_VERSION = 1.5` and drops
+# any game numbered above its own, so writing 2.0 would make every game this
+# app touches vanish from the old one. The two specs have the identical key set,
+# so writing 1.5 gives up nothing.
+_SPEC_VERSION = 1.5
+
+# What `from_data()` accepts, which has to stay at 2.0: earlier builds of this
+# app stamped that, and lowering the ceiling alone would reject their files --
+# silently, because `sources/imported.py` reads a `TypeError` here as "not a
+# game" and skips the record.
+_SPEC_READ_MAX = 2.0
 
 # Only the separators: every other character stays as v2.x wrote it, so its
 # files are still found by name.
@@ -104,7 +119,7 @@ class Game(Gio.SimpleActionGroup):
                     value = _join_executable(cast(list[Any], value))
                 case name if name in _FLAGS:
                     value = bool(value)
-                case "version" if value and value > _SPEC_VERSION:
+                case "version" if value and value > _SPEC_READ_MAX:
                     raise TypeError
                 case "version":
                     continue

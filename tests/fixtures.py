@@ -28,7 +28,9 @@ from PIL import Image
 
 from cartridges import games, sources
 
-SPEC_VERSION = 2.0
+# What a real v2.13.1 library holds, so a fixture looks like a file the old app
+# actually wrote rather than one this app wrote.
+SPEC_VERSION = 1.5
 
 
 def guard_environment():
@@ -102,7 +104,7 @@ def _remove(path: Path):
 
 
 def game_data(game_id: str, source: str, name: str, **overrides: Any) -> dict[str, Any]:
-    """Build a spec 2.0 game dict, as the v2.x app would have written it."""
+    """Build a spec 1.5 game dict, as the v2.x app would have written it."""
     return {
         "added": 1700000000,
         "executable": "true",
