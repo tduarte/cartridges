@@ -11,11 +11,11 @@ from pathlib import Path
 from cartridges import cover
 from cartridges.games import Game
 
-from . import CONFIG
+from . import CONFIG, resolve
 
 ID, NAME = "legendary", _("Legendary")
 
-_CONFIG_PATH = CONFIG / "legendary"
+LOCATIONS = (CONFIG / "legendary",)
 
 
 def get_games() -> Generator[Game]:
@@ -64,7 +64,4 @@ def get_games() -> Generator[Game]:
 
 
 def _config_dir() -> Path:
-    if _CONFIG_PATH.is_dir():
-        return _CONFIG_PATH
-
-    raise FileNotFoundError
+    return resolve(ID, LOCATIONS)

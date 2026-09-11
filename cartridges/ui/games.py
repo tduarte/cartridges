@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk
 
-from cartridges import STATE_SETTINGS, cover, sources
+from cartridges import SETTINGS, STATE_SETTINGS, cover, sources
 from cartridges.games import Game
 from cartridges.sources import imported
 
@@ -199,6 +199,13 @@ def play(game: Game):
     # `play()` has just stamped `last_played`, which the default sort mode
     # orders by.
     sorter.changed(Gtk.SorterChange.DIFFERENT)
+
+    if SETTINGS.get_boolean("exit-after-launch"):
+        # No window left to report a failed launch into, which is the trade the
+        # setting makes: the point of it is to be gone by then.
+        if app := Gio.Application.get_default():
+            app.quit()
+        return
 
     GLib.timeout_add(_LAUNCH_CHECK_DELAY, _check_launch, game, process)
 

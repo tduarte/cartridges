@@ -1,0 +1,19 @@
+using Gtk 4.0;
+using Adw 1;
+
+template $Preferences: Adw.PreferencesDialog {
+  Adw.PreferencesPage {
+    Adw.PreferencesGroup {
+      title: _("Behavior");
+
+      Adw.SwitchRow exit_after_launch_row {
+        title: _("Exit After Launching Games");
+      }
+    }
+
+    Adw.PreferencesGroup sources_group {
+      title: _("Sources");
+      description: _("Where games are imported from. Changes apply the next time Cartridges starts.");
+    }
+  }
+}

@@ -8,6 +8,7 @@ python.install_sources(
         'game_details.py',
         'game_item.py',
         'games.py',
+        'preferences.py',
         'sources.py',
         'window.py',
     ),
@@ -24,6 +25,7 @@ blueprints = custom_target(
         'cover.blp',
         'game-details.blp',
         'game-item.blp',
+        'preferences.blp',
         'window.blp',
     ),
     output: [
@@ -31,6 +33,7 @@ blueprints = custom_target(
         'cover.ui',
         'game-details.ui',
         'game-item.ui',
+        'preferences.ui',
         'window.ui',
     ],
     command: [

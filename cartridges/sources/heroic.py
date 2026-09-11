@@ -15,11 +15,11 @@ from typing import Any, override
 from cartridges import cover
 from cartridges.games import Game
 
-from . import APPDATA, APPLICATION_SUPPORT, CONFIG, FLATPAK, OPEN
+from . import APPDATA, APPLICATION_SUPPORT, CONFIG, FLATPAK, OPEN, resolve
 
 ID, NAME = "heroic", _("Heroic")
 
-_CONFIG_PATHS = (
+LOCATIONS = (
     CONFIG / "heroic",
     FLATPAK / "com.heroicgameslauncher.hgl" / "config" / "heroic",
     APPDATA / "heroic",
@@ -115,11 +115,7 @@ def get_games() -> Generator[Game]:
 
 
 def _config_dir() -> Path:
-    for path in _CONFIG_PATHS:
-        if path.is_dir():
-            return path
-
-    raise FileNotFoundError
+    return resolve(ID, LOCATIONS)
 
 
 def _hidden_app_names() -> Generator[str]:
