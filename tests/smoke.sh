@@ -33,11 +33,49 @@ applog="$fixtures/cache/cartridges/logs/cartridges.log"
     exit 1
 }
 
-if [ "${1:-}" != "--keep" ]; then
+if [ "${1:-}" != "--keep" ] && [ -z "${CARTRIDGES_PRIVATE_BUS:-}" ]; then
     rm -rf "$fixtures"
 fi
 mkdir -p "$fixtures"/{data,config,cache,runtime,data-dirs,home}
 chmod 700 "$fixtures/runtime"
+
+# A bus of our own, and one that can activate nothing at all.
+#
+# Of our own because the app registers `co.tduarte.Cartridges.Devel` under
+# `--gapplication-service`, which collides with any dev build the developer
+# happens to have open on their real session bus.
+#
+# Unable to activate because `dbus-run-session`'s stock configuration pulls in
+# the standard session service directories, and a private bus that can see
+# `/usr/share/dbus-1/services` will start a second `xdg-desktop-portal` the
+# first time GTK asks one a question. That is not harmless: the document
+# portal's FUSE mount at `$XDG_RUNTIME_DIR/doc` is one fixed path shared by
+# every bus on the machine, so the second instance takes the real session's
+# with it when it exits -- and every Flatpak on the machine stops launching
+# until the portal is restarted. Narrowing `XDG_DATA_DIRS` is not enough,
+# because the activation is handed to the user's `systemd`, which has the real
+# bus address in its own environment. A config with no `<servicedir>` at all
+# is. Nothing here needs activation: the app owns its name directly.
+cat >"$fixtures/bus.conf" <<EOF
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <type>session</type>
+  <!-- Not under $fixtures: the re-entered run wipes that directory, and
+       taking the socket with it is a bus nothing can connect to. -->
+  <listen>unix:tmpdir=/tmp</listen>
+  <policy context="default">
+    <allow send_destination="*" eavesdrop="true"/>
+    <allow eavesdrop="true"/>
+    <allow own="*"/>
+  </policy>
+</busconfig>
+EOF
+
+if [ -z "${CARTRIDGES_PRIVATE_BUS:-}" ]; then
+    exec dbus-run-session --config-file="$fixtures/bus.conf" -- \
+        env CARTRIDGES_PRIVATE_BUS=1 "$0" "$@"
+fi
 
 # `$fixtures/data-dirs` stands in for the system data directories, so the desktop
 # source sees no real applications. Two things still have to come from the host:
@@ -61,6 +99,7 @@ isolated() {
         PYTHONPATH="$site${PYTHONPATH:+:$PYTHONPATH}" \
         GSETTINGS_SCHEMA_DIR="$install/share/glib-2.0/schemas" \
         GSETTINGS_BACKEND=memory \
+        GTK_A11Y=none \
         LOGLEVEL="$loglevel" \
         XDG_DATA_HOME="$fixtures/data" \
         XDG_CONFIG_HOME="$fixtures/config" \

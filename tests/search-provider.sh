@@ -37,9 +37,32 @@ for shared in mime glycin-loaders; do
     [ -e "/usr/share/$shared" ] && ln -sfn "/usr/share/$shared" "$fixtures/data-dirs/$shared"
 done
 
-# Exported before the bus is started, not after: `dbus-daemon` reads
-# `XDG_DATA_DIRS` once, at startup, to find the `.service` files it can
-# activate. Setting it afterwards leaves the provider unactivatable.
+# A bus that can activate exactly one thing: the provider, out of the install
+# prefix. `dbus-run-session`'s stock configuration would pull in the standard
+# session service directories instead, and a private bus that can reach
+# `/usr/share/dbus-1/services` will start a second `xdg-desktop-portal` the
+# moment anything asks one a question -- whose document portal then unmounts
+# the real session's FUSE mount at `$XDG_RUNTIME_DIR/doc` on the way out,
+# stopping every Flatpak on the machine from launching. Naming the one
+# directory is both what makes activation real here and what keeps it
+# contained.
+cat >"$fixtures/bus.conf" <<EOF
+<!DOCTYPE busconfig PUBLIC "-//freedesktop//DTD D-Bus Bus Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/busconfig.dtd">
+<busconfig>
+  <type>session</type>
+  <!-- Not under $fixtures: the re-entered run wipes that directory, and
+       taking the socket with it is a bus nothing can connect to. -->
+  <listen>unix:tmpdir=/tmp</listen>
+  <servicedir>$install/share/dbus-1/services</servicedir>
+  <policy context="default">
+    <allow send_destination="*" eavesdrop="true"/>
+    <allow eavesdrop="true"/>
+    <allow own="*"/>
+  </policy>
+</busconfig>
+EOF
+
 export HOME="$fixtures/home"
 export XDG_DATA_HOME="$fixtures/data"
 export XDG_CONFIG_HOME="$fixtures/config"
@@ -53,7 +76,8 @@ if [ -z "${CARTRIDGES_PRIVATE_BUS:-}" ]; then
     # Re-enter once on a bus of our own. Without this the provider would claim
     # its name on the developer's real session bus. The variable is what stops
     # the re-entered run from doing it all over again.
-    exec dbus-run-session -- env CARTRIDGES_PRIVATE_BUS=1 "$0" "$@"
+    exec dbus-run-session --config-file="$fixtures/bus.conf" -- \
+        env CARTRIDGES_PRIVATE_BUS=1 "$0" "$@"
 fi
 
 games="$XDG_DATA_HOME/cartridges/games"
