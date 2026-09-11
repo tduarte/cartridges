@@ -82,6 +82,15 @@ class Preferences(Adw.PreferencesDialog):
 
     @Gtk.Template.Callback()
     def _reset(self, *_args: object):
+        self.reset_dialog().choose(self, None, self._reset_chosen)
+
+    def reset_dialog(self) -> Adw.AlertDialog:
+        """Build the confirmation that stands in front of `reset()`.
+
+        Handed back rather than presented so that the one thing in this app
+        with no undo can be driven by `tests/smoke_window.py` -- which is the
+        only gate that can build a widget at all.
+        """
         dialog = Adw.AlertDialog(
             heading=_("Reset Cartridges?"),
             body=_(
@@ -109,7 +118,7 @@ class Preferences(Adw.PreferencesDialog):
             ),
         )
 
-        dialog.choose(self, None, self._reset_chosen)
+        return dialog
 
     def _reset_chosen(self, dialog: Adw.AlertDialog, result: Gio.AsyncResult):
         if dialog.choose_finish(result) == "reset":

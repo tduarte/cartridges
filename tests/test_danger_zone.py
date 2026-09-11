@@ -155,7 +155,7 @@ class TestReset(fixtures.FixtureTestCase):
             Path(GLib.get_user_cache_dir()),
         }
 
-        for directory in preferences._OURS:  # noqa: SLF001
+        for directory in preferences._OURS:  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
             self.assertEqual(directory.name, "cartridges")
             self.assertIn(directory.parent, bases)
             self.assertNotIn(directory, bases)

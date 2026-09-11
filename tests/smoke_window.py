@@ -138,6 +138,36 @@ def _check_preferences(app: Application):
         msg = "no source offered a location to override"
         raise RuntimeError(msg)
 
+    _check_reset_confirmation(dialog)
+    dialog.force_close()
+
+
+def _check_reset_confirmation(preferences: Preferences):
+    """Check the one thing in this app that cannot be undone stays shut.
+
+    `reset()` deletes the real library -- `DATA_DIR` is not keyed by app id, so
+    a development build resets the release build's too. The typed word is the
+    only thing in front of it, and a confirmation whose button is live before
+    anything is typed is no confirmation at all.
+    """
+    dialog = preferences.reset_dialog()
+
+    entry = next(
+        widget
+        for widget in _rows(cast(Adw.PreferencesGroup, dialog.props.extra_child))
+        if isinstance(widget, Adw.EntryRow)
+    )
+
+    for typed, enabled in (("", False), ("cartridges", False), ("Cartridges", True)):
+        entry.props.text = typed
+        if dialog.get_response_enabled("reset") is not enabled:
+            msg = f"typing {typed!r} left Reset {'enabled' if enabled else 'disabled'}"
+            raise RuntimeError(msg)
+
+    if dialog.props.default_response != "cancel":
+        msg = "Return in the confirmation would reset the library"
+        raise RuntimeError(msg)
+
     dialog.force_close()
 
 
