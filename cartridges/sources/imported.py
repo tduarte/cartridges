@@ -9,7 +9,7 @@ from gettext import gettext as _
 from json import JSONDecodeError
 from pathlib import Path
 
-from cartridges import cover
+from cartridges import cover, sources
 from cartridges.cover import COVERS_DIR
 from cartridges.games import GAMES_DIR, Game
 
@@ -30,6 +30,11 @@ def get_games() -> Generator[Game]:
         except TypeError:
             continue
 
+        if game.removed:
+            # The file itself stays. It is what keeps the id allocated, so
+            # `new()` cannot hand the same one out to a different game later.
+            continue
+
         base = COVERS_DIR / game.game_id
         game.cover = cover.at_path(f"{base}.gif") or cover.at_path(f"{base}.tiff")
         yield game
@@ -37,9 +42,24 @@ def get_games() -> Generator[Game]:
 
 def new() -> Game:
     """Create a new game for the user to manually set its properties."""
-    numbers = {int(p.stem.rsplit("_", 1)[1]) for p in get_paths()}
-    number = next(i for i in itertools.count() if i not in numbers)
+    # Disk *and* the live source. A game added earlier in this session has a
+    # file only once it has been saved, so going by disk alone would hand two
+    # games added before the first save the very same id -- and two games with
+    # one id alias each other in every collection.
+    taken = {path.stem for path in get_paths()} | _session_ids()
+    number = next(i for i in itertools.count() if f"{ID}_{i}" not in taken)
     return Game(game_id=f"{ID}_{number}", source=ID, added=int(time.time()))
+
+
+def _session_ids() -> set[str]:
+    try:
+        source = sources.get(ID)
+    except StopIteration:
+        # Nothing has loaded the sources yet, so there is no session to collide
+        # with either.
+        return set()
+
+    return {game.game_id for game in source}
 
 
 def get_paths() -> Generator[Path]:
