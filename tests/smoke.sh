@@ -4,7 +4,9 @@
 #
 # Start the installed app far enough to run `do_startup` -- where `sources.load()`
 # and `collections.load()` run, and where a bad importer takes the whole app down
-# -- then assert nothing raised.
+# -- then assert nothing raised. Then build the window, which `do_startup` never
+# reaches and which is the only thing that proves the Blueprints still match the
+# `Gtk.Template.Child` declarations in Python.
 #
 # `--gapplication-service` is handled generically by GApplication, so startup runs
 # without presenting a window. A display is still needed for GTK to initialise.
@@ -60,6 +62,32 @@ if grep -q "Traceback" "$log"; then
     exit 1
 fi
 
-echo "smoke: clean (exit $status)"
+echo "smoke: startup clean (exit $status)"
 [ -s "$log" ] && { echo "--- output ---"; cat "$log"; }
+
+# Stage two: instantiate the window. Run the probe by path, not `-m`: `-m` would
+# put the repo root on `sys.path` ahead of everything, and the *source*
+# `cartridges/` there has no `config.py` and no registered GResources.
+wlog="$root/_build/smoke-window.log"
+set +e
+timeout 30 env \
+    PYTHONPATH="$site${PYTHONPATH:+:$PYTHONPATH}" \
+    GSETTINGS_SCHEMA_DIR="$install/share/glib-2.0/schemas" \
+    GSETTINGS_BACKEND=memory \
+    XDG_DATA_HOME="$fixtures/data" \
+    XDG_CONFIG_HOME="$fixtures/config" \
+    XDG_CACHE_HOME="$fixtures/cache" \
+    XDG_DATA_DIRS="$install/share:/usr/share" \
+    /usr/bin/python3 "$root/tests/smoke_window.py" >"$wlog" 2>&1
+wstatus=$?
+set -e
+
+if [ "$wstatus" -ne 0 ] || grep -q "Traceback\|CRITICAL" "$wlog"; then
+    echo "tests/smoke.sh: building the window failed (exit $wstatus)" >&2
+    cat "$wlog" >&2
+    exit 1
+fi
+
+echo "smoke: window clean"
+[ -s "$wlog" ] && { echo "--- output ---"; cat "$wlog"; }
 exit 0
