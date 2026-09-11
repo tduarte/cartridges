@@ -4,12 +4,14 @@ cartridges/cover.py
 cartridges/gamepads.py
 cartridges/games.py
 cartridges/sources/__init__.py
+cartridges/sources/bottles.py
 cartridges/sources/desktop.py
 cartridges/sources/heroic.py
 cartridges/sources/imported.py
 cartridges/sources/itch.py
 cartridges/sources/legendary.py
 cartridges/sources/lutris.py
+cartridges/sources/retroarch.py
 cartridges/sources/steam.py
 cartridges/sources/waydroid.py
 cartridges/ui/closures.py
