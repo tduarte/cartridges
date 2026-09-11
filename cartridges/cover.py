@@ -1,22 +1,47 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: Copyright 2026 kramo
 
+import asyncio
+import logging
 from collections import defaultdict
 from io import BytesIO
 from os import PathLike
+from pathlib import Path
+from typing import TYPE_CHECKING
 from urllib.request import urlopen
 
 import PIL
-from gi.repository import Gdk, GLib, GObject, Graphene, Gtk
-from PIL import Image
+from gi.repository import Gdk, Gio, GLib, GObject, Graphene, Gtk
+from PIL import Image, ImageSequence
 
 from . import DATA_DIR
+from .games import file_stem
+
+if TYPE_CHECKING:
+    from .games import Game
 
 COVERS_DIR = DATA_DIR / "covers"
 
 WIDTH = 200
 HEIGHT = 300
 ICON_SIZE = 128
+
+# Animated first: a game has one cover, and if both variants somehow exist the
+# one the user most recently set is the one that answers.
+_SUFFIXES = (".gif", ".tiff")
+
+# What v2.x wrote, and what `search-provider/` will read. Not a detail to change
+# casually.
+_ANIMATED, _STILL = _SUFFIXES
+
+# Four times the size a cover is ever drawn at, which is generous for any display
+# and still bounds what an image dropped straight off a camera costs. The aspect
+# ratio is untouched -- the display layer decides how to fit it.
+MAX_SIZE = (WIDTH * 4, HEIGHT * 4)
+
+_FRAME_DURATION = 100
+
+_logger = logging.getLogger(__name__)
 
 
 class _PILPaintable(GObject.Object, Gdk.Paintable):
@@ -71,7 +96,7 @@ class _PILPaintable(GObject.Object, Gdk.Paintable):
 def at_path(path: PathLike[str] | str) -> Gdk.Paintable | None:
     """Load the cover at `path`."""
     try:
-        return _PILPaintable(Image.open(path))
+        return from_image(Image.open(path))
     except (FileNotFoundError, PIL.UnidentifiedImageError):
         return None
 
@@ -82,9 +107,148 @@ def at_url(url: str) -> Gdk.Paintable | None:
         contents = response.read()
 
     try:
-        return _PILPaintable(Image.open(BytesIO(contents)))
+        return from_image(Image.open(BytesIO(contents)))
     except PIL.UnidentifiedImageError:
         return None
+
+
+def from_image(im: Image.Image) -> Gdk.Paintable:
+    """Show an already-open image as a cover."""
+    return _PILPaintable(im)
+
+
+def for_game(game_id: str) -> Gdk.Paintable | None:
+    """Load the cover the user set for `game_id`, if they set one."""
+    path = _stored_path(game_id)
+    return at_path(path) if path else None
+
+
+def save(game_id: str, im: Image.Image) -> Path:
+    """Store `im` as the cover for `game_id`, replacing any it already has."""
+    animated = getattr(im, "is_animated", False)
+    path = _path(game_id, _ANIMATED if animated else _STILL)
+
+    COVERS_DIR.mkdir(parents=True, exist_ok=True)
+
+    if animated:
+        frames: list[Image.Image] = []
+        durations: list[int] = []
+
+        # `ImageSequence.Iterator` yields the same object seeked to each frame,
+        # so the frame has to be copied -- which `convert` does -- and its
+        # duration read, before the next `next()`.
+        for frame in ImageSequence.Iterator(im):
+            durations.append(frame.info.get("duration", _FRAME_DURATION))
+            frames.append(_fit(frame.convert("RGBA")))
+
+        frames[0].save(
+            path,
+            save_all=True,
+            append_images=frames[1:],
+            duration=durations,
+            loop=im.info.get("loop", 0),
+            disposal=2,
+        )
+    else:
+        # LZW, not the default: a TIFF is otherwise uncompressed, and a cover
+        # the user picked at full resolution would be tens of megabytes.
+        _fit(im.convert("RGBA")).save(path, compression="tiff_lzw")
+
+    # The other variant would answer first on the next lookup.
+    for other in _paths(game_id):
+        if other != path:
+            other.unlink(missing_ok=True)
+
+    _logger.info("Stored a cover for %s at %s", game_id, path.name)
+    return path
+
+
+def convert(path: PathLike[str] | str) -> Image.Image | None:
+    """Open the image at `path`, whatever format it happens to be in.
+
+    `None` if it is not an image at all. The file came from a file chooser or a
+    drop, so that is a thing users do, not an error.
+    """
+    try:
+        return Image.open(path)
+    except PIL.UnidentifiedImageError:
+        pass
+    except OSError:
+        _logger.exception("Could not read %s", path)
+        return None
+
+    try:
+        # GDK loads several formats PIL does not -- SVG above all, which is what
+        # most icon themes and a fair number of downloads are. Going through a
+        # texture is the only way to reach them.
+        texture = Gdk.Texture.new_from_filename(str(path))
+    except GLib.Error:
+        _logger.info("Neither PIL nor GDK could open %s as an image", path)
+        return None
+
+    # An empty `GBytes` reads back as `None`, which a texture has no business
+    # producing -- but the alternative is a crash on whatever file provoked it.
+    if not (data := texture.save_to_tiff_bytes().get_data()):
+        _logger.warning("GDK opened %s but returned nothing", path)
+        return None
+
+    return Image.open(BytesIO(data))
+
+
+def exists(game_id: str) -> bool:
+    """Whether the user has set a cover for `game_id`."""
+    return _stored_path(game_id) is not None
+
+
+def remove(game_id: str):
+    """Delete the cover the user set for `game_id`, if they set one."""
+    for path in _paths(game_id):
+        path.unlink(missing_ok=True)
+
+
+def update_async(game: "Game", url: str):
+    """Fetch `url` off the main loop and make it `game`'s cover.
+
+    Does nothing if the user has set their own. The fetch lands well after the
+    scan that would have applied theirs, so without this it would quietly
+    replace their choice a second later.
+    """
+    if exists(game.game_id):
+        return
+
+    if not (app := Gio.Application.get_default()):
+        # No main loop to run the task on: a source driven from the command line
+        # or a test, rather than the app.
+        _logger.debug("No application to fetch %s on", url)
+        return
+
+    app.create_asyncio_task(_fetch(game, url))
+
+
+async def _fetch(game: "Game", url: str):
+    game.cover = await asyncio.to_thread(at_url, url)
+
+
+def _fit(im: Image.Image) -> Image.Image:
+    if im.width <= MAX_SIZE[0] and im.height <= MAX_SIZE[1]:
+        return im
+
+    im.thumbnail(MAX_SIZE)
+    return im
+
+
+def _stored_path(game_id: str) -> Path | None:
+    return next((path for path in _paths(game_id) if path.is_file()), None)
+
+
+def _paths(game_id: str) -> tuple[Path, ...]:
+    return tuple(_path(game_id, suffix) for suffix in _SUFFIXES)
+
+
+def _path(game_id: str, suffix: str) -> Path:
+    # The same derivation games use, so an id that is not a usable file name
+    # cannot escape this directory either.
+    return COVERS_DIR / f"{file_stem(game_id)}{suffix}"
 
 
 def from_icon(icon: Gdk.Paintable) -> Gdk.Paintable | None:

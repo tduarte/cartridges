@@ -208,12 +208,17 @@ def stored() -> dict[str, dict[str, Any]]:
     return data
 
 
-def _path(game_id: str) -> Path:
-    """Get the path a game with `game_id` is stored at."""
+def file_stem(game_id: str) -> str:
+    """Get the file name a game with `game_id` is stored under, without a suffix."""
     # A `game_id` is built out of a launcher's own metadata, so it is not
-    # guaranteed to be a usable file name -- a `/` in one would write outside
-    # `GAMES_DIR` entirely, and a lone `..` would name the directory itself.
-    return GAMES_DIR / f"{game_id.translate(_UNSAFE).lstrip('.')}.json"
+    # guaranteed to be a usable file name -- a `/` in one would write outside the
+    # directory entirely, and a lone `..` would name the directory itself.
+    # `cover.py` derives its names the same way, for the same reason.
+    return game_id.translate(_UNSAFE).lstrip(".")
+
+
+def _path(game_id: str) -> Path:
+    return GAMES_DIR / f"{file_stem(game_id)}.json"
 
 
 def _join_executable(argv: list[Any]) -> str:
