@@ -281,10 +281,21 @@ Window geometry, sort mode, and sidebar visibility live in the separate
 
 ### Gamepad support
 
-`gamepads.py` is Linux-only (Manette) and guarded by `sys.platform.startswith("linux")`
-at every import site, including the `gi.require_version` call in `__init__.py`.
-It reimplements grid/sidebar focus navigation by hand on top of `child_focus()`
-and `keynav_failed()`, and is the most fragile part of the codebase.
+`gamepads.py` is Linux-only (Manette). `__init__.py` still guards its
+`gi.require_version` with `sys.platform.startswith("linux")`, but the module
+itself is **no longer guarded at every import site**: `ui/window.py` and
+`ui/game_details.py` import `GamepadNavigable` from it at the top level, and it
+imports `Manette` at module level in turn. Importing the app on a non-Linux
+platform would now fail. That is accepted — this fork is Linux/Flatpak only —
+but it is why the `win32`/`darwin` branches elsewhere in the tree are dead code
+rather than a supported path.
+
+Controller input is forwarded to whatever holds focus: a widget opts in by
+mixing in `GamepadNavigable` and overriding `move_focus()`,
+`activate_button_pressed()`, `return_button_pressed()` or
+`search_button_pressed()`. Under that, it reimplements grid/sidebar focus
+navigation by hand on top of `child_focus()` and `keynav_failed()`, and is the
+most fragile part of the codebase.
 
 ## Conventions
 
