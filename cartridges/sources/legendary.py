@@ -2,15 +2,11 @@
 # SPDX-FileCopyrightText: Copyright 2023 Geoffrey Coulaud
 # SPDX-FileCopyrightText: Copyright 2026 kramo
 
-import asyncio
 import json
 from collections.abc import Generator
 from gettext import gettext as _
 from json import JSONDecodeError
 from pathlib import Path
-from typing import cast
-
-from gi.repository import Gio
 
 from cartridges import cover
 from cartridges.games import Game
@@ -35,7 +31,6 @@ def get_games() -> Generator[Game]:
     if not isinstance(installed, dict):
         return
 
-    app = cast(Gio.Application, Gio.Application.get_default())
     for entry in installed.values():
         if entry.get("is_dlc"):
             continue
@@ -62,7 +57,7 @@ def get_games() -> Generator[Game]:
 
         for image in metadata.get("keyImages", ()):
             if image.get("type") == "DieselGameBoxTall" and (url := image.get("url")):
-                app.create_asyncio_task(_update_cover(game, url))
+                cover.update_async(game, url)
                 break
 
         yield game
@@ -73,7 +68,3 @@ def _config_dir() -> Path:
         return _CONFIG_PATH
 
     raise FileNotFoundError
-
-
-async def _update_cover(game: Game, url: str):
-    game.cover = await asyncio.to_thread(cover.at_url, url)

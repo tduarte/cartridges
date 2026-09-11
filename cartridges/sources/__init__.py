@@ -16,7 +16,7 @@ from typing import Final, Protocol, cast
 
 from gi.repository import Gio, GLib, GObject
 
-from cartridges import errors, games
+from cartridges import cover, errors, games
 from cartridges.errors import FriendlyError
 from cartridges.games import Game
 
@@ -145,6 +145,11 @@ class Source(GObject.Object, Gio.ListModel[Game]):
             # answer; otherwise the run that first sees it stamps now, and
             # `save()` below is what stops that answer moving every launch.
             game.added = game.added or added
+
+            # After the merge, so a cover the user chose wins over whatever the
+            # launcher shipped -- for every source, not just manually added
+            # games.
+            game.cover = cover.for_game(game.game_id) or game.cover
 
             if first_seen:
                 game.save()

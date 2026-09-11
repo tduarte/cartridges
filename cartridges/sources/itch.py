@@ -2,15 +2,11 @@
 # SPDX-FileCopyrightText: Copyright 2023 Geoffrey Coulaud
 # SPDX-FileCopyrightText: Copyright 2022-2026 kramo
 
-import asyncio
 import sqlite3
 from collections.abc import Generator
 from contextlib import closing
 from gettext import gettext as _
 from pathlib import Path
-from typing import cast
-
-from gi.repository import Gio
 
 from cartridges import cover
 from cartridges.games import Game
@@ -40,7 +36,6 @@ _QUERY = """
 
 def get_games() -> Generator[Game]:
     """Installed itch games."""
-    app = cast(Gio.Application, Gio.Application.get_default())
     with closing(sqlite3.connect(_config_dir() / "db" / "butler.db")) as conn:
         for row in conn.execute(_QUERY):
             game = Game(
@@ -49,7 +44,7 @@ def get_games() -> Generator[Game]:
                 source=ID,
                 name=row[1],
             )
-            app.create_asyncio_task(_update_cover(game, row[3] or row[2]))
+            cover.update_async(game, row[3] or row[2])
             yield game
 
 
@@ -59,7 +54,3 @@ def _config_dir() -> Path:
             return path
 
     raise FileNotFoundError
-
-
-async def _update_cover(game: Game, url: str):
-    game.cover = await asyncio.to_thread(cover.at_url, url)

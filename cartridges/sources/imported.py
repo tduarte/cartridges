@@ -9,8 +9,7 @@ from gettext import gettext as _
 from json import JSONDecodeError
 from pathlib import Path
 
-from cartridges import cover, sources
-from cartridges.cover import COVERS_DIR
+from cartridges import sources
 from cartridges.games import GAMES_DIR, Game
 
 ID, NAME = "imported", _("Added")
@@ -35,8 +34,8 @@ def get_games() -> Generator[Game]:
             # `new()` cannot hand the same one out to a different game later.
             continue
 
-        base = COVERS_DIR / game.game_id
-        game.cover = cover.at_path(f"{base}.gif") or cover.at_path(f"{base}.tiff")
+        # No cover lookup here: `Source._get_games` applies the user's cover to
+        # every source, and a manually added game has no other kind.
         yield game
 
 
