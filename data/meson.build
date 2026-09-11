@@ -1,5 +1,5 @@
 desktop_file = configure_file(
-    input: 'page.kramo.Cartridges.desktop.in',
+    input: 'co.tduarte.Cartridges.desktop.in',
     output: '@PLAINNAME@',
     configuration: conf,
 )
@@ -16,7 +16,7 @@ desktop_file = i18n.merge_file(
 test('Validate desktop file', desktop_utils, args: desktop_file)
 
 configure_file(
-    input: 'page.kramo.Cartridges.gschema.xml.in',
+    input: 'co.tduarte.Cartridges.gschema.xml.in',
     output: f'@app_id@.gschema.xml',
     configuration: conf,
     install_dir: get_option('datadir') / 'glib-2.0' / 'schemas',
@@ -29,7 +29,7 @@ test(
 )
 
 appstream_file = configure_file(
-    input: 'page.kramo.Cartridges.metainfo.xml.in',
+    input: 'co.tduarte.Cartridges.metainfo.xml.in',
     output: '@PLAINNAME@',
     configuration: conf,
 )
@@ -49,7 +49,7 @@ test(
 )
 
 configure_file(
-    input: 'page.kramo.Cartridges.service.in',
+    input: 'co.tduarte.Cartridges.service.in',
     output: f'@app_id@.service',
     configuration: conf,
     install_dir: get_option('datadir') / 'dbus-1' / 'services',

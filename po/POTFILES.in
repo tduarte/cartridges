@@ -28,6 +28,6 @@ cartridges/ui/shortcuts-dialog.blp
 cartridges/ui/sources.py
 cartridges/ui/window.blp
 cartridges/ui/window.py
-data/page.kramo.Cartridges.desktop.in
-data/page.kramo.Cartridges.gschema.xml.in
-data/page.kramo.Cartridges.metainfo.xml.in
+data/co.tduarte.Cartridges.desktop.in
+data/co.tduarte.Cartridges.gschema.xml.in
+data/co.tduarte.Cartridges.metainfo.xml.in

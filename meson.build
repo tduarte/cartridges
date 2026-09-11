@@ -28,11 +28,11 @@ resourcedir = python.get_install_dir() / 'cartridges' / 'resources'
 
 profile = get_option('profile')
 if profile == 'development'
-    app_id = 'page.kramo.Cartridges.Devel'
-    prefix = '/page/kramo/Cartridges/Devel'
+    app_id = 'co.tduarte.Cartridges.Devel'
+    prefix = '/co/tduarte/Cartridges/Devel'
 elif profile == 'release'
-    app_id = 'page.kramo.Cartridges'
-    prefix = '/page/kramo/Cartridges'
+    app_id = 'co.tduarte.Cartridges'
+    prefix = '/co/tduarte/Cartridges'
 endif
 
 conf = configuration_data(

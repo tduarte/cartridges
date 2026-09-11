@@ -193,7 +193,7 @@ def _application() -> Gio.Application:
     # a lingering reference anywhere (a captured traceback, for instance) can
     # delay past the next test, where registering again fails outright.
     app = Gio.Application(
-        application_id="page.kramo.Cartridges.Tests",
+        application_id="co.tduarte.Cartridges.Tests",
         flags=Gio.ApplicationFlags.NON_UNIQUE,
     )
     app.register()

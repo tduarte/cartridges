@@ -175,14 +175,14 @@ Flatpak build (the manifest pins `runtime-version: master`, so the
 `gnome-nightly` remote is required, not just Flathub):
 
 ```bash
-flatpak-builder --user --install --force-clean _flatpak flatpak/page.kramo.Cartridges.Devel.json
+flatpak-builder --user --install --force-clean _flatpak flatpak/co.tduarte.Cartridges.Devel.json
 ```
 
 **The app cannot run from a source checkout.** `cartridges/__init__.py` loads its
 GResource bundles from `cartridges.resources`, a directory that only exists after
 `ninja install` writes the compiled `.gresource` files there. Always install
 before running. Build with `-Dprofile=development` so the app ID becomes
-`page.kramo.Cartridges.Devel` and does not collide with a released install.
+`co.tduarte.Cartridges.Devel` and does not collide with a released install.
 
 Requires bleeding-edge GNOME: GTK ≥ 4.20 (`Gtk.TryExpression`,
 `Gtk.FilterListModel:watch-items`), libadwaita ≥ 1.9 (`Adw.Sidebar`,
@@ -205,7 +205,7 @@ happy in a non-built tree.
 
 ### The PREFIX convention
 
-`PREFIX` (`/page/kramo/Cartridges`, or `.../Devel`) is deliberately identical to
+`PREFIX` (`/co/tduarte/Cartridges`, or `.../Devel`) is deliberately identical to
 the GResource prefix *and* to the `resource-base-path` that `GtkApplication`
 derives from the app ID. That makes the "automatic resources" of GTK and
 libadwaita kick in, so several things work with **no wiring code at all**:

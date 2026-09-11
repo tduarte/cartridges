@@ -24,8 +24,12 @@ _DATA_PATHS = (DATA, *SYSTEM_DATA)
 _ICON_PATHS = tuple(path / "icons" for path in _DATA_PATHS)
 _APPLICATION_PATHS = tuple(path / "applications" for path in _DATA_PATHS)
 
+# Every id this app has ever shipped under, because the one it replaces is
+# usually still installed beside it and its launcher is not a game.
 _FILE_BLACKLIST = (
+    "co.tduarte.Cartridges.*",
     "page.kramo.Cartridges.*",
+    "hu.kramo.Cartridges.*",
     "net.lutris.*",
 )
 # Matched anywhere in `Exec`, not just at the start: a launcher shortcut names
@@ -39,6 +43,8 @@ _EXECUTABLE_BLACKLIST = (
     "waydroid app launch ",
 )
 _FLATPAK_ID_BLACKLIST = frozenset((
+    "co.tduarte.Cartridges",
+    "co.tduarte.Cartridges.Devel",
     "hu.kramo.Cartridges",
     "hu.kramo.Cartridges.Devel",
     "page.kramo.Cartridges",

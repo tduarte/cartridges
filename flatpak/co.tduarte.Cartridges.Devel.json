@@ -1,5 +1,5 @@
 {
-  "id": "page.kramo.Cartridges.Devel",
+  "id": "co.tduarte.Cartridges.Devel",
   "runtime": "org.gnome.Platform",
   "runtime-version": "master",
   "sdk": "org.gnome.Sdk",
