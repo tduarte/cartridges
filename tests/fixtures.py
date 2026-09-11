@@ -1,0 +1,168 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
+
+"""Synthetic data and environment helpers shared by the test suite.
+
+Nothing here touches the user's real library: every path is derived from the
+`XDG_*_HOME` overrides that `tests/run.sh` sets, and every asset is generated at
+run time rather than committed as a binary blob.
+"""
+
+import gc
+import json
+import os
+import unittest
+from collections.abc import Generator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+import gi
+
+gi.require_versions({"Gtk": "4.0", "Adw": "1"})
+
+from gi.events import GLibEventLoopPolicy
+from gi.repository import Gio, GLib
+from PIL import Image
+
+SPEC_VERSION = 2.0
+
+
+def guard_environment():
+    """Fail loudly if the suite would write to the user's real data.
+
+    `tests/run.sh` sets all four variables. Running the suite any other way is a
+    mistake worth catching before the first file is written.
+    """
+    missing = [
+        name
+        for name in ("XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME")
+        if not os.getenv(name)
+    ]
+    if missing:
+        msg = f"refusing to run without {', '.join(missing)}; use tests/run.sh"
+        raise RuntimeError(msg)
+
+    if os.getenv("GSETTINGS_BACKEND") != "memory":
+        msg = "refusing to run without GSETTINGS_BACKEND=memory; use tests/run.sh"
+        raise RuntimeError(msg)
+
+
+def data_dir() -> Path:
+    """Get the app's data directory inside the fixture tree."""
+    return Path(GLib.get_user_data_dir(), "cartridges")
+
+
+def games_dir() -> Path:
+    """Get the directory where game JSON lives inside the fixture tree."""
+    return data_dir() / "games"
+
+
+def covers_dir() -> Path:
+    """Get the directory where covers live inside the fixture tree."""
+    return data_dir() / "covers"
+
+
+def reset():
+    """Empty the fixture tree so each test starts from a known state."""
+    for directory in (
+        Path(GLib.get_user_data_dir()),
+        Path(GLib.get_user_config_dir()),
+        Path(GLib.get_user_cache_dir()),
+    ):
+        for child in directory.glob("*"):
+            _remove(child)
+        directory.mkdir(parents=True, exist_ok=True)
+
+
+def _remove(path: Path):
+    if path.is_dir() and not path.is_symlink():
+        for child in path.iterdir():
+            _remove(child)
+        path.rmdir()
+    else:
+        path.unlink()
+
+
+def game_data(game_id: str, source: str, name: str, **overrides: Any) -> dict[str, Any]:
+    """Build a spec 2.0 game dict, as the v2.x app would have written it."""
+    return {
+        "added": 1700000000,
+        "executable": "true",
+        "game_id": game_id,
+        "source": source,
+        "hidden": False,
+        "last_played": 0,
+        "name": name,
+        "developer": "",
+        "removed": False,
+        "blacklisted": False,
+        "version": SPEC_VERSION,
+    } | overrides
+
+
+def write_game(data: dict[str, Any]) -> Path:
+    """Write a game dict to the fixture games directory."""
+    games_dir().mkdir(parents=True, exist_ok=True)
+    path = games_dir() / f"{data['game_id']}.json"
+    path.write_text(json.dumps(data, indent=4, sort_keys=True), encoding="utf-8")
+    return path
+
+
+def read_game(game_id: str) -> dict[str, Any]:
+    """Read a game back from the fixture games directory."""
+    path = games_dir() / f"{game_id}.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def image(
+    path: Path, size: tuple[int, int] = (200, 300), color: str = "purple"
+) -> Path:
+    """Write a single-frame image, its format inferred from the suffix."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", size, color).save(path)
+    return path
+
+
+def animation(path: Path, size: tuple[int, int] = (200, 300), frames: int = 3) -> Path:
+    """Write a multi-frame GIF."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    images = [
+        Image.new("RGB", size, (i * 40 % 256, 0, 128)) for i in range(max(frames, 2))
+    ]
+    images[0].save(path, save_all=True, append_images=images[1:], duration=100, loop=0)
+    return path
+
+
+@contextmanager
+def application() -> Generator[Gio.Application]:
+    """Register a bare `Gio.Application` and run a GLib-backed asyncio loop.
+
+    Several source modules reach for `Gio.Application.get_default()` and
+    `create_asyncio_task()`; headlessly that default is `None` and they raise
+    `AttributeError`. This mirrors `cartridges/__main__.py` closely enough that
+    they behave the way they do in the real app.
+    """
+    app = Gio.Application(
+        application_id="page.kramo.Cartridges.Tests",
+        flags=Gio.ApplicationFlags.NON_UNIQUE,
+    )
+    app.register()
+
+    with GLibEventLoopPolicy():
+        try:
+            yield app
+        finally:
+            # `Gio.Application.set_default()` rejects None through introspection;
+            # GApplication clears the default itself when it is finalized.
+            del app
+            gc.collect()
+
+
+class FixtureTestCase(unittest.TestCase):
+    """Base case that isolates each test in a clean fixture tree."""
+
+    def setUp(self):
+        """Verify the environment and clear the fixture tree."""
+        guard_environment()
+        reset()

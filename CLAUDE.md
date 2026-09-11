@@ -24,8 +24,12 @@ There are two branches, and they share **no common ancestor**:
 
 ## Commands
 
-There is no unit test suite. `meson test` only runs validators for the desktop,
-GSettings schema, and AppStream files.
+One-time tooling setup — `meson`, `ninja`, `blueprint-compiler` and `ruff` are
+not expected on `PATH`; they come from `uv`:
+
+```bash
+uv tool install meson && uv tool install ninja && uv sync --group dev
+```
 
 ```bash
 meson setup _build -Dprofile=development && ninja -C _build install && cartridges
@@ -44,6 +48,53 @@ pre-commit run --all-files
 
 ```bash
 ruff check . && ruff format --check . && pyright
+```
+
+### Verifying changes
+
+`meson test` is validators only (desktop file, GSettings schema, AppStream). The
+Python suite lives in `tests/` and runs through its own script, because the app
+is not importable from a source checkout:
+
+```bash
+tests/run.sh
+```
+
+```bash
+tests/run.sh tests.test_smoke.TestGameRoundTrip
+```
+
+`tests/run.sh` installs into `./_install`, runs `meson test`, checks `POTFILES.in`
+for drift, and then runs `unittest` with every `XDG_*_HOME` redirected at
+`./_fixtures` and `GSETTINGS_BACKEND=memory`. Both redirections are load-bearing:
+every path in `cartridges/sources/__init__.py` derives from `GLib.get_user_*_dir()`,
+so without them a test run writes to the real library and the real dconf.
+
+Two details make the script work, and breaking either is silent:
+
+- It runs from `_build/.stage`, not the repo root. `python -m unittest` puts its
+  working directory first on `sys.path`, and from the repo root the *source*
+  `cartridges/` shadows the installed package — which has no `config.py` and no
+  registered GResources.
+- It exposes `meson`/`ninja`/`blueprint-compiler` by symlink rather than putting
+  `.venv/bin` on `PATH`. Meson resolves `find_installation('python3')` through
+  `PATH` and bakes the answer into the installed launcher's shebang; the
+  interpreter that must win is the system one, the only one with the distro's gi
+  typelibs.
+
+Write new tests against `tests/fixtures.py`: subclass `FixtureTestCase` (it wipes
+the fixture tree per test and refuses to run outside the isolated environment),
+build game JSON with `game_data()`/`write_game()`, synthesize covers with
+`image()`/`animation()`, and wrap anything that reaches a source module in the
+`application()` context manager — several of them call
+`Gio.Application.get_default()` and crash on `None` headlessly.
+
+Startup itself is not covered by `unittest` — `do_startup` is where
+`sources.load()` runs and where a single bad importer can take down the whole
+app. That path has its own check, which needs a display:
+
+```bash
+tests/smoke.sh
 ```
 
 Flatpak build (the manifest pins `runtime-version: master`, so the
@@ -223,9 +274,7 @@ Verified missing or unwired — check before assuming a feature works:
 - `last_played` is only ever read from Steam manifests; `Game.play()` does not
   update it, so the default "last played" sort is largely inert. `blacklisted`
   is filtered on but never set.
-- `po/LINGUAS` is empty — the ~50 translations on `archive/main` were not carried over.
-- There is no `.gitignore` (`archive/main` had one), so a `_build/` tree
-  and `__pycache__/` show up as untracked. Don't mistake that for real changes.
+- `po/LINGUAS` is empty — the ~40 translations on `archive/main` were not carried over.
 - Sources present on `archive/main` but not yet rewritten: Bottles, Flatpak, RetroArch.
 - Also absent vs. `archive/main`: preferences dialog, logging setup, the friendly-error
   layer, the GNOME Shell search provider, and Windows/macOS packaging
