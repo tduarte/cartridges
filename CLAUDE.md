@@ -143,6 +143,34 @@ presenting it. **The second stage is the only check that a `.blp` still matches
 the `Gtk.Template.Child` declarations in Python**; a mismatch is a runtime
 `Gtk-CRITICAL` plus a `None` child, invisible to every other gate.
 
+### Seeing what a change looks like
+
+Neither gate renders anything, and a design change has to be looked at. The way
+that works on this machine is a headless Weston, which allocates and draws with
+nothing attached to it:
+
+```bash
+weston --backend=headless --width=1000 --height=700 --socket=wl-shots
+```
+
+Run the installed app against it with `GDK_BACKEND=wayland`,
+`WAYLAND_DISPLAY=wl-shots` and the usual fixture redirections, and take the
+picture from inside the app rather than with a screenshot tool:
+
+```python
+paintable = Gtk.WidgetPaintable(widget=window)
+snapshot = Gtk.Snapshot()
+paintable.snapshot(snapshot, width, height)
+window.get_native().get_renderer().render_texture(snapshot.to_node(), None).save_to_png(path)
+```
+
+**Broadway does not work for this, for two separate reasons.** It only allocates
+and draws while a browser page is attached, so the snapshot above returns `None`
+there. And on GTK 4.22 `broadwayd` binds an *abstract* socket while the GDK
+client connects to a *filesystem* path of the same name, so they never meet:
+`-u <path>` makes the path socket but turns the HTTP server off, leaving nothing
+for a browser to load.
+
 Flatpak build (the manifest pins `runtime-version: master`, so the
 `gnome-nightly` remote is required, not just Flathub):
 
