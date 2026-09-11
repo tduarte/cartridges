@@ -59,7 +59,7 @@ done < <(grep -rlE '(^|[^A-Za-z_])_\(' cartridges data \
 [ "$missing" -eq 0 ] || exit 1
 
 rm -rf "$fixtures"
-mkdir -p "$fixtures"/{data,config,cache,runtime}
+mkdir -p "$fixtures"/{data,config,cache,runtime,data-dirs,home}
 chmod 700 "$fixtures/runtime"
 
 site=$(echo "$install"/lib/python3.*/site-packages)
@@ -78,7 +78,12 @@ if [ "$#" -eq 0 ]; then
     set -- discover -s tests -t .
 fi
 
+# HOME as well as the XDG variables. Several source modules resolve paths that
+# XDG_DATA_HOME does not cover -- `~/.steam`, `~/.var/app`, `~/Desktop` -- and
+# without this a test run reads (and, now that games are stored, mirrors) the
+# real library sitting in the developer's home directory.
 exec env \
+    HOME="$fixtures/home" \
     PYTHONPATH="$site${PYTHONPATH:+:$PYTHONPATH}" \
     GSETTINGS_SCHEMA_DIR="$install/share/glib-2.0/schemas" \
     GSETTINGS_BACKEND=memory \
@@ -86,5 +91,5 @@ exec env \
     XDG_CONFIG_HOME="$fixtures/config" \
     XDG_CACHE_HOME="$fixtures/cache" \
     XDG_RUNTIME_DIR="$fixtures/runtime" \
-    XDG_DATA_DIRS="$install/share:/usr/share" \
+    XDG_DATA_DIRS="$install/share:$fixtures/data-dirs" \
     /usr/bin/python3 -m unittest "$@"

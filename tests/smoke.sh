@@ -36,7 +36,7 @@ applog="$fixtures/cache/cartridges/logs/cartridges.log"
 if [ "${1:-}" != "--keep" ]; then
     rm -rf "$fixtures"
 fi
-mkdir -p "$fixtures"/{data,config,cache,runtime}
+mkdir -p "$fixtures"/{data,config,cache,runtime,data-dirs,home}
 chmod 700 "$fixtures/runtime"
 
 site=$(echo "$install"/lib/python3.*/site-packages)
@@ -45,7 +45,10 @@ site=$(echo "$install"/lib/python3.*/site-packages)
 isolated() {
     local seconds="$1" loglevel="$2"
     shift 2
+    # HOME too: `~/.steam`, `~/.var/app` and `~/Desktop` are outside every
+    # XDG_*_HOME, so without it the check runs against the real library.
     timeout "$seconds" env \
+        HOME="$fixtures/home" \
         PYTHONPATH="$site${PYTHONPATH:+:$PYTHONPATH}" \
         GSETTINGS_SCHEMA_DIR="$install/share/glib-2.0/schemas" \
         GSETTINGS_BACKEND=memory \
@@ -53,7 +56,7 @@ isolated() {
         XDG_DATA_HOME="$fixtures/data" \
         XDG_CONFIG_HOME="$fixtures/config" \
         XDG_CACHE_HOME="$fixtures/cache" \
-        XDG_DATA_DIRS="$install/share:/usr/share" \
+        XDG_DATA_DIRS="$install/share:$fixtures/data-dirs" \
         "$@"
 }
 
@@ -94,6 +97,26 @@ echo "smoke: startup clean (exit $status)"
 mkdir -p "$fixtures/config/itch/db"
 printf 'not a database' >"$fixtures/config/itch/db/butler.db"
 
+# A game in the format the old app wrote. Startup has to read it back, put it in
+# the "Added" source and make that sidebar item visible -- none of which used to
+# happen, because nothing ever wrote one of these files in the first place.
+mkdir -p "$fixtures/data/cartridges/games"
+cat >"$fixtures/data/cartridges/games/imported_0.json" <<'JSON'
+{
+    "added": 1700000000,
+    "blacklisted": false,
+    "developer": "",
+    "executable": "true",
+    "game_id": "imported_0",
+    "hidden": false,
+    "last_played": 0,
+    "name": "Smoke Fixture",
+    "removed": false,
+    "source": "imported",
+    "version": 2.0
+}
+JSON
+
 # Run the probe by path, not `-m`: `-m` would put the repo root on `sys.path`
 # ahead of everything, and the *source* `cartridges/` there has no `config.py`
 # and no registered GResources. `LOGLEVEL=CRITICAL` keeps the handled error off
@@ -109,6 +132,11 @@ grep -q "Traceback\|CRITICAL" "$wlog" && fail "unhandled error building the wind
 grep -q "Source 'itch' failed to load" "$applog" ||
     fail "the corrupt itch database was not reported" "$applog"
 
-echo "smoke: window clean, corrupt database survived"
+# Every source stores what it scanned on first sight, so a startup that found
+# anything at all has written more than the file seeded above.
+[ "$(ls -1 "$fixtures/data/cartridges/games" | wc -l)" -ge 1 ] ||
+    fail "startup stored nothing" "$wlog"
+
+echo "smoke: window clean, corrupt database survived, library restored"
 [ -s "$wlog" ] && { echo "--- output ---"; cat "$wlog"; }
 exit 0

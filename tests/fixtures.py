@@ -10,6 +10,7 @@ run time rather than committed as a binary blob.
 
 import json
 import os
+import pwd
 import unittest
 from collections.abc import Generator
 from contextlib import contextmanager
@@ -24,6 +25,8 @@ gi.require_versions({"Gtk": "4.0", "Adw": "1"})
 from gi.events import GLibEventLoopPolicy
 from gi.repository import Gio, GLib
 from PIL import Image
+
+from cartridges import games, sources
 
 SPEC_VERSION = 2.0
 
@@ -45,6 +48,12 @@ def guard_environment():
 
     if os.getenv("GSETTINGS_BACKEND") != "memory":
         msg = "refusing to run without GSETTINGS_BACKEND=memory; use tests/run.sh"
+        raise RuntimeError(msg)
+
+    # Not every path the app reads is under an XDG directory: `~/.steam`,
+    # `~/.var/app` and `~/Desktop` are all resolved from `Path.home()`.
+    if Path.home() == Path(pwd.getpwuid(os.getuid()).pw_dir):
+        msg = "refusing to run against the real home directory; use tests/run.sh"
         raise RuntimeError(msg)
 
 
@@ -69,10 +78,18 @@ def reset():
         Path(GLib.get_user_data_dir()),
         Path(GLib.get_user_config_dir()),
         Path(GLib.get_user_cache_dir()),
+        Path.home(),
     ):
         for child in directory.glob("*"):
             _remove(child)
         directory.mkdir(parents=True, exist_ok=True)
+
+    # These outlive the tree they describe. Without clearing them a game one
+    # test saved is still "on disk" as far as the next one can tell, and a
+    # source loaded once is still in the model.
+    games.stored.cache_clear()
+    sources.get.cache_clear()
+    sources.model.remove_all()
 
 
 def _remove(path: Path):
