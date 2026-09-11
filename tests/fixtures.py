@@ -163,6 +163,19 @@ def svg(path: Path, size: tuple[int, int] = (200, 300)) -> Path:
     return path
 
 
+def not_none[T](value: T | None) -> T:
+    """Return `value`, failing the test if it is `None`.
+
+    `assertIsNotNone` asserts but does not narrow, so anything it guards is
+    still optional to the type checker one line later.
+    """
+    if value is None:
+        msg = "expected a value, got None"
+        raise AssertionError(msg)
+
+    return value
+
+
 def desktop_entry(path: Path, **keys: str) -> Path:
     """Write a `[Desktop Entry]` file with the given keys."""
     path.parent.mkdir(parents=True, exist_ok=True)

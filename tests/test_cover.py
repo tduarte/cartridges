@@ -57,8 +57,10 @@ class TestSave(fixtures.FixtureTestCase):
         path = fixtures.covers_dir() / "steam_440.gif"
         self.assertTrue(path.is_file())
         with Image.open(path) as stored:
-            self.assertTrue(stored.is_animated)
-            self.assertEqual(stored.n_frames, 3)
+            # Both live on the plugin class rather than on `Image`, which is why
+            # `cover.save` reaches for them the same way.
+            self.assertTrue(getattr(stored, "is_animated", False))
+            self.assertEqual(getattr(stored, "n_frames", 1), 3)
 
     def test_saving_an_animation_removes_the_still(self):
         """Otherwise the stale variant answers first on the next lookup."""
@@ -100,21 +102,18 @@ class TestConvert(fixtures.FixtureTestCase):
 
     def test_a_png_round_trips(self):
         """Save, look it up again, and get a paintable of the right shape."""
-        image = cover.convert(fixtures.image(_scratch() / "in.png"))
+        image = fixtures.not_none(cover.convert(fixtures.image(_scratch() / "in.png")))
 
-        self.assertIsNotNone(image)
         cover.save("steam_440", image)
-        paintable = cover.for_game("steam_440")
+        paintable = fixtures.not_none(cover.for_game("steam_440"))
 
-        self.assertIsNotNone(paintable)
         self.assertEqual(paintable.get_intrinsic_width(), 200)
         self.assertEqual(paintable.get_intrinsic_height(), 300)
 
     def test_an_svg_goes_through_the_texture_fallback(self):
         """PIL cannot open one; GDK can, and most icon art is SVG."""
-        image = cover.convert(fixtures.svg(_scratch() / "in.svg"))
+        image = fixtures.not_none(cover.convert(fixtures.svg(_scratch() / "in.svg")))
 
-        self.assertIsNotNone(image)
         cover.save("steam_440", image)
 
         self.assertTrue((fixtures.covers_dir() / "steam_440.tiff").is_file())
