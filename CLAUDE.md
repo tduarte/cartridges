@@ -305,10 +305,15 @@ Two separate mechanisms:
   to compact them.
 - **Games** → one JSON file per game in `$XDG_DATA_HOME/cartridges/games/`,
   covers in `.../covers/`. `Game.from_data()` validates against the `PROPERTIES`
-  table and rejects a `version` newer than `_SPEC_VERSION`. The format is v2.x's
-  spec 2.0, deliberately — the rewrite has to read what the old app wrote, which
-  is also why `PROPERTIES` accepts `0`/`1` for the boolean flags and an `int` for
-  `version`.
+  table and rejects a `version` newer than `_SPEC_READ_MAX`. **The format is
+  v2.x's spec 1.5** — verified against a real 2.13.1 library, and matching
+  `archive/main:cartridges/shared.py.in:40`. `save()` stamps `_SPEC_VERSION`,
+  which is that same 1.5 and deliberately the *oldest* format the app can write:
+  v2.13.1 drops any game numbered above its own, so writing 2.0 would make every
+  game this app touches disappear from an install running beside it. The read
+  ceiling stays at 2.0 because earlier builds of this app stamped that. Reading
+  what the old app wrote is also why `PROPERTIES` accepts `0`/`1` for the boolean
+  flags and tolerates a `null` `developer`.
 
 Sources are authoritative for **which games exist**; disk is authoritative for
 **what the user did to them**. They meet in exactly one place —

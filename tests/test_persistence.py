@@ -87,6 +87,42 @@ class TestStored(fixtures.FixtureTestCase):
             self.assertEqual(list(games.stored()), ["steam_440"])
 
 
+class TestSpecVersion(fixtures.FixtureTestCase):
+    """What `save()` stamps, which decides whether v2.13.1 can still read it."""
+
+    def test_a_saved_game_stays_readable_by_the_old_app(self):
+        """v2.13.1 drops any game numbered above its own 1.5."""
+        import json
+
+        game = games.Game.from_data(
+            fixtures.game_data("steam_440", "steam", "Team Fortress 2")
+        )
+        game.save()
+
+        written = json.loads(
+            (fixtures.games_dir() / "steam_440.json").read_text(encoding="utf-8")
+        )
+
+        self.assertEqual(written["version"], 1.5)
+
+    def test_a_file_an_earlier_build_wrote_still_loads(self):
+        """Those say 2.0, and re-saving brings them back down to 1.5."""
+        import json
+
+        fixtures.write_game(
+            fixtures.game_data("steam_440", "steam", "TF2", version=2.0)
+        )
+
+        self.assertIn("steam_440", games.stored())
+
+        games.Game.from_data(games.stored()["steam_440"]).save()
+        written = json.loads(
+            (fixtures.games_dir() / "steam_440.json").read_text(encoding="utf-8")
+        )
+
+        self.assertEqual(written["version"], 1.5)
+
+
 class TestMerge(fixtures.FixtureTestCase):
     """What a scan takes from disk, and what it refuses to."""
 
