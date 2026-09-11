@@ -162,6 +162,30 @@ starts, because `dbus-daemon` reads it once to find activatable services; and it
 has to include `/usr/share`'s `mime` and `glycin-loaders`, or `GdkPixbuf` cannot
 recognise a `.tiff` cover and every result comes back without its icon.
 
+#### Never start a private bus that can activate services
+
+Both scripts pass `dbus-run-session --config-file=` a generated config, and
+**that is a safety measure, not a convenience.** `dbus-run-session`'s stock
+configuration pulls in the standard session service directories. A private bus
+that can reach `/usr/share/dbus-1/services` starts a **second**
+`xdg-desktop-portal` the first time GTK asks one a question — and the document
+portal's FUSE mount at `$XDG_RUNTIME_DIR/doc` is **one fixed path shared by
+every bus on the machine**. When the private bus ends and that second instance
+exits, it unmounts the real session's, and **every Flatpak on the machine stops
+launching** — `flatpak run` bind-mounts that path. Recovery is
+`systemctl --user restart xdg-document-portal.service`.
+
+Narrowing `XDG_DATA_DIRS` does **not** prevent this. The `.service` files carry
+`SystemdService=`, so activation is handed to the user's own `systemd`, which
+has the real bus address in its environment. Only a config with no
+`<servicedir>` (`smoke.sh`) or exactly one (`search-provider.sh`, which needs
+its own service activatable and nothing else) contains it.
+
+So: **never run `dbus-run-session` by hand here.** If a check needs a bus, give
+it one the same way these two do. The symptom of getting it wrong is not a
+failing test — both harnesses pass — it is the developer's desktop breaking
+half an hour later.
+
 ### Seeing what a change looks like
 
 Neither gate renders anything, and a design change has to be looked at. The way
