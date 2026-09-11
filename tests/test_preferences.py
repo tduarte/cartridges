@@ -10,9 +10,11 @@ needs no edit anywhere else.
 """
 
 import unittest
+from collections.abc import Iterator
 from pathlib import Path
 
 from cartridges import SETTINGS, sources
+from cartridges.games import Game
 from cartridges.sources import Source
 from tests import fixtures
 
@@ -24,7 +26,7 @@ class _Module:
     LOCATIONS: tuple[Path, ...] = ()
 
     @staticmethod
-    def get_games():
+    def get_games() -> Iterator[Game]:
         """No games; these tests are about whether a scan happens at all."""
         return iter(())
 
@@ -46,7 +48,7 @@ class TestDisabling(fixtures.FixtureTestCase):
         SETTINGS.set_strv("disabled-sources", ["steam"])
         scanned = False
 
-        def get_games():
+        def get_games() -> Iterator[Game]:
             nonlocal scanned
             scanned = True
             return iter(())
@@ -61,7 +63,7 @@ class TestDisabling(fixtures.FixtureTestCase):
         """The default, with nothing in the setting."""
         scanned = False
 
-        def get_games():
+        def get_games() -> Iterator[Game]:
             nonlocal scanned
             scanned = True
             return iter(())
@@ -181,7 +183,7 @@ class TestSteamLocation(fixtures.FixtureTestCase):
         (elsewhere / "steamapps").mkdir(parents=True)
         sources.set_location("steam", elsewhere)
 
-        self.assertEqual(steam._data_dir(), elsewhere)  # noqa: SLF001
+        self.assertEqual(steam._data_dir(), elsewhere)  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
 
 
 if __name__ == "__main__":
