@@ -11,11 +11,11 @@ from pathlib import Path
 from cartridges import cover
 from cartridges.games import Game
 
-from . import APPDATA, APPLICATION_SUPPORT, CONFIG, FLATPAK, OPEN
+from . import APPDATA, APPLICATION_SUPPORT, CONFIG, FLATPAK, OPEN, resolve
 
 ID, NAME = "itch", _("itch")
 
-_CONFIG_PATHS = (
+LOCATIONS = (
     CONFIG / "itch",
     FLATPAK / "io.itch.itch" / "config" / "itch",
     APPDATA / "itch",
@@ -49,8 +49,4 @@ def get_games() -> Generator[Game]:
 
 
 def _config_dir() -> Path:
-    for path in _CONFIG_PATHS:
-        if path.is_dir():
-            return path
-
-    raise FileNotFoundError
+    return resolve(ID, LOCATIONS)

@@ -17,7 +17,7 @@ import traceback
 from typing import cast
 
 from gi.events import GLibEventLoopPolicy
-from gi.repository import Gio
+from gi.repository import Adw, Gio, Gtk
 from PIL import Image
 
 from cartridges import sources
@@ -26,6 +26,7 @@ from cartridges.config import APP_ID
 from cartridges.games import Game
 from cartridges.sources import imported
 from cartridges.ui.cover import Cover
+from cartridges.ui.preferences import Preferences
 from cartridges.ui.sources import SourceSidebarItem
 from cartridges.ui.window import Window
 
@@ -48,6 +49,7 @@ def _probe(app: Application):
 
         _check_library()
         _check_cover_preview(window)
+        _check_preferences(app)
         window.destroy()
     except Exception as error:  # noqa: BLE001
         _failures.append(error)
@@ -70,6 +72,53 @@ def _check_library():
     if not SourceSidebarItem(source).props.visible:
         msg = "the Added sidebar item is hidden with a game in the source"
         raise RuntimeError(msg)
+
+
+def _check_preferences(app: Application):
+    """Check the preferences dialog builds and lists every discovered source.
+
+    One row per source with no registry to keep in step is the whole point of
+    keying the settings by source id, and `bind_model` is the only thing making
+    it true -- neither the Blueprint nor the gschema names a single source.
+    """
+    if not app.lookup_action("preferences"):
+        msg = "the menu item has no action behind it"
+        raise RuntimeError(msg)
+
+    dialog = Preferences()
+    rows = _rows(dialog.sources_group)
+    titles = sorted(row.props.title for row in rows)
+    expected = sorted(source.name for source in sources.model)
+
+    if titles != expected:
+        msg = f"sources listed {titles}, model has {expected}"
+        raise RuntimeError(msg)
+
+    # A source that declares `LOCATIONS` gets somewhere to put a path; one that
+    # reads from everywhere at once gets a plain switch.
+    located = {row.props.title for row in rows if isinstance(row, Adw.ExpanderRow)}
+    if not located:
+        msg = "no source offered a location to override"
+        raise RuntimeError(msg)
+
+    dialog.force_close()
+
+
+def _rows(group: Adw.PreferencesGroup) -> list[Adw.PreferencesRow]:
+    """Collect the group's own rows, not the ones nested inside an expander."""
+    found: list[Adw.PreferencesRow] = []
+    stack: list[Gtk.Widget] = [group]
+
+    while stack:
+        child = stack.pop().get_first_child()
+        while child:
+            if isinstance(child, Adw.PreferencesRow):
+                found.append(child)
+            else:
+                stack.append(child)
+            child = child.get_next_sibling()
+
+    return found
 
 
 def _check_cover_preview(window: Window):

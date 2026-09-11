@@ -16,7 +16,7 @@ from typing import Final, Protocol, cast
 
 from gi.repository import Gio, GLib, GObject
 
-from cartridges import cover, errors, games
+from cartridges import SETTINGS, cover, errors, games
 from cartridges.errors import FriendlyError
 from cartridges.games import Game
 
@@ -67,6 +67,13 @@ class _SourceModule(Protocol):
         ...
 
 
+# A module may also declare `LOCATIONS: tuple[Path, ...]` -- where the launcher
+# keeps its data, most-preferred first. Declaring it is the whole of what earns
+# a source a location override in preferences, and `resolve()` is how the
+# module reads it back. `desktop`, which reads every applications directory at
+# once, has no single location and declares none.
+
+
 class Source(GObject.Object, Gio.ListModel[Game]):
     """A source of games to import."""
 
@@ -82,6 +89,10 @@ class Source(GObject.Object, Gio.ListModel[Game]):
         super().__init__()
 
         self.id, self.name, self._module = module.ID, module.NAME, module
+
+        # Empty until a scan says otherwise: every way out of this method that
+        # is not a completed scan leaves it that way.
+        self._games: list[Game] = []
         self.bind_property(
             "id",
             self,
@@ -90,16 +101,24 @@ class Source(GObject.Object, Gio.ListModel[Game]):
             lambda _, ident: f"{ident}-symbolic",
         )
 
+        # The row in preferences owns this, and it is a list rather than a
+        # property of its own, so nothing notifies without being told to.
+        SETTINGS.connect("changed::disabled-sources", lambda *_: self.notify("enabled"))
+
+        if not self.enabled:
+            # Still in the model, so preferences can list it and switch it back
+            # on. Nothing re-scans until the next launch.
+            _logger.debug("Source %r is switched off", self.id)
+            return
+
         try:
             self._games = list(self._get_games(added))
         except FriendlyError as error:
-            self._games = []
             errors.queue(error)
         except OSError as error:
             # The normal path for a launcher the user does not have installed.
             # Most users are missing most of them, so this is not worth a
             # traceback, let alone an error.
-            self._games = []
             _logger.debug("Source %r is not present: %r", self.id, error)
         except Exception:
             # A corrupt file raises whatever its parser feels like --
@@ -107,8 +126,35 @@ class Source(GObject.Object, Gio.ListModel[Game]):
             # `KeyError`. None of them are worth taking the whole app down for:
             # `sources.load()` runs in `do_startup`, so anything escaping here
             # means no window at all.
-            self._games = []
             _logger.exception("Source %r failed to load", self.id)
+
+    @GObject.Property(type=bool, default=True)
+    def enabled(self) -> bool:
+        """Whether this source is scanned at all.
+
+        Takes effect on the next launch: `sources.load()` runs once, in
+        `do_startup`.
+        """
+        return self.id not in SETTINGS.get_strv("disabled-sources")
+
+    @enabled.setter
+    def enabled(self, value: bool):
+        disabled = set(SETTINGS.get_strv("disabled-sources"))
+
+        if value:
+            disabled.discard(self.id)
+        else:
+            disabled.add(self.id)
+
+        SETTINGS.set_strv("disabled-sources", sorted(disabled))
+
+    @property
+    def locations(self) -> tuple[Path, ...]:
+        """Where this source looks for its data, most-preferred first.
+
+        Empty for a source that has no single directory to point anywhere else.
+        """
+        return getattr(self._module, "LOCATIONS", ())
 
     def do_get_item(self, position: int) -> Game | None:
         """Get the item at `position`."""
@@ -166,6 +212,51 @@ def load():
 def get(ident: str) -> Source:
     """Get the source with `ident`."""
     return next(source for source in model if source.id == ident)
+
+
+def resolve(ident: str, candidates: tuple[Path, ...]) -> Path:
+    """Find the directory source `ident` reads from.
+
+    Where the user pointed it if they pointed it anywhere, and otherwise the
+    first of `candidates` that exists. Raises `FileNotFoundError` if neither --
+    which `Source.__init__` reads as a launcher that is not installed.
+    """
+    if override := location(ident):
+        # An override that has gone missing is not a reason to quietly go back
+        # to guessing: the user said where this lives, and a source that
+        # silently reads somewhere else instead is worse than one that is empty.
+        if not override.is_dir():
+            raise FileNotFoundError(override)
+
+        return override
+
+    for path in candidates:
+        if path.is_dir():
+            return path
+
+    raise FileNotFoundError
+
+
+def location(ident: str) -> Path | None:
+    """Where the user pointed source `ident`, if they pointed it anywhere."""
+    override = _locations().get(ident)
+    return Path(override).expanduser() if override else None
+
+
+def set_location(ident: str, path: Path | None):
+    """Point source `ident` at `path`, or back at wherever it finds itself."""
+    locations = _locations()
+
+    if path:
+        locations[ident] = str(path)
+    else:
+        locations.pop(ident, None)
+
+    SETTINGS.set_value("source-locations", GLib.Variant("a{ss}", locations))
+
+
+def _locations() -> dict[str, str]:
+    return cast(dict[str, str], SETTINGS.get_value("source-locations").unpack())
 
 
 def _get_sources() -> Generator[Source]:

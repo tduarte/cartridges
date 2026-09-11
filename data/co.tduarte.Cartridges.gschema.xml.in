@@ -4,6 +4,42 @@
     <key name="collections" type="aa{sv}">
       <default>[]</default>
     </key>
+    <!--
+      Sources are discovered, not declared. v2.x had a boolean and a location
+      key per source, which would mean a schema edit, a meson edit and a
+      blueprint edit every time a module is dropped into `sources/`. These two
+      are keyed by source id instead, so a new module needs none of that.
+    -->
+    <key name="disabled-sources" type="as">
+      <default>[]</default>
+    </key>
+    <key name="source-locations" type="a{ss}">
+      <default>{}</default>
+    </key>
+    <key name="exit-after-launch" type="b">
+      <default>false</default>
+    </key>
+    <key name="cover-launches-game" type="b">
+      <default>false</default>
+    </key>
+    <key name="auto-import" type="b">
+      <default>false</default>
+    </key>
+    <key name="remove-missing" type="b">
+      <default>true</default>
+    </key>
+    <key name="sgdb" type="b">
+      <default>false</default>
+    </key>
+    <key name="sgdb-key" type="s">
+      <default>""</default>
+    </key>
+    <key name="sgdb-prefer" type="b">
+      <default>false</default>
+    </key>
+    <key name="sgdb-animated" type="b">
+      <default>false</default>
+    </key>
   </schema>
   <schema id="@APP_ID@.State" path="@PREFIX@/State/">
     <key name="width" type="i">

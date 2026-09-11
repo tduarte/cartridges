@@ -11,11 +11,11 @@ from pathlib import Path
 from cartridges import cover
 from cartridges.games import Game
 
-from . import DATA, FLATPAK, OPEN
+from . import DATA, FLATPAK, OPEN, resolve
 
 ID, NAME = "lutris", _("Lutris")
 
-_DATA_PATHS = (
+LOCATIONS = (
     DATA / "lutris",
     FLATPAK / "net.lutris.Lutris" / "data" / "lutris",
 )
@@ -55,8 +55,4 @@ def get_games() -> Generator[Game]:
 
 
 def _data_dir() -> Path:
-    for path in _DATA_PATHS:
-        if path.is_dir():
-            return path
-
-    raise FileNotFoundError
+    return resolve(ID, LOCATIONS)

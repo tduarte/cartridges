@@ -26,7 +26,7 @@ from gi.events import GLibEventLoopPolicy
 from gi.repository import Gio, GLib
 from PIL import Image
 
-from cartridges import games, sources
+from cartridges import SETTINGS, STATE_SETTINGS, games, sources
 
 # What a real v2.13.1 library holds, so a fixture looks like a file the old app
 # actually wrote rather than one this app wrote.
@@ -92,6 +92,12 @@ def reset():
     games.stored.cache_clear()
     sources.get.cache_clear()
     sources.model.remove_all()
+
+    # The memory backend is per-process, not per-test: a source one test
+    # switched off stays off for every test after it.
+    for settings in (SETTINGS, STATE_SETTINGS):
+        for key in settings.props.settings_schema.list_keys():
+            settings.reset(key)
 
 
 def _remove(path: Path):
