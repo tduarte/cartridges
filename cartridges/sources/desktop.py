@@ -11,7 +11,7 @@ from contextlib import suppress
 from gettext import gettext as _
 from pathlib import Path
 
-from gi.repository import GLib, Gtk
+from gi.repository import Gdk, GLib, Gtk
 
 from cartridges import cover, games
 from cartridges.games import Game
@@ -113,9 +113,7 @@ def _game_from(path: Path) -> Game:
         icon_name,
         fallbacks=(_ICON_FALLBACK,),
         size=cover.ICON_SIZE,
-        # Sources shouldn't know about the user's display,
-        # so we assume 2x scaling and render the icon at the correct size later.
-        scale=2,
+        scale=1,
         direction=Gtk.TextDirection.NONE,
         flags=Gtk.IconLookupFlags.NONE,
     )
@@ -130,8 +128,19 @@ def _game_from(path: Path) -> Game:
         game_id=f"{ID}_{path.stem}",
         source=ID,
         name=file.get_string("Desktop Entry", "Name"),
-        cover=cover.from_icon(icon),
+        cover=_cover_from(icon),
     )
+
+
+def _cover_from(icon: Gtk.IconPaintable) -> Gdk.Paintable | None:
+    # The theme resolves a name to a file; the cover is built from that file
+    # rather than from the paintable, because turning a paintable back into
+    # pixels needs a renderer and a source has no display to borrow one from.
+    file = icon.get_file()
+    if not (file and (path := file.get_path())):
+        return None
+
+    return cover.from_icon(path)
 
 
 def _try_exec(executable: str) -> bool:

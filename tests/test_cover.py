@@ -286,3 +286,66 @@ class TestEditing(fixtures.FixtureTestCase):
                 if game.game_id == "imported_0"
             )
             yield ui_games.GameEditable(game=game, executable="true", name=name)
+
+
+class TestFromIcon(fixtures.FixtureTestCase):
+    """A launcher's icon becomes a cover by sitting on a wash of its colours."""
+
+    def test_an_icon_fills_the_whole_cover(self):
+        """The wash reaches the edges, so the grid never shows a bare plate."""
+        path = fixtures.image(_scratch() / "icon.png", (64, 64), "red")
+
+        paintable = fixtures.not_none(cover.from_icon(path))
+
+        self.assertEqual(
+            (paintable.get_intrinsic_width(), paintable.get_intrinsic_height()),
+            (cover.WIDTH, cover.HEIGHT),
+        )
+
+    def test_the_wash_takes_its_colour_from_the_icon(self):
+        """A red icon washes red, not grey: the whole point of the 2x2 step."""
+        red, green, blue, alpha = self._corner(
+            fixtures.image(_scratch() / "icon.png", (64, 64), "red")
+        )
+
+        self.assertGreater(red, 200)
+        self.assertLess(max(green, blue), 60)
+        self.assertEqual(alpha, 255)
+
+    def test_a_half_transparent_margin_counts_for_half(self):
+        """Colour is weighted by coverage when the icon is scaled down.
+
+        Without that a faint wash reads as strongly as an opaque one, which is
+        a ghost of a background rather than a background.
+        """
+        path = _scratch() / "icon.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        icon = Image.new("RGBA", (64, 64), (0, 255, 0, 128))
+        icon.paste((255, 0, 0, 255), (24, 24, 40, 40))
+        icon.save(path)
+
+        _, green, _, _ = self._corner(path)
+
+        # 255 at full weight, ~128 at half. Anything above that is unweighted.
+        self.assertLess(green, 160)
+
+    def test_an_icon_that_is_not_there_is_quiet(self):
+        """A source asks for an icon speculatively, and often there is none.
+
+        A traceback per missing icon on every startup is noise, not a log.
+        """
+        with self.assertNoLogs("cartridges.cover", level="ERROR"):
+            self.assertIsNone(cover.from_icon(_scratch() / "missing.png"))
+
+    def test_something_that_is_not_an_icon_is_not_a_crash(self):
+        """A source hands over whatever the icon theme resolved to."""
+        path = _scratch() / "icon.png"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("not an image", encoding="utf-8")
+
+        self.assertIsNone(cover.from_icon(path))
+
+    def _corner(self, path: Path) -> tuple[int, int, int, int]:
+        """Read the wash at the top left, where the icon itself never reaches."""
+        wash = fixtures.not_none(cover.composite_icon(path))
+        return cast("tuple[int, int, int, int]", wash.getpixel((2, 2)))

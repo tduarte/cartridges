@@ -11,8 +11,8 @@ from typing import TYPE_CHECKING
 from urllib.request import urlopen
 
 import PIL
-from gi.repository import Gdk, Gio, GLib, GObject, Graphene, Gtk
-from PIL import Image, ImageSequence
+from gi.repository import Gdk, Gio, GLib, GObject
+from PIL import Image, ImageChops, ImageSequence
 
 from . import DATA_DIR
 from .games import file_stem
@@ -24,7 +24,15 @@ COVERS_DIR = DATA_DIR / "covers"
 
 WIDTH = 200
 HEIGHT = 300
-ICON_SIZE = 128
+# What to ask the icon theme for. Larger than a cover needs: the theme answers
+# with the closest size it has, and asking small settles for a 32px launcher
+# shortcut icon when a 512px one is sitting next to it.
+ICON_SIZE = 512
+
+# The icon is scaled down to four pixels to find the colours behind it, then the
+# icon itself is drawn back over them at this fraction of the cover.
+_WASH_SIZE = (2, 2)
+_ICON_SCALE = 0.7
 
 # Animated first: a game has one cover, and if both variants somehow exist the
 # one the user most recently set is the one that answers.
@@ -112,6 +120,23 @@ def at_url(url: str) -> Gdk.Paintable | None:
         return None
 
 
+def _premultiplied(im: Image.Image) -> Image.Image:
+    # Scaling RGBA in PIL averages the colour of fully transparent pixels along
+    # with the rest, and a transparent pixel's colour is whatever the encoder
+    # left there. An icon is mostly transparent margin, so without this the wash
+    # comes out of that garbage rather than out of the icon.
+    red, green, blue, alpha = im.split()
+    return Image.merge(
+        "RGBA",
+        (
+            ImageChops.multiply(red, alpha),
+            ImageChops.multiply(green, alpha),
+            ImageChops.multiply(blue, alpha),
+            alpha,
+        ),
+    )
+
+
 def from_image(im: Image.Image) -> Gdk.Paintable:
     """Show an already-open image as a cover."""
     return _PILPaintable(im)
@@ -173,6 +198,12 @@ def convert(path: PathLike[str] | str) -> Image.Image | None:
         return Image.open(path)
     except PIL.UnidentifiedImageError:
         pass
+    except FileNotFoundError:
+        # Not worth a traceback. Sources ask for icons speculatively -- every
+        # Waydroid app is asked for one and not all of them have one -- so this
+        # is a normal answer, not a failure to read something that is there.
+        _logger.debug("No image at %s", path)
+        return None
     except OSError:
         _logger.exception("Could not read %s", path)
         return None
@@ -251,14 +282,46 @@ def _path(game_id: str, suffix: str) -> Path:
     return COVERS_DIR / f"{file_stem(game_id)}{suffix}"
 
 
-def from_icon(icon: Gdk.Paintable) -> Gdk.Paintable | None:
-    """Pad `icon` to be appropriate for a cover."""
-    snapshot = Gtk.Snapshot()
-    snapshot.translate(
-        Graphene.Point().init(
-            (WIDTH - ICON_SIZE) / 2,
-            (HEIGHT - ICON_SIZE) / 2,
-        )
+def from_icon(path: PathLike[str] | str) -> Gdk.Paintable | None:
+    """Show the icon at `path` as a cover, over a wash of its own colours."""
+    image = composite_icon(path)
+    return from_image(image) if image else None
+
+
+def composite_icon(path: PathLike[str] | str) -> Image.Image | None:
+    """Compose the icon at `path` into a cover, over a wash of its own colours.
+
+    `None` if it is not an image -- a source hands over whatever its icon theme
+    resolved a name to, which is not always a file this can read.
+    """
+    if not (icon := convert(path)):
+        return None
+
+    icon = icon.convert("RGBA")
+
+    # The icon reduced to four pixels and stretched back out. It is a crude
+    # dominant-colour extractor and it is what v2.x did, which is why a
+    # launcher's tile read as coloured there and as a small picture on a flat
+    # plate here: the grid draws no backdrop of its own, and the blurred one on
+    # the details page has nothing to do with this.
+    wash = (
+        _premultiplied(icon)
+        .resize(_WASH_SIZE, Image.Resampling.BILINEAR)
+        # Opaque from here: coverage has already weighted the colour, so a
+        # mostly-transparent icon washes toward black rather than letting the
+        # card show through a background that is supposed to be one.
+        .convert("RGB")
+        .resize((WIDTH, HEIGHT), Image.Resampling.BILINEAR)
+        .convert("RGBA")
     )
-    icon.snapshot(snapshot, ICON_SIZE, ICON_SIZE)
-    return snapshot.to_paintable(Graphene.Size().init(WIDTH, HEIGHT))
+
+    # Fit rather than fill, and leave a margin: an icon is not cover art, and
+    # cropping one to a 2:3 card would cut its edges off.
+    scale = _ICON_SCALE * min(WIDTH / icon.width, HEIGHT / icon.height)
+    size = round(icon.width * scale), round(icon.height * scale)
+    wash.alpha_composite(
+        icon.resize(size, Image.Resampling.LANCZOS),
+        ((WIDTH - size[0]) // 2, (HEIGHT - size[1]) // 2),
+    )
+
+    return wash

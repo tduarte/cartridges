@@ -64,11 +64,4 @@ def get_games() -> Generator[Game]:
 
 
 def _get_cover(apk_id: str) -> Gdk.Paintable | None:
-    path = DATA / "waydroid" / "data" / "icons" / f"{apk_id}.png"
-
-    try:
-        icon = Gdk.Texture.new_from_filename(str(path))
-    except GLib.Error:
-        return None
-
-    return cover.from_icon(icon)
+    return cover.from_icon(DATA / "waydroid" / "data" / "icons" / f"{apk_id}.png")
