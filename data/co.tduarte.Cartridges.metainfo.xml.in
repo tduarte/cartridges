@@ -12,18 +12,20 @@
   <summary>Launch all your games</summary>
   <description>
     <p>Cartridges is a simple game launcher for all of your games.</p>
+    <p>
+      Cartridges was created by kramo and its contributors, and the rewrite this
+      fork continues was written by Jamie, Laura and Zoey. This fork carries the
+      project on after the original was archived.
+    </p>
   </description>
 
   <developer id="co.tduarte">
-    <name translate="no">Jamie, Laura, Zoey</name>
+    <name translate="no">Thiago Duarte</name>
   </developer>
 
-  <url type="homepage">https://apps.gnome.org/Cartridges/</url>
-  <url type="vcs-browser">https://git.kramo.page/cartridges</url>
-  <url type="bugtracker">https://git.kramo.page/cartridges/issues</url>
-  <url type="translate">https://hosted.weblate.org/engage/cartridges/</url>
-  <url type="contact">https://discord.gg/yrJfddyt56</url>
-  <url type="contribute">https://git.kramo.page/cartridges/src/branch/main/CONTRIBUTING.md</url>
+  <url type="homepage">https://github.com/tduarte/cartridges</url>
+  <url type="vcs-browser">https://github.com/tduarte/cartridges</url>
+  <url type="bugtracker">https://github.com/tduarte/cartridges/issues</url>
 
   <translation type="gettext">cartridges</translation>
   <launchable type="desktop-id">@APP_ID@.desktop</launchable>
