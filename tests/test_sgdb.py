@@ -82,7 +82,11 @@ class _Api:
                 """Answer a GET."""
                 api.respond(self)
 
-            def log_message(self, *_args: object):
+            # Signature copied from `BaseHTTPRequestHandler`, `format` and all:
+            # an override that tightens a parameter to position-only is one
+            # Pyright refuses in strict mode, and it is the base class that
+            # named it after a builtin.
+            def log_message(self, format: str, *args: object):  # noqa: A002
                 """Say nothing: a passing test should print nothing."""
 
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
