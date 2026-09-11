@@ -111,6 +111,7 @@ class GameEditable(GObject.Object):
             self.game.name = self.name
             sorter.changed(Gtk.SorterChange.DIFFERENT)
         self.game.developer = self.developer
+        self.game.save()
 
 
 def add():
@@ -132,6 +133,11 @@ def edit(game: Game):
 def play(game: Game):
     """Launch `game`, and tell the user if it does not start."""
     process = game.play()
+
+    # `play()` has just stamped `last_played`, which the default sort mode
+    # orders by.
+    sorter.changed(Gtk.SorterChange.DIFFERENT)
+
     GLib.timeout_add(_LAUNCH_CHECK_DELAY, _check_launch, game, process)
 
 
@@ -151,29 +157,38 @@ def _check_launch(game: Game, process: "subprocess.Popen[bytes]") -> bool:
 
 def hide(game: Game):
     """Hide `game` and notify the user with a toast."""
-    game.hidden = True
+    _set(game, "hidden", value=True)
     _window().send_toast(
         _("{} hidden").format(game.name),
-        undo=lambda: setattr(game, "hidden", False),
+        undo=lambda: _set(game, "hidden", value=False),
     )
 
 
 def unhide(game: Game):
     """Unhide `game` and notify the user with a toast."""
-    game.hidden = False
+    _set(game, "hidden", value=False)
     _window().send_toast(
         _("{} unhidden").format(game.name),
-        undo=lambda: setattr(game, "hidden", True),
+        undo=lambda: _set(game, "hidden", value=True),
     )
 
 
 def remove(game: Game):
     """Remove `game` and notify the user with a toast."""
-    game.removed = True
+    # The file is kept, marked removed, rather than unlinked: for a manually
+    # added game it is the only record that its id is taken.
+    _set(game, "removed", value=True)
     _window().send_toast(
         _("{} removed").format(game.name),
-        undo=lambda: setattr(game, "removed", False),
+        undo=lambda: _set(game, "removed", value=False),
     )
+
+
+def _set(game: Game, prop: str, *, value: bool):
+    # Undoing has to save too, or the toast walks the change back on screen and
+    # the next launch brings it straight back.
+    game.set_property(prop, value)
+    game.save()
 
 
 def _window() -> "Window":

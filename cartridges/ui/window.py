@@ -207,6 +207,10 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
             toast.props.button_label = _("Undo")
             toast.props.priority = Adw.ToastPriority.HIGH
             toast.connect("button-clicked", self._undo)
+            # Without this the entry outlives the toast, and Ctrl+Z would walk
+            # back an operation the user stopped being offered a button for
+            # minutes ago -- while the dict grew for the life of the window.
+            toast.connect("dismissed", self._forget)
             self._history[toast] = undo
 
         self.toast_overlay.add_toast(toast)
@@ -326,9 +330,16 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
         entry.props.text = ""
         self.grid.grab_focus()
 
+    def _forget(self, toast: Adw.Toast):
+        # `button-clicked` has already popped it when undo is what dismissed it.
+        self._history.pop(toast, None)
+
     def _undo(self, toast: Adw.Toast | None = None):
         if toast:
-            self._history.pop(toast)()
+            # `pop` with a default, not `[]`: whether libadwaita dismisses a
+            # toast before or after its button handler is not ours to depend on.
+            if undo := self._history.pop(toast, None):
+                undo()
             return
 
         try:
