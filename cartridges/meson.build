@@ -9,6 +9,7 @@ python.install_sources(
         'gamepads.py',
         'games.py',
         'log.py',
+        'sgdb.py',
     ),
     subdir: 'cartridges',
 )

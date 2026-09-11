@@ -41,6 +41,10 @@ class Preferences(Adw.PreferencesDialog):
     cover_launches_game_row: Adw.SwitchRow = Gtk.Template.Child()
     auto_import_row: Adw.SwitchRow = Gtk.Template.Child()
     remove_missing_row: Adw.SwitchRow = Gtk.Template.Child()
+    sgdb_key_row: Adw.PasswordEntryRow = Gtk.Template.Child()
+    sgdb_row: Adw.SwitchRow = Gtk.Template.Child()
+    sgdb_prefer_row: Adw.SwitchRow = Gtk.Template.Child()
+    sgdb_animated_row: Adw.SwitchRow = Gtk.Template.Child()
     sources_group: Adw.PreferencesGroup = Gtk.Template.Child()
     reset_row: Adw.ButtonRow = Gtk.Template.Child()
 
@@ -52,14 +56,42 @@ class Preferences(Adw.PreferencesDialog):
             ("cover-launches-game", self.cover_launches_game_row),
             ("auto-import", self.auto_import_row),
             ("remove-missing", self.remove_missing_row),
+            ("sgdb", self.sgdb_row),
+            ("sgdb-prefer", self.sgdb_prefer_row),
+            ("sgdb-animated", self.sgdb_animated_row),
         ):
             SETTINGS.bind(key, row, "active", Gio.SettingsBindFlags.DEFAULT)
+
+        # The one setting in here that is a credential. It is masked because
+        # `Adw.PasswordEntryRow` masks it, and it goes no further than the
+        # GSettings key `cartridges/sgdb.py` reads it back out of.
+        SETTINGS.bind(
+            "sgdb-key", self.sgdb_key_row, "text", Gio.SettingsBindFlags.DEFAULT
+        )
+
+        # A switch with no key behind it reads as on while doing nothing, so
+        # the three below follow the key. In Python rather than as a Blueprint
+        # expression: a `<binding>` in a template is not evaluated until one of
+        # the properties it watches notifies, which would leave the rows live
+        # on open and correct only once the user had typed something.
+        self.sgdb_key_row.connect("notify::text", self._sgdb_changed)
+        self.sgdb_row.connect("notify::active", self._sgdb_changed)
+        self._sgdb_changed()
 
         # One row per discovered source and nothing else to keep in step: a
         # module dropped into `cartridges/sources/` gets its row from this,
         # which is the whole reason the settings are keyed by source id rather
         # than declared one key at a time the way v2.x did.
         self.sources_group.bind_model(_model, _row)
+
+    def _sgdb_changed(self, *_args: object):
+        keyed = bool(self.sgdb_key_row.props.text.strip())
+        self.sgdb_row.props.sensitive = keyed
+
+        # These two say what to do about artwork the app would otherwise have,
+        # so they mean nothing until the lookup itself is switched on.
+        for row in (self.sgdb_prefer_row, self.sgdb_animated_row):
+            row.props.sensitive = keyed and self.sgdb_row.props.active
 
     @Gtk.Template.Callback()
     def _remove_all(self, *_args: object):

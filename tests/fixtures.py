@@ -26,7 +26,7 @@ from gi.events import GLibEventLoopPolicy
 from gi.repository import Gio, GLib
 from PIL import Image
 
-from cartridges import SETTINGS, STATE_SETTINGS, games, sources
+from cartridges import SETTINGS, STATE_SETTINGS, errors, games, sgdb, sources
 
 # What a real v2.13.1 library holds, so a fixture looks like a file the old app
 # actually wrote rather than one this app wrote.
@@ -92,6 +92,10 @@ def reset():
     games.stored.cache_clear()
     sources.get.cache_clear()
     sources.model.remove_all()
+
+    # So does a key SteamGridDB refused, and an error nothing has shown yet.
+    sgdb.forget()
+    errors.drain()
 
     # The memory backend is per-process, not per-test: a source one test
     # switched off stays off for every test after it.

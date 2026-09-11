@@ -379,6 +379,17 @@ them per-class with the `@closures.add(...)` decorator; in Blueprint they appear
 as `$if(...)`, `$format(...)` (the trailing underscore is stripped). `$shortcut`
 exists to remap `<Control>` to `<Meta>` on macOS at bind time.
 
+A `bind` **expression** — anything with a `$closure(...)` or a property lookup in
+it — is not evaluated when the template is built. It only runs once a property it
+watches emits `notify`, so the target sits at its own default until then. For a
+property whose *initial* value matters, that is a bug and not a visible one:
+`sensitive: bind $bool(entry.text) as <bool>` leaves a row live on open and
+correct only after the user has typed. The compiled `.ui` looks right and GTK
+emits no warning. Drive that kind of state from Python instead — connect to
+`notify::` and call the handler once in `__init__`, the way
+`ui/preferences.py:_sgdb_changed` does. Plain `bind` of one property to another
+is fine; it is the expression forms that wait.
+
 ### Persistence
 
 Two separate mechanisms:
@@ -479,6 +490,48 @@ touches disk. The `cover_staged` flag is load-bearing — `cover` is `None` both
 before the user touches it and after they remove one, and an edit that never
 mentioned the cover must not write over it.
 
+### SteamGridDB
+
+`sgdb.py` is top level rather than under `sources/`, where `pkgutil.iter_modules`
+would import it as a plugin and then fail it against the `_SourceModule`
+Protocol. It is not a source: it runs *after* one, over the games a source has
+already said it has.
+
+Archived issue #411 — "some games disappear when using SteamGridDB with animated
+images" — was possible in v2.x because cover art was fetched from *inside* the
+import pipeline, so anything the fetch raised took the game with it. Nothing
+here can make a game disappear, and that is structural rather than careful:
+`sgdb.fetch()` never raises, `sgdb.update_async()` is called from
+`Source._get_games` *after* the game has been yielded and saved, and the most it
+ever does is write a file into `covers/`.
+
+`wanted()` decides whether to look at all, and deviates from v2.x deliberately.
+A cover already in `COVERS_DIR` is never replaced — that directory holds only
+what the user set. `sgdb-prefer` ("Prefer Over Official Images") then decides the
+one case left: a game whose *launcher* supplied artwork. v2.x reached over covers
+on disk as well, but there every cover was on disk, the launcher's included, so
+the setting could not tell a user's choice from a Steam capsule. Here it can, so
+the setting is read as exactly what its label says.
+
+A key the API refuses is latched in a module-level `set` of SHA-256 digests, not
+of keys: it is a credential, and a structure that might be repr'd in a traceback
+is no place for one. The latch earns its keep twice — the user hears about a bad
+key once rather than once per game, and a library's worth of requests is not sent
+to a service that has already said no. Because it is keyed by the key, correcting
+it in preferences is enough to be tried again, with no signal handler.
+`sgdb.forget()` clears it, which is what `tests/fixtures.py` calls between tests.
+
+The key itself is read only in `_key()`, goes only into an `Authorization`
+header — never a query string, which is the part of a request that reaches logs
+and proxies — and is read on the main loop and passed to the worker, so
+GSettings is touched from one thread.
+
+`errors.queue()` now delivers to a listener as well as to `do_activate`'s drain.
+`Window.__init__` registers `send_error` and unregisters it on `destroy`.
+Without that, anything raised after startup — a refresh the user asked for, a
+cover fetch coming back a minute in — was queued for a drain that had already
+happened, and never shown.
+
 ### The search provider
 
 `search-provider/` is a separate program, installed to `libexecdir` and started
@@ -554,7 +607,10 @@ most fragile part of the codebase.
 
 Verified missing or unwired — check before assuming a feature works:
 
-- No SteamGridDB support: a cover has to come from a file the user already has.
+- SteamGridDB fills gaps only: it never replaces a cover the user set, and
+  replaces a launcher's own artwork only when "Prefer Over Official Images" is
+  on. There is no "update covers" button — `win.refresh` (Ctrl+R) re-runs the
+  scan, which re-runs the lookup for whatever still has no art.
 - `Gtk.FileDialog` goes through the XDG desktop portal, so the "Set Cover" picker
   cannot be driven from a headless display — `tests/smoke.sh` covers the staged
   preview instead, and the picker itself is checked by hand.
