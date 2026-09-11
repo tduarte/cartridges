@@ -206,7 +206,7 @@ class TestHide(fixtures.FixtureTestCase):
     def _undo_of(
         self, action: Callable[[Game], None], game: Game
     ) -> Callable[[], None]:
-        with mock.patch("cartridges.ui.games._window") as window:
+        with mock.patch("cartridges.ui.games.active_window") as window:
             action(game)
             return window.return_value.send_toast.call_args.kwargs["undo"]
 

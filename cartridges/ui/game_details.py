@@ -7,7 +7,7 @@
 import sys
 from datetime import UTC, datetime
 from gettext import gettext as _
-from typing import TYPE_CHECKING, Any, cast
+from typing import Any, cast
 from urllib.parse import quote
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
@@ -17,13 +17,10 @@ from cartridges.config import PREFIX
 from cartridges.gamepads import GamepadNavigable
 from cartridges.games import Game
 
-from . import closures
+from . import active_window, closures
 from .collections import CollectionActions, CollectionsBox
 from .cover import Cover  # noqa: F401
 from .games import GameActions, GameEditable
-
-if TYPE_CHECKING:
-    from .window import Window
 
 # What a file chooser offers by default. PIL and GDK between them read more
 # than this, so "All Files" stays available -- an image the list does not name
@@ -110,21 +107,21 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
     def move_focus(self, direction: Gtk.DirectionType):
         """Move focus in game details page."""
         if self.child_focus(direction):
-            _window().props.focus_visible = True
+            active_window().props.focus_visible = True
             return
 
         self.keynav_failed(direction)
 
     def activate_button_pressed(self):
         """Activate currently focused widget in the game details page."""
-        if not (focus_widget := _window().props.focus_widget):
+        if not (focus_widget := active_window().props.focus_widget):
             return
 
         focus_widget.activate()
 
     def return_button_pressed(self):
         """Cancel the current action in page."""
-        if _window().can_close_popover():
+        if active_window().can_close_popover():
             return
 
         self._cancel()
@@ -160,7 +157,7 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
             filters=filters,
             default_filter=images,
         )
-        dialog.open(_window(), None, self._open_cover)
+        dialog.open(active_window(), None, self._open_cover)
 
     def _open_cover(self, dialog: Gtk.FileDialog, result: Gio.AsyncResult):
         try:
@@ -168,7 +165,7 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
         except GLib.Error as error:
             # Dismissing the chooser is not a failure to report.
             if not error.matches(Gtk.dialog_error_quark(), Gtk.DialogError.DISMISSED):
-                _window().send_toast(_("Couldn't open the image"))
+                active_window().send_toast(_("Couldn't open the image"))
             return
 
         if file:
@@ -186,7 +183,7 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
         # A path, not a stream: `cover.convert` falls back to GDK for the
         # formats PIL will not open, and GDK reads those from a file name.
         if not (path := file.get_path()) or not (image := cover.convert(path)):
-            _window().send_toast(_("Couldn't open the image"))
+            active_window().send_toast(_("Couldn't open the image"))
             return False
 
         self.game_editable.stage_cover(image)
@@ -268,8 +265,3 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
             command,
             path.format(filename),
         )
-
-
-def _window() -> "Window":
-    app = cast(Gtk.Application, Gio.Application.get_default())
-    return cast("Window", app.props.active_window)

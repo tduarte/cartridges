@@ -3,7 +3,7 @@
 
 from collections.abc import Iterable
 from gettext import gettext as _
-from typing import TYPE_CHECKING, Any, cast, override
+from typing import Any, cast, override
 
 from gi.repository import Adw, Gio, GLib, GObject, Gtk
 
@@ -11,10 +11,7 @@ from cartridges import collections
 from cartridges.collections import Collection
 from cartridges.games import Game
 
-from . import closures
-
-if TYPE_CHECKING:
-    from .window import Window
+from . import active_window, closures
 
 
 class CollectionActions(Gio.SimpleActionGroup):
@@ -219,7 +216,7 @@ def add(game: Game | None = None):
     from .collection_details import CollectionDetails
 
     details = CollectionDetails(game=game)
-    details.present(_window())
+    details.present(active_window())
 
 
 def edit(collection: Collection):
@@ -227,14 +224,14 @@ def edit(collection: Collection):
     from .collection_details import CollectionDetails
 
     details = CollectionDetails(collection)
-    details.present(_window())
+    details.present(active_window())
 
 
 def remove(collection: Collection):
     """Remove `collection` and notify the user with a toast."""
     collection.removed = True
     collections.save()
-    _window().send_toast(
+    active_window().send_toast(
         _("{} removed").format(collection.name),
         undo=lambda: _undo_remove(collection),
     )
@@ -243,11 +240,6 @@ def remove(collection: Collection):
 def _undo_remove(collection: Collection):
     collection.removed = False
     collections.save()
-
-
-def _window() -> "Window":
-    app = cast(Gtk.Application, Gio.Application.get_default())
-    return cast("Window", app.props.active_window)
 
 
 sorter = Gtk.StringSorter(
