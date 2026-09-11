@@ -31,7 +31,7 @@ dead as patches and are reference only:
 | `archive/rewrite-placeholder-list` | Inlines the "New Collection" button | ✅ picked |
 | `archive/rewrite-controller-nav-widget-subclass` | Refactors gamepad nav into a `GamepadNavigable` base class | ✅ picked |
 | `archive/waydroid-source` | Adds a Waydroid source, with icon | ✅ picked (`a8665ac` skipped — already on `main` as `60bd929`) |
-| `archive/rewrite-save-game-edits` | Persists game edits to disk — wires up the unused `Game.save()` | ⚠️ too stale to apply; reimplement its shape |
+| `archive/rewrite-save-game-edits` | Persists game edits to disk — wires up the unused `Game.save()` | ⚠️ too stale to apply; its shape reimplemented instead |
 | `archive/rewrite-template` | Template/closure handling, incl. variadic callbacks | 🚫 never attempt |
 
 `archive/rewrite-template` is the one to leave alone: `main` solved the same
@@ -100,10 +100,14 @@ tests/run.sh tests.test_smoke.TestGameRoundTrip
 ```
 
 `tests/run.sh` installs into `./_install`, runs `meson test`, checks `POTFILES.in`
-for drift, and then runs `unittest` with every `XDG_*_HOME` redirected at
-`./_fixtures` and `GSETTINGS_BACKEND=memory`. Both redirections are load-bearing:
-every path in `cartridges/sources/__init__.py` derives from `GLib.get_user_*_dir()`,
-so without them a test run writes to the real library and the real dconf.
+for drift, and then runs `unittest` with `HOME`, every `XDG_*_HOME` and
+`XDG_DATA_DIRS` redirected at `./_fixtures`, plus `GSETTINGS_BACKEND=memory`.
+All of it is load-bearing: most paths in `cartridges/sources/__init__.py` derive
+from `GLib.get_user_*_dir()`, but `~/.steam`, `~/.var/app` and `~/Desktop` come
+straight off `Path.home()` — so without the `HOME` redirect a run reads the
+developer's real library and, now that games are stored, mirrors it into the
+fixture tree. `fixtures.guard_environment()` refuses to run if any of it is
+missing, comparing `Path.home()` against the passwd entry.
 
 Two details make the script work, and breaking either is silent:
 
@@ -273,8 +277,30 @@ Two separate mechanisms:
   to compact them.
 - **Games** → one JSON file per game in `$XDG_DATA_HOME/cartridges/games/`,
   covers in `.../covers/`. `Game.from_data()` validates against the `PROPERTIES`
-  table and rejects a `version` newer than `_SPEC_VERSION`. Only `imported_*.json`
-  is read back — every other source is re-scanned at each startup.
+  table and rejects a `version` newer than `_SPEC_VERSION`. The format is v2.x's
+  spec 2.0, deliberately — the rewrite has to read what the old app wrote, which
+  is also why `PROPERTIES` accepts `0`/`1` for the boolean flags and an `int` for
+  `version`.
+
+Sources are authoritative for **which games exist**; disk is authoritative for
+**what the user did to them**. They meet in exactly one place —
+`Source._get_games`, which merges `games.stored()` onto each scanned game, stamps
+`added` the first time it sees one, and saves it. Adding a merge (Phase 4's cover
+override) is one line there, not a new layer.
+
+`Game.merge_stored()` applies only `added`, `hidden`, `removed`, `blacklisted`
+and `last_played`. The editable properties — `name`, `developer`, `executable` —
+are **deliberately not** re-applied over a scan, or a game renamed in its
+launcher would never update here again. They still round-trip for manually added
+games, because `sources/imported.py` builds those out of the same files. This is
+a narrowing vs. the old app: editing a *scanned* game's name changes it for that
+session only.
+
+A removed imported game keeps its file, marked `removed`. That is what keeps its
+id allocated, so `imported.new()` cannot hand the same one to a different game;
+`imported.get_games()` skips them. `new()` reads both disk and the live
+`sources.get(imported.ID)` model, because a game added earlier in the session has
+no file until it is saved.
 
 Window geometry, sort mode, and sidebar visibility live in the separate
 `<APP_ID>.State` schema.
@@ -321,18 +347,15 @@ most fragile part of the codebase.
 
 Verified missing or unwired — check before assuming a feature works:
 
-- `Game.save()` is defined but **never called anywhere**. Manually added games
-  are not persisted and vanish on restart. `archive/rewrite-save-game-edits`
-  holds an unmerged fix, but it is 122 commits stale and no longer applies —
-  read it for the shape (`_undo_hide` / `_undo_remove` save too) and rewrite.
 - Nothing ever writes to `COVERS_DIR`. Covers for imported games are read but
   cannot be set — there is no file chooser, drop target, or SteamGridDB support.
-- `last_played` is only ever read from Steam manifests; `Game.play()` does not
-  update it, so the default "last played" sort is largely inert. `blacklisted`
-  is filtered on but never set.
 - `po/LINGUAS` is empty — the ~40 translations on `archive/main` were not carried over.
 - Sources present on `archive/main` but not yet rewritten: Bottles, Flatpak, RetroArch.
-- Also absent vs. `archive/main`: preferences dialog, logging setup, the friendly-error
-  layer, the GNOME Shell search provider, and Windows/macOS packaging
-  (`build-aux/`). The code still has `win32`/`darwin` branches, but there is no
-  build path for those platforms.
+- Also absent vs. `archive/main`: preferences dialog, the GNOME Shell search
+  provider, and Windows/macOS packaging (`build-aux/`). The code still has
+  `win32`/`darwin` branches, but there is no build path for those platforms.
+- `sources.load()` runs exactly once, in `do_startup`. There is no refresh: a
+  game installed while the app is open never appears, and one uninstalled while
+  it is open leaves a stored file nothing prunes.
+- `GameItem._reveal_buttons` needs a pointer, so the per-game options menu is
+  unreachable by keyboard or gamepad.
