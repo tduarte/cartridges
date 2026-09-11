@@ -8,9 +8,9 @@ import logging
 from gettext import gettext as _
 from typing import TYPE_CHECKING, Any, cast
 
-from gi.repository import Gio, GLib, GObject, Gtk
+from gi.repository import Gdk, Gio, GLib, GObject, Gtk
 
-from cartridges import STATE_SETTINGS, sources
+from cartridges import STATE_SETTINGS, cover, sources
 from cartridges.games import Game
 from cartridges.sources import imported
 
@@ -18,6 +18,8 @@ from . import closures
 
 if TYPE_CHECKING:
     import subprocess
+
+    from PIL import Image
 
     from .window import Window
 
@@ -89,29 +91,89 @@ class GameEditable(GObject.Object):
     name = GObject.Property(type=str)
     developer = GObject.Property(type=str)
 
+    # The cover the user picked while editing. It is `None` both before they
+    # touch it and after they ask for it to be removed, so `cover_staged` is
+    # what tells those two apart -- and what stops an untouched edit from
+    # writing over a cover the user never mentioned.
+    cover = GObject.Property(type=Gdk.Paintable)
+    cover_staged = GObject.Property(type=bool, default=False)
+
+    # Whether there is a cover to remove. A launcher's own artwork is not the
+    # user's to delete: removing an override only lets it show through again,
+    # so this is false until they have one of their own.
+    removable = GObject.Property(type=bool, default=False)
+
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
+
+        self._image: Image.Image | None = None
 
         executable = Gtk.PropertyExpression.new(GameEditable, None, "executable")
         name = Gtk.PropertyExpression.new(GameEditable, None, "name")
         valid = Gtk.ClosureExpression.new(bool, closures.all_, (executable, name))
         valid.bind(self, "valid", self)
 
+        # A different game is a different edit. Without this the cover staged
+        # for the last one is still on screen, and Apply would store it here.
+        self.connect("notify::game", lambda *_: self.reset())
+
+        # `game` may have arrived as a construct argument, before there was a
+        # handler to notice it.
+        self.reset()
+
+    def stage_cover(self, image: "Image.Image"):
+        """Show `image` as the game's cover, to be stored by `apply`."""
+        self._image = image
+        self.cover = cover.from_image(image)
+        self.cover_staged = True
+        self._update_removable()
+
+    def stage_cover_removal(self):
+        """Clear the game's cover, to be deleted by `apply`."""
+        self._image = None
+        self.cover = None
+        self.cover_staged = True
+        self._update_removable()
+
+    def reset(self):
+        """Discard any staged cover."""
+        self._image = None
+        self.cover = None
+        self.cover_staged = False
+        self._update_removable()
+
     def apply(self):
         """Apply the changes."""
         if not self.valid:
             return
 
+        # Read before `self.game` moves: assigning it resets the staging state,
+        # and a cover picked for a game being added is the whole point of it.
+        image, staged = self._image, self.cover_staged
+
         if not self.game:
             self.game = imported.new()
             sources.get(imported.ID).append(self.game)
 
-        self.game.executable = self.executable
-        if self.game.name != self.name:
-            self.game.name = self.name
+        game = cast(Game, self.game)
+        game.executable = self.executable
+        if game.name != self.name:
+            game.name = self.name
             sorter.changed(Gtk.SorterChange.DIFFERENT)
-        self.game.developer = self.developer
-        self.game.save()
+        game.developer = self.developer
+
+        if staged:
+            _apply_cover(game, image)
+
+        game.save()
+        self.reset()
+
+    def _update_removable(self):
+        self.removable = bool(self._image) or (
+            not self.cover_staged
+            and self.game is not None
+            and cover.exists(self.game.game_id)
+        )
 
 
 def add():
@@ -182,6 +244,24 @@ def remove(game: Game):
         _("{} removed").format(game.name),
         undo=lambda: _set(game, "removed", value=False),
     )
+
+
+def _apply_cover(game: Game, image: "Image.Image | None"):
+    try:
+        if image:
+            cover.save(game.game_id, image)
+        else:
+            cover.remove(game.game_id)
+    except OSError:
+        _logger.exception("Could not store the cover for %s", game.game_id)
+        _window().send_toast(_("Couldn't store the cover"))
+        return
+
+    # Read back from disk rather than kept from the staged image, so what the
+    # user sees from here on is the same file the next scan will find. Removing
+    # one leaves a scanned game without artwork until its source is read again
+    # -- the launcher's own cover is not ours to reconstruct.
+    game.cover = cover.for_game(game.game_id) if image else None
 
 
 def _set(game: Game, prop: str, *, value: bool):

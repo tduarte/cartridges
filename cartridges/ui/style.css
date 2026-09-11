@@ -25,7 +25,8 @@
 }
 
 #game-item overlay > button,
-#game-item overlay > menubutton > button {
+#game-item overlay > menubutton > button,
+#cover-actions > button {
   color: white;
   backdrop-filter: blur(9px) brightness(30%) saturate(600%);
   box-shadow:
@@ -81,7 +82,8 @@
   }
 
   #game-item overlay > button,
-  #game-item overlay > menubutton > button {
+  #game-item overlay > menubutton > button,
+  #cover-actions > button {
     backdrop-filter: blur(9px) brightness(20%) saturate(600%);
   }
 

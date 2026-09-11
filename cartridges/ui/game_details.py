@@ -10,8 +10,9 @@ from gettext import gettext as _
 from typing import TYPE_CHECKING, Any, cast
 from urllib.parse import quote
 
-from gi.repository import Adw, Gdk, Gio, GObject, Gtk
+from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 
+from cartridges import cover
 from cartridges.config import PREFIX
 from cartridges.gamepads import GamepadNavigable
 from cartridges.games import Game
@@ -24,6 +25,20 @@ from .games import GameActions, GameEditable
 if TYPE_CHECKING:
     from .window import Window
 
+# What a file chooser offers by default. PIL and GDK between them read more
+# than this, so "All Files" stays available -- an image the list does not name
+# still works, and anything else is caught when it fails to open.
+_IMAGE_TYPES = (
+    "image/avif",
+    "image/bmp",
+    "image/gif",
+    "image/jpeg",
+    "image/png",
+    "image/svg+xml",
+    "image/tiff",
+    "image/webp",
+)
+
 
 @Gtk.Template(resource_path=f"{PREFIX}/game-details.ui")
 @closures.add(closures.bool_, closures.format_, closures.if_)
@@ -34,6 +49,7 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
 
     collections_box: CollectionsBox = Gtk.Template.Child()
     name_entry: Adw.EntryRow = Gtk.Template.Child()
+    cover_overlay: Gtk.Overlay = Gtk.Template.Child()
 
     game_actions: GameActions = Gtk.Template.Child()
     collection_actions: CollectionActions = Gtk.Template.Child()
@@ -51,6 +67,8 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
             ("edit", lambda *_: self.edit()),
             ("cancel", lambda *_: self._cancel()),
             ("apply", lambda *_: self._apply()),
+            ("set-cover", lambda *_: self._choose_cover()),
+            ("remove-cover", lambda *_: self.game_editable.stage_cover_removal()),
             (
                 "search-on",
                 lambda _action, param, *_: Gio.AppInfo.launch_default_for_uri(
@@ -61,15 +79,26 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
         ))
         self.insert_action_group("details", group)
 
-        self.game_editable.bind_property(
-            "valid",
-            cast(Gio.SimpleAction, group.lookup_action("apply")),
-            "enabled",
-            GObject.BindingFlags.SYNC_CREATE,
-        )
+        for prop, action in ("valid", "apply"), ("removable", "remove-cover"):
+            self.game_editable.bind_property(
+                prop,
+                cast(Gio.SimpleAction, group.lookup_action(action)),
+                "enabled",
+                GObject.BindingFlags.SYNC_CREATE,
+            )
 
         self.insert_action_group("game", self.game_actions)
         self.insert_action_group("collection", self.collection_actions)
+
+        drop_target = Gtk.DropTarget.new(Gdk.FileList, Gdk.DragAction.COPY)
+        drop_target.connect("drop", self._drop_cover)
+        self.cover_overlay.add_controller(drop_target)
+
+        # Leaving edit mode has to discard a staged cover as surely as entering
+        # it does: it is drawn by the same widget the details page uses, so
+        # without this a cancelled edit keeps showing a cover that was never
+        # stored.
+        self.connect("notify::editing", lambda *_: self.game_editable.reset())
 
         for name in "hidden", "removed":
             self.game_signals.connect_closure(
@@ -114,6 +143,54 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
         self.game_editable.apply()
         self.game = self.game_editable.game
         self.editing = False
+
+    def _choose_cover(self):
+        images = Gtk.FileFilter(name=_("Images"))
+        for mime_type in _IMAGE_TYPES:
+            images.add_mime_type(mime_type)
+
+        all_files = Gtk.FileFilter(name=_("All Files"))
+        all_files.add_pattern("*")
+
+        filters = Gio.ListStore(item_type=Gtk.FileFilter)
+        filters.splice(0, 0, (images, all_files))
+
+        dialog = Gtk.FileDialog(
+            title=_("Set Cover"),
+            filters=filters,
+            default_filter=images,
+        )
+        dialog.open(_window(), None, self._open_cover)
+
+    def _open_cover(self, dialog: Gtk.FileDialog, result: Gio.AsyncResult):
+        try:
+            file = dialog.open_finish(result)
+        except GLib.Error as error:
+            # Dismissing the chooser is not a failure to report.
+            if not error.matches(Gtk.dialog_error_quark(), Gtk.DialogError.DISMISSED):
+                _window().send_toast(_("Couldn't open the image"))
+            return
+
+        if file:
+            self._stage_cover(file)
+
+    def _drop_cover(self, _target, files: Gdk.FileList, *_args) -> bool:
+        # Only while editing: a drop anywhere else would commit a cover without
+        # the Apply the rest of this page is built around.
+        if not self.editing or not (dropped := files.get_files()):
+            return False
+
+        return self._stage_cover(dropped[0])
+
+    def _stage_cover(self, file: Gio.File) -> bool:
+        # A path, not a stream: `cover.convert` falls back to GDK for the
+        # formats PIL will not open, and GDK reads those from a file name.
+        if not (path := file.get_path()) or not (image := cover.convert(path)):
+            _window().send_toast(_("Couldn't open the image"))
+            return False
+
+        self.game_editable.stage_cover(image)
+        return True
 
     @Gtk.Template.Callback()
     def _activate_apply(self, _entry):

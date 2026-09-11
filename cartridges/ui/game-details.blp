@@ -92,8 +92,49 @@ template $GameDetails: Adw.NavigationPage {
             margin-end: 24;
             spacing: 36;
 
-            $Cover {
-              paintable: bind try { template.game as <$Game>.cover, null } as <Gdk.Paintable>;
+            Overlay cover_overlay {
+              halign: center;
+              valign: start;
+
+              child: $Cover {
+                paintable: bind $if(
+                  game_editable.cover-staged,
+                  game_editable.cover,
+                  try { template.game as <$Game>.cover, null } as <Gdk.Paintable>
+                ) as <Gdk.Paintable>;
+              };
+
+              [overlay]
+              Box {
+                name: "cover-actions";
+                visible: bind template.editing;
+                halign: center;
+                valign: end;
+                margin-bottom: 12;
+                spacing: 6;
+
+                Button {
+                  action-name: "details.set-cover";
+                  label: _("Set Cover");
+                  valign: center;
+
+                  styles [
+                    "pill",
+                  ]
+                }
+
+                Button remove_cover_button {
+                  visible: bind remove_cover_button.sensitive;
+                  action-name: "details.remove-cover";
+                  icon-name: "edit-clear-symbolic";
+                  tooltip-text: _("Remove Cover");
+                  valign: center;
+
+                  styles [
+                    "circular",
+                  ]
+                }
+              }
             }
 
             Adw.ViewStack stack {
