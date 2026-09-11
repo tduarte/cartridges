@@ -138,8 +138,68 @@ def _check_preferences(app: Application):
         msg = "no source offered a location to override"
         raise RuntimeError(msg)
 
+    _check_sgdb_rows(dialog)
     _check_reset_confirmation(dialog)
     dialog.force_close()
+
+
+def _check_sgdb_rows(preferences: Preferences):
+    """Check the row the user types their SteamGridDB key into.
+
+    Two things that are easy to get wrong and invisible afterwards: the key is
+    a credential, so its row has to be the masked one rather than a plain
+    `Adw.EntryRow`; and the switches have to be dead until there is a key
+    behind them, because `sgdb.enabled()` reads a switch with no key as off
+    and a switch that claims to be on while doing nothing is worse than one
+    that is visibly unavailable.
+    """
+    # By GType rather than `isinstance`: the annotation on the child is a
+    # declaration, so the type checker already believes it. What is being
+    # checked here is what the Blueprint actually built.
+    built = preferences.sgdb_key_row.__gtype__.name
+
+    if built != "AdwPasswordEntryRow":
+        msg = f"the API key row is an {built}, not the masked one"
+        raise RuntimeError(msg)
+
+    switches = (
+        preferences.sgdb_row,
+        preferences.sgdb_prefer_row,
+        preferences.sgdb_animated_row,
+    )
+
+    SETTINGS.reset("sgdb-key")
+    SETTINGS.reset("sgdb")
+
+    if any(row.props.sensitive for row in switches):
+        msg = "a SteamGridDB switch was live with no key behind it"
+        raise RuntimeError(msg)
+
+    # Not a real key, and the settings backend is `memory` here in any case.
+    preferences.sgdb_key_row.props.text = "smoke-test-key"
+
+    if SETTINGS.get_string("sgdb-key") != "smoke-test-key":
+        msg = "typing in the key row did not reach the setting"
+        raise RuntimeError(msg)
+
+    if not preferences.sgdb_row.props.sensitive:
+        msg = "a key was entered and the switch stayed dead"
+        raise RuntimeError(msg)
+
+    # The other two say what to do about art the app would otherwise have, so
+    # they mean nothing until the feature itself is switched on.
+    if preferences.sgdb_prefer_row.props.sensitive:
+        msg = "the prefer switch was live with the feature off"
+        raise RuntimeError(msg)
+
+    preferences.sgdb_row.props.active = True
+
+    if not all(row.props.sensitive for row in switches):
+        msg = "the feature was switched on and a switch stayed dead"
+        raise RuntimeError(msg)
+
+    SETTINGS.reset("sgdb-key")
+    SETTINGS.reset("sgdb")
 
 
 def _check_reset_confirmation(preferences: Preferences):

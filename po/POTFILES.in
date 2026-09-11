@@ -3,6 +3,7 @@ cartridges/collections.py
 cartridges/cover.py
 cartridges/gamepads.py
 cartridges/games.py
+cartridges/sgdb.py
 cartridges/sources/__init__.py
 cartridges/sources/bottles.py
 cartridges/sources/desktop.py

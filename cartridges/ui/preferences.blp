@@ -30,6 +30,29 @@ template $Preferences: Adw.PreferencesDialog {
       }
     }
 
+    Adw.PreferencesGroup {
+      title: _("SteamGridDB");
+      description: _("Cover art for games whose launcher supplies none. Needs a free API key from steamgriddb.com.");
+
+      Adw.PasswordEntryRow sgdb_key_row {
+        title: _("API Key");
+      }
+
+      Adw.SwitchRow sgdb_row {
+        title: _("Download Missing Covers");
+        subtitle: _("Look up games that have no artwork, the next time the library is scanned");
+      }
+
+      Adw.SwitchRow sgdb_prefer_row {
+        title: _("Prefer Over Official Images");
+        subtitle: _("Look up games whose launcher supplies its own artwork too");
+      }
+
+      Adw.SwitchRow sgdb_animated_row {
+        title: _("Prefer Animated Images");
+      }
+    }
+
     Adw.PreferencesGroup sources_group {
       title: _("Sources");
       description: _("Where games are imported from. Changes apply the next time Cartridges starts.");

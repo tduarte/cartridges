@@ -12,7 +12,7 @@ from typing import Any, cast
 
 from gi.repository import Adw, Gio, GLib, GObject, Gtk
 
-from cartridges import SETTINGS, STATE_SETTINGS
+from cartridges import SETTINGS, STATE_SETTINGS, errors
 from cartridges.collections import Collection
 from cartridges.config import PREFIX, PROFILE
 from cartridges.errors import FriendlyError
@@ -140,6 +140,13 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
 
         self._history: dict[Adw.Toast, _UndoFunc] = {}
         self._errors: list[FriendlyError] = []
+
+        # Startup's errors are drained into here by `do_activate`; everything
+        # later -- a refresh the user asked for, a cover fetch coming back a
+        # minute in -- arrives through this instead, and without it would be
+        # queued for a drain that has already happened.
+        errors.listen(self.send_error)
+        self.connect("destroy", lambda *_: errors.unlisten(self.send_error))
 
     def move_focus(self, direction: Gtk.DirectionType):
         """Move focus in main page."""

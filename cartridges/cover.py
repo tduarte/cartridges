@@ -109,13 +109,24 @@ def at_path(path: PathLike[str] | str) -> Gdk.Paintable | None:
         return None
 
 
-def at_url(url: str) -> Gdk.Paintable | None:
+def at_url(url: str, timeout: float | None = None) -> Gdk.Paintable | None:
     """Load the cover at the remote `url`."""
-    with urlopen(url) as response:  # TODO: Rate limiting?
+    image = image_at_url(url, timeout)
+    return from_image(image) if image else None
+
+
+def image_at_url(url: str, timeout: float | None = None) -> Image.Image | None:
+    """Download the image at the remote `url`, if it is one.
+
+    Separate from `at_url` because a cover that is going to be kept needs the
+    image itself: `save()` takes one of those, and a `Gdk.Paintable` cannot be
+    turned back into one.
+    """
+    with urlopen(url, timeout=timeout) as response:  # TODO: Rate limiting?
         contents = response.read()
 
     try:
-        return from_image(Image.open(BytesIO(contents)))
+        return Image.open(BytesIO(contents))
     except PIL.UnidentifiedImageError:
         return None
 

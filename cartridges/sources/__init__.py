@@ -16,7 +16,7 @@ from typing import Final, Protocol, cast
 
 from gi.repository import Gio, GLib, GObject
 
-from cartridges import SETTINGS, cover, errors, games
+from cartridges import SETTINGS, cover, errors, games, sgdb
 from cartridges.errors import FriendlyError
 from cartridges.games import Game
 
@@ -248,6 +248,12 @@ class Source(GObject.Object, Gio.ListModel[Game]):
             # launcher shipped -- for every source, not just manually added
             # games.
             game.cover = cover.for_game(game.game_id) or game.cover
+
+            # And after that, because whether to go looking for art at all
+            # depends on whether the game ended up with any. Asynchronous, and
+            # entirely outside the scan: nothing it does can change which games
+            # exist, only what one of them looks like a moment later.
+            sgdb.update_async(game)
 
             if first_seen:
                 game.save()
