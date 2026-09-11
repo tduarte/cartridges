@@ -93,6 +93,13 @@ class Source(GObject.Object, Gio.ListModel[Game]):
         # Empty until a scan says otherwise: every way out of this method that
         # is not a completed scan leaves it that way.
         self._games: list[Game] = []
+
+        # What the last completed scan had, and whether there has been one.
+        # `prune()` reads both, and the false start is the whole point: a
+        # launcher that is absent, switched off or merely unreadable this once
+        # has no opinion about what the user owns.
+        self._present: set[str] = set()
+        self._scanned = False
         self.bind_property(
             "id",
             self,
@@ -107,26 +114,12 @@ class Source(GObject.Object, Gio.ListModel[Game]):
 
         if not self.enabled:
             # Still in the model, so preferences can list it and switch it back
-            # on. Nothing re-scans until the next launch.
+            # on. Nothing scans until it is switched on again and the app is
+            # restarted, or the user asks for a refresh.
             _logger.debug("Source %r is switched off", self.id)
             return
 
-        try:
-            self._games = list(self._get_games(added))
-        except FriendlyError as error:
-            errors.queue(error)
-        except OSError as error:
-            # The normal path for a launcher the user does not have installed.
-            # Most users are missing most of them, so this is not worth a
-            # traceback, let alone an error.
-            _logger.debug("Source %r is not present: %r", self.id, error)
-        except Exception:
-            # A corrupt file raises whatever its parser feels like --
-            # `sqlite3.Error`, `struct.error`, `JSONDecodeError`, `GLib.Error`,
-            # `KeyError`. None of them are worth taking the whole app down for:
-            # `sources.load()` runs in `do_startup`, so anything escaping here
-            # means no window at all.
-            _logger.exception("Source %r failed to load", self.id)
+        self.refresh(added)
 
     @GObject.Property(type=bool, default=True)
     def enabled(self) -> bool:
@@ -156,6 +149,16 @@ class Source(GObject.Object, Gio.ListModel[Game]):
         """
         return getattr(self._module, "LOCATIONS", ())
 
+    @property
+    def scanned(self) -> bool:
+        """Whether a scan has completed since this source was created."""
+        return self._scanned
+
+    @property
+    def present(self) -> frozenset[str]:
+        """The ids the last completed scan had. Empty until one has."""
+        return frozenset(self._present)
+
     def do_get_item(self, position: int) -> Game | None:
         """Get the item at `position`."""
         try:
@@ -176,6 +179,55 @@ class Source(GObject.Object, Gio.ListModel[Game]):
         pos = len(self._games)
         self._games.append(game)
         self.items_changed(pos, 0, 1)
+
+    def refresh(self, added: int | None = None) -> int:
+        """Scan again, and add whatever the scan has that `self` does not.
+
+        Returns how many games were added. Nothing is ever taken away here: a
+        game the scan no longer has is `prune()`'s business, and it says so
+        with the `removed` flag rather than by dropping the object, so the
+        game the user is looking at stays the one they are looking at.
+        """
+        if not self.enabled:
+            return 0
+
+        try:
+            scanned = list(
+                self._get_games(int(time.time()) if added is None else added)
+            )
+        except FriendlyError as error:
+            errors.queue(error)
+            return 0
+        except OSError as error:
+            # The normal path for a launcher the user does not have installed.
+            # Most users are missing most of them, so this is not worth a
+            # traceback, let alone an error.
+            _logger.debug("Source %r is not present: %r", self.id, error)
+            return 0
+        except Exception:
+            # A corrupt file raises whatever its parser feels like --
+            # `sqlite3.Error`, `struct.error`, `JSONDecodeError`, `GLib.Error`,
+            # `KeyError`. None of them are worth taking the whole app down for:
+            # the first of these runs in `do_startup`, so anything escaping
+            # here means no window at all.
+            _logger.exception("Source %r failed to load", self.id)
+            return 0
+
+        self._present = {game.game_id for game in scanned}
+        self._scanned = True
+
+        known = {game.game_id: game for game in self._games}
+        new = 0
+
+        for game in scanned:
+            if existing := known.get(game.game_id):
+                existing.merge_scanned(game)
+                continue
+
+            self.append(game)
+            new += 1
+
+        return new
 
     def _get_games(self, added: int) -> Generator[Game]:
         # The one place a scan and the user's own state meet. Sources stay
@@ -206,6 +258,73 @@ class Source(GObject.Object, Gio.ListModel[Game]):
 def load():
     """Populate `sources.model`."""
     model.splice(0, 0, tuple(_get_sources()))
+
+
+def refresh() -> tuple[int, list[Game]]:
+    """Scan every source again.
+
+    Returns how many games appeared and which ones went missing. Pruning lives
+    here rather than in `load()` on purpose: it is the one thing a scan does
+    that the user cannot undo by hand, so it only ever runs where there is a
+    window to say so in and a toast to take it back from.
+    """
+    added = int(time.time())
+
+    # Summed before pruning, so that a game which both appeared and went
+    # missing in the same pass is counted once in each rather than in neither.
+    appeared = sum(source.refresh(added) for source in model)
+
+    return appeared, prune()
+
+
+def prune() -> list[Game]:
+    """Mark the games their source no longer has as removed.
+
+    A flag and a save rather than an unlink, which is what v2.x did too: the
+    file is what keeps an id allocated, `ui/games.py:filter_` already drops
+    removed games, and a game that comes back is then the same game rather
+    than a new one that lost everything the user had done to it.
+
+    Works from what is stored rather than from what is in the model, because
+    a game uninstalled while the app was closed is in neither this session's
+    scan nor its model -- but it is in `search-provider/`'s results, which
+    reads the same directory and knows nothing about any of this.
+    """
+    if not SETTINGS.get_boolean("remove-missing"):
+        return []
+
+    scanned = {source.id: source.present for source in model if source.scanned}
+    live = {game.game_id: game for source in model for game in source}
+    gone: list[Game] = []
+
+    # A snapshot: `save()` writes back into the same dict.
+    for game_id, data in list(games.stored().items()):
+        present = scanned.get(data.get("source"))
+
+        # Silence is not an answer. A source that has not completed a scan --
+        # switched off, not installed, unreadable exactly this once, or simply
+        # not a source this build has at all, which is every `flatpak_` id a
+        # v2.x library holds -- is no evidence the user stopped owning it.
+        if present is None or game_id in present:
+            continue
+
+        if (game := live.get(game_id)) is None:
+            try:
+                game = Game.from_data(data)
+            except TypeError:
+                # Not a record this build can read, so not one it should be
+                # rewriting either.
+                continue
+
+        if game.removed:
+            continue
+
+        _logger.debug("Removing missing game %s (%s)", game.name, game.game_id)
+        game.removed = True
+        game.save()
+        gone.append(game)
+
+    return gone
 
 
 @cache

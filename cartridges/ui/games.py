@@ -6,6 +6,7 @@
 import locale
 import logging
 from gettext import gettext as _
+from gettext import ngettext
 from typing import TYPE_CHECKING, Any, cast
 
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk
@@ -250,6 +251,45 @@ def remove(game: Game):
         _("{} removed").format(game.name),
         undo=lambda: _set(game, "removed", value=False),
     )
+
+
+def refresh(*, quiet: bool = False):
+    """Scan every source again, and say what changed.
+
+    `quiet` keeps a refresh nobody asked for silent when it found nothing,
+    which is the only way the automatic one can run every time the window is
+    focused without becoming a toast the user learns to ignore.
+    """
+    appeared, gone = sources.refresh()
+
+    if quiet and not appeared and not gone:
+        return
+
+    # The only thing a scan does that the user cannot undo by hand, so it is
+    # the only thing offered back. v2.x put the same button on the same toast.
+    active_window().send_toast(
+        _refresh_summary(appeared, len(gone)),
+        undo=(lambda: _restore(gone)) if gone else None,
+    )
+
+
+def _restore(gone: list[Game]):
+    for game in gone:
+        game.removed = False
+        game.save()
+
+
+def _refresh_summary(appeared: int, missing: int) -> str:
+    if appeared and missing:
+        return _("{} added, {} removed").format(appeared, missing)
+
+    if appeared:
+        return ngettext("{} game added", "{} games added", appeared).format(appeared)
+
+    if missing:
+        return ngettext("{} game removed", "{} games removed", missing).format(missing)
+
+    return _("No new games found")
 
 
 def _apply_cover(game: Game, image: "Image.Image | None"):

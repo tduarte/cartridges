@@ -22,8 +22,14 @@
     <key name="cover-launches-game" type="b">
       <default>false</default>
     </key>
+    <!--
+      v2.x meant "scan the launchers at startup", because its library was a
+      mirror on disk that stayed put when the scan did not run. Here the
+      sources are the library, so startup always scans and this decides
+      whether it happens again while the window is open.
+    -->
     <key name="auto-import" type="b">
-      <default>false</default>
+      <default>true</default>
     </key>
     <key name="remove-missing" type="b">
       <default>true</default>

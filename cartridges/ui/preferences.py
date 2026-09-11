@@ -23,17 +23,19 @@ class Preferences(Adw.PreferencesDialog):
     __gtype_name__ = __qualname__
 
     exit_after_launch_row: Adw.SwitchRow = Gtk.Template.Child()
+    auto_import_row: Adw.SwitchRow = Gtk.Template.Child()
+    remove_missing_row: Adw.SwitchRow = Gtk.Template.Child()
     sources_group: Adw.PreferencesGroup = Gtk.Template.Child()
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
 
-        SETTINGS.bind(
-            "exit-after-launch",
-            self.exit_after_launch_row,
-            "active",
-            Gio.SettingsBindFlags.DEFAULT,
-        )
+        for key, row in (
+            ("exit-after-launch", self.exit_after_launch_row),
+            ("auto-import", self.auto_import_row),
+            ("remove-missing", self.remove_missing_row),
+        ):
+            SETTINGS.bind(key, row, "active", Gio.SettingsBindFlags.DEFAULT)
 
         # One row per discovered source and nothing else to keep in step: a
         # module dropped into `cartridges/sources/` gets its row from this,

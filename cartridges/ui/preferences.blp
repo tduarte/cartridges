@@ -11,6 +11,20 @@ template $Preferences: Adw.PreferencesDialog {
       }
     }
 
+    Adw.PreferencesGroup {
+      title: _("Import");
+
+      Adw.SwitchRow auto_import_row {
+        title: _("Import Games Automatically");
+        subtitle: _("Check for new games while Cartridges is open");
+      }
+
+      Adw.SwitchRow remove_missing_row {
+        title: _("Remove Uninstalled Games");
+        subtitle: _("Games their launcher no longer has are hidden, not deleted");
+      }
+    }
+
     Adw.PreferencesGroup sources_group {
       title: _("Sources");
       description: _("Where games are imported from. Changes apply the next time Cartridges starts.");

@@ -61,6 +61,11 @@ template $Window: Adw.ApplicationWindow {
     }
 
     Shortcut {
+      trigger: bind $shortcut("<Control>r");
+      action: "action(win.refresh)";
+    }
+
+    Shortcut {
       trigger: bind $shortcut("<Control>n");
       action: "action(game.add)";
     }
@@ -230,6 +235,7 @@ template $Window: Adw.ApplicationWindow {
                 primary: true;
 
                 menu-model: menu {
+                  item (_("Refresh"), "win.refresh")
                   item (_("Preferences"), "app.preferences")
                   item (_("Keyboard Shortcuts"), "app.shortcuts")
                   item (_("About Cartridges"), "app.about")
