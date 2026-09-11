@@ -23,15 +23,20 @@ uses Ruff/Pyright). It is useful only as a reference for *what features once
 existed* — see "Known gaps" below.
 
 Five archive branches **do** share history with `main` and carry unfinished work
-that was never merged. Cherry-pick from these rather than reimplementing:
+that was never merged. Three have since been cherry-picked; the other two are
+dead as patches and are reference only:
 
-| Branch | Contents |
-| --- | --- |
-| `archive/rewrite-save-game-edits` | Persists game edits to disk — wires up the unused `Game.save()` |
-| `archive/rewrite-controller-nav-widget-subclass` | Refactors gamepad nav into a `GamepadNavigable` base class |
-| `archive/rewrite-template` | Template/closure handling, incl. variadic callbacks |
-| `archive/rewrite-placeholder-list` | Inlines the "New Collection" button |
-| `archive/waydroid-source` | Adds a Waydroid source, with icon |
+| Branch | Contents | Status |
+| --- | --- | --- |
+| `archive/rewrite-placeholder-list` | Inlines the "New Collection" button | ✅ picked |
+| `archive/rewrite-controller-nav-widget-subclass` | Refactors gamepad nav into a `GamepadNavigable` base class | ✅ picked |
+| `archive/waydroid-source` | Adds a Waydroid source, with icon | ✅ picked (`a8665ac` skipped — already on `main` as `60bd929`) |
+| `archive/rewrite-save-game-edits` | Persists game edits to disk — wires up the unused `Game.save()` | ⚠️ too stale to apply; reimplement its shape |
+| `archive/rewrite-template` | Template/closure handling, incl. variadic callbacks | 🚫 never attempt |
+
+`archive/rewrite-template` is the one to leave alone: `main` solved the same
+problem differently in `ff77525` (the `closures.add` decorator), and 11 of its
+14 files conflict.
 
 Every **other** `archive/*` branch belongs to the pre-rewrite codebase and shares
 no ancestor with `main` — same rules as `archive/main`, reference only. They hold
@@ -119,13 +124,20 @@ build game JSON with `game_data()`/`write_game()`, synthesize covers with
 `application()` context manager — several of them call
 `Gio.Application.get_default()` and crash on `None` headlessly.
 
-Startup itself is not covered by `unittest` — `do_startup` is where
-`sources.load()` runs and where a single bad importer can take down the whole
-app. That path has its own check, which needs a display:
+Startup and the UI are not covered by `unittest`. `tests/smoke.sh` covers both,
+and needs a display:
 
 ```bash
 tests/smoke.sh
 ```
+
+It runs two stages. First `--gapplication-service`, which reaches `do_startup`
+— where `sources.load()` runs and where a single bad importer takes the whole
+app down — without presenting a window. Then `tests/smoke_window.py`, which
+builds the real `Window` through the real `Application` and destroys it without
+presenting it. **The second stage is the only check that a `.blp` still matches
+the `Gtk.Template.Child` declarations in Python**; a mismatch is a runtime
+`Gtk-CRITICAL` plus a `None` child, invisible to every other gate.
 
 Flatpak build (the manifest pins `runtime-version: master`, so the
 `gnome-nightly` remote is required, not just Flathub):
@@ -287,7 +299,8 @@ and `keynav_failed()`, and is the most fragile part of the codebase.
 - When adding files, update the corresponding lists — they are not globbed:
   - a `.py` file under `cartridges/` or `cartridges/ui/` → `python.install_sources(...)`
     in that directory's `meson.build` (`sources/` is exempt, it uses `install_subdir`)
-  - a `.blp` file → the `blueprints` custom_target input list **and**
+  - a `.blp` file → the `blueprints` custom_target `input` list **and** its
+    `output` list (which names every generated `.ui`) **and**
     `ui/ui.gresource.xml.in`
   - an icon → `data/icons/icons.gresource.xml.in`
   - anything with translatable strings (`.py` or `.blp`) → `po/POTFILES.in`
@@ -298,8 +311,9 @@ and `keynav_failed()`, and is the most fragile part of the codebase.
 Verified missing or unwired — check before assuming a feature works:
 
 - `Game.save()` is defined but **never called anywhere**. Manually added games
-  are not persisted and vanish on restart. A fix exists unmerged on
-  `archive/rewrite-save-game-edits` — start there.
+  are not persisted and vanish on restart. `archive/rewrite-save-game-edits`
+  holds an unmerged fix, but it is 122 commits stale and no longer applies —
+  read it for the shape (`_undo_hide` / `_undo_remove` save too) and rewrite.
 - Nothing ever writes to `COVERS_DIR`. Covers for imported games are read but
   cannot be set — there is no file chooser, drop target, or SteamGridDB support.
 - `last_played` is only ever read from Steam manifests; `Game.play()` does not
