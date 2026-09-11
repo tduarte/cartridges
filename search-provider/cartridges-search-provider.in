@@ -1,0 +1,275 @@
+#!@PYTHON@
+
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: Copyright 2014-2016 Cedric Bellegarde
+# SPDX-FileCopyrightText: Copyright 2023 kramo
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
+
+"""A GNOME Shell search provider for the library.
+
+Deliberately standalone: the Shell activates this on a keystroke, so it must
+not import the app. It reads the same JSON the app writes and never touches
+GTK. The shape is lollypop's, by way of the pre-rewrite codebase.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import gi
+
+gi.require_version("GdkPixbuf", "2.0")
+
+from gi.repository import GdkPixbuf, Gio, GLib  # noqa: E402
+
+BUS_NAME = "@APP_ID@.SearchProvider"
+OBJECT_PATH = "@PREFIX@/SearchProvider"
+CARTRIDGES = "@BINDIR@/cartridges"
+
+# The Shell shows results in a square slot. Covers are stored at their native
+# aspect ratio, so they are fitted into this rather than stretched to it.
+ICON_SIZE = 32
+
+INTERFACE = """
+<!DOCTYPE node PUBLIC
+'-//freedesktop//DTD D-BUS Object Introspection 1.0//EN'
+'http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd'>
+<node>
+  <interface name="org.gnome.Shell.SearchProvider2">
+    <method name="GetInitialResultSet">
+      <arg type="as" name="terms" direction="in"/>
+      <arg type="as" name="results" direction="out"/>
+    </method>
+    <method name="GetSubsearchResultSet">
+      <arg type="as" name="previous_results" direction="in"/>
+      <arg type="as" name="terms" direction="in"/>
+      <arg type="as" name="results" direction="out"/>
+    </method>
+    <method name="GetResultMetas">
+      <arg type="as" name="identifiers" direction="in"/>
+      <arg type="aa{sv}" name="metas" direction="out"/>
+    </method>
+    <method name="ActivateResult">
+      <arg type="s" name="identifier" direction="in"/>
+      <arg type="as" name="terms" direction="in"/>
+      <arg type="u" name="timestamp" direction="in"/>
+    </method>
+    <method name="LaunchSearch">
+      <arg type="as" name="terms" direction="in"/>
+      <arg type="u" name="timestamp" direction="in"/>
+    </method>
+  </interface>
+</node>
+"""
+
+
+def data_dir():
+    """Locate the app's data directory without importing the app."""
+    return Path(GLib.get_user_data_dir(), "cartridges")
+
+
+def load_games():
+    """Read every game the user should be able to search for.
+
+    Hidden, blacklisted and removed games are skipped: they are not in the
+    library the app itself shows, so they must not be in the Shell's either.
+    """
+    games = {}
+
+    for path in sorted(data_dir().glob("games/*.json")):
+        try:
+            with path.open(encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            continue
+
+        if not isinstance(data, dict):
+            continue
+
+        # Both the JSON booleans this app writes and the bare 0/1 v2.x wrote
+        # are covered -- falsiness is the same test for either.
+        if any((data.get("hidden"), data.get("blacklisted"), data.get("removed"))):
+            continue
+
+        ident, name = data.get("game_id"), data.get("name")
+
+        if isinstance(ident, str) and isinstance(name, str):
+            developer = data.get("developer")
+            games[ident] = (name, developer if isinstance(developer, str) else "")
+
+    return games
+
+
+def icon_data(game_id):
+    """Build the Shell's `icon-data` variant from the game's cover, if it has one."""
+    if (pixbuf := _cover(game_id)) is None:
+        return None
+
+    return GLib.Variant(
+        "(iiibiiay)",
+        (
+            pixbuf.get_width(),
+            pixbuf.get_height(),
+            pixbuf.get_rowstride(),
+            pixbuf.get_has_alpha(),
+            pixbuf.get_bits_per_sample(),
+            pixbuf.get_n_channels(),
+            pixbuf.read_pixel_bytes().get_data(),
+        ),
+    )
+
+
+def _cover(game_id):
+    """Load the game's cover, scaled to fit the Shell's slot.
+
+    The `.gif`/`.tiff` pair is v2.x's convention, kept by `cover.py`, and a
+    game can only ever have one of the two. Covers are stored at their native
+    aspect ratio, so they are fitted into the square rather than stretched to
+    fill it.
+    """
+    covers = data_dir() / "covers"
+
+    for suffix in (".tiff", ".gif"):
+        path = covers / f"{game_id}{suffix}"
+
+        if not path.is_file():
+            continue
+
+        try:
+            if suffix == ".gif":
+                animation = GdkPixbuf.PixbufAnimation.new_from_file(str(path))
+                pixbuf = animation.get_static_image()
+
+                return pixbuf.scale_simple(
+                    *_fitted(pixbuf.get_width(), pixbuf.get_height()),
+                    GdkPixbuf.InterpType.BILINEAR,
+                )
+
+            return GdkPixbuf.Pixbuf.new_from_file_at_scale(
+                str(path), ICON_SIZE, ICON_SIZE, True
+            )
+        except GLib.Error:
+            return None
+
+    return None
+
+
+def _fitted(width, height):
+    """Scale a size into `ICON_SIZE` without distorting it."""
+    scale = ICON_SIZE / max(width, height, 1)
+
+    return max(round(width * scale), 1), max(round(height * scale), 1)
+
+
+def _spawn(*args):
+    """Hand the request to the app itself, in its own process."""
+    try:
+        pid, *_ = GLib.spawn_async((CARTRIDGES, *args))
+    except GLib.Error:
+        return
+
+    GLib.spawn_close_pid(pid)
+
+
+class SearchProvider(Gio.Application):
+    """The `org.gnome.Shell.SearchProvider2` service."""
+
+    def __init__(self):
+        super().__init__(
+            application_id=BUS_NAME,
+            flags=Gio.ApplicationFlags.IS_SERVICE,
+            inactivity_timeout=10000,
+        )
+
+        self.games = {}
+        self._connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+
+        Gio.bus_own_name_on_connection(
+            self._connection, BUS_NAME, Gio.BusNameOwnerFlags.NONE, None, None
+        )
+
+        for interface in Gio.DBusNodeInfo.new_for_xml(INTERFACE).interfaces:
+            self._connection.register_object_with_closures2(
+                OBJECT_PATH, interface, self._on_method_call
+            )
+
+    def _on_method_call(
+        self,
+        _connection,
+        _sender,
+        _path,
+        _interface,
+        method,
+        parameters,
+        invocation,
+    ):
+        # Every call reloads. The service exits after ten idle seconds anyway,
+        # so this only ever re-reads within one burst of typing, and it is what
+        # makes a game added while the Shell is open findable.
+        self.games = load_games()
+
+        handler = {
+            "GetInitialResultSet": lambda terms: self._search(terms),
+            "GetSubsearchResultSet": lambda _previous, terms: self._search(terms),
+            "GetResultMetas": self._metas,
+            "ActivateResult": lambda ident, _terms, _time: _spawn("--launch", ident),
+            "LaunchSearch": lambda terms, _time: _spawn("--search", " ".join(terms)),
+        }.get(method)
+
+        if handler is None:
+            invocation.return_error_literal(
+                Gio.dbus_error_quark(), Gio.DBusError.UNKNOWN_METHOD, method
+            )
+            return
+
+        try:
+            result = handler(*parameters.unpack())
+        except Exception as error:  # noqa: BLE001
+            print(f"{method}: {error}", file=sys.stderr)
+            invocation.return_error_literal(
+                Gio.dbus_error_quark(), Gio.DBusError.FAILED, str(error)
+            )
+            return
+
+        signature = {
+            "GetInitialResultSet": "(as)",
+            "GetSubsearchResultSet": "(as)",
+            "GetResultMetas": "(aa{sv})",
+        }.get(method)
+
+        invocation.return_value(
+            GLib.Variant(signature, (result,)) if signature else None
+        )
+
+    def _search(self, terms):
+        search = " ".join(terms).casefold()
+
+        return [
+            ident
+            for ident, (name, developer) in self.games.items()
+            if search in name.casefold() or search in developer.casefold()
+        ]
+
+    def _metas(self, identifiers):
+        metas = []
+
+        for ident in identifiers:
+            if (game := self.games.get(ident)) is None:
+                continue
+
+            name, developer = game
+            meta = {"id": GLib.Variant("s", ident), "name": GLib.Variant("s", name)}
+
+            if developer:
+                meta["description"] = GLib.Variant("s", developer)
+
+            if (icon := icon_data(ident)) is not None:
+                meta["icon-data"] = icon
+
+            metas.append(meta)
+
+        return metas
+
+
+if __name__ == "__main__":
+    SearchProvider().run()

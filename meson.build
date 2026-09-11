@@ -24,6 +24,7 @@ appstreamcli = find_program('appstreamcli', required: false, disabler: true)
 
 localedir = get_option('prefix') / get_option('localedir')
 bindir = get_option('prefix') / get_option('bindir')
+libexecdir = get_option('prefix') / get_option('libexecdir')
 resourcedir = python.get_install_dir() / 'cartridges' / 'resources'
 
 profile = get_option('profile')
@@ -43,11 +44,13 @@ conf = configuration_data(
         'PROFILE': profile,
         'LOCALEDIR': localedir,
         'BINDIR': bindir,
+        'LIBEXECDIR': libexecdir,
     },
 )
 
 subdir('data')
 subdir('cartridges')
+subdir('search-provider')
 subdir('po')
 
 gnome.post_install(
