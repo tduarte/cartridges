@@ -9,14 +9,23 @@ launchers (Steam, Heroic, Lutris, itch, Legendary, desktop entries) plus
 manually added ones. This repository is a **fork of the archived upstream at
 <https://codeberg.org/kramo/cartridges>**, continued as a private GitHub repo.
 
-- **`rewrite` is the working branch and the basis for all work.** It is a
-  ground-up rewrite, not a descendant of `main` (`main` is not an ancestor;
-  the branches share no useful merge base).
-- **Do not port code from `main`.** Upstream explicitly called its quality poor.
-  `main` is only useful as a reference for *what features once existed* — see
+Branch layout on this fork:
+
+- **`main` is the rewrite, and is the default branch.** It was seeded from the
+  upstream `rewrite` branch; `rewrite` still exists on `origin` pointing at the
+  same commit. Do all work from `main`.
+- **`archive/main` is the old upstream mainline** (tracks `upstream/main` on
+  Codeberg). It shares **no common ancestor** with the rewrite, so never merge or
+  rebase between the two — a merge would need `--allow-unrelated-histories` and
+  would union both trees.
+- **Do not port code from `archive/main`.** Upstream explicitly called its quality
+  poor. It is only useful as a reference for *what features once existed* — see
   "Known gaps" below. Its `CONTRIBUTING.md` is also stale (it documents
   Black/Pylint; the rewrite uses Ruff/Pyright).
-- Not everything on `rewrite` is functional. Expect to finish half-wired features.
+- Not everything in the rewrite is functional. Expect to finish half-wired features.
+
+Remotes: `origin` is this fork (github.com/tduarte/cartridges, private);
+`upstream` is the archived original (codeberg.org/kramo/cartridges).
 
 ## Commands
 
@@ -208,7 +217,7 @@ and `keynav_failed()`, and is the most fragile part of the codebase.
   - anything with translatable strings (`.py` or `.blp`) → `po/POTFILES.in`
     (kept sorted; enforced by pre-commit)
 
-## Known gaps on `rewrite`
+## Known gaps
 
 Verified missing or unwired — check before assuming a feature works:
 
@@ -219,11 +228,11 @@ Verified missing or unwired — check before assuming a feature works:
 - `last_played` is only ever read from Steam manifests; `Game.play()` does not
   update it, so the default "last played" sort is largely inert. `blacklisted`
   is filtered on but never set.
-- `po/LINGUAS` is empty — the ~50 translations on `main` were not carried over.
-- There is no `.gitignore` on `rewrite` (`main` had one), so a `_build/` tree
+- `po/LINGUAS` is empty — the ~50 translations on `archive/main` were not carried over.
+- There is no `.gitignore` (`archive/main` had one), so a `_build/` tree
   and `__pycache__/` show up as untracked. Don't mistake that for real changes.
-- Sources present on `main` but not yet rewritten: Bottles, Flatpak, RetroArch.
-- Also absent vs. `main`: preferences dialog, logging setup, the friendly-error
+- Sources present on `archive/main` but not yet rewritten: Bottles, Flatpak, RetroArch.
+- Also absent vs. `archive/main`: preferences dialog, logging setup, the friendly-error
   layer, the GNOME Shell search provider, and Windows/macOS packaging
   (`build-aux/`). The code still has `win32`/`darwin` branches, but there is no
   build path for those platforms.
