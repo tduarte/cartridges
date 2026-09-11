@@ -14,6 +14,10 @@ python.install_sources(
     subdir: 'cartridges' / 'ui',
 )
 
+# `output` lists every generated file rather than the directory that
+# `batch-compile` writes into. A directory output is not a usable Ninja
+# dependency: its mtime changes whenever anything else is written beside it, so
+# editing a `.blp` would silently leave the stale `.ui` in place.
 blueprints = custom_target(
     input: files(
         'collection-details.blp',
@@ -22,12 +26,18 @@ blueprints = custom_target(
         'game-item.blp',
         'window.blp',
     ),
-    output: '.',
+    output: [
+        'collection-details.ui',
+        'cover.ui',
+        'game-details.ui',
+        'game-item.ui',
+        'window.ui',
+    ],
     command: [
         blueprint_compiler,
         'batch-compile',
         '--minify',
-        '@OUTPUT@',
+        '@OUTDIR@',
         '@CURRENT_SOURCE_DIR@',
         '@INPUT@',
     ],
