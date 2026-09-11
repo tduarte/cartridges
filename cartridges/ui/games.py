@@ -50,6 +50,7 @@ class GameActions(Gio.SimpleActionGroup):
 
         self.add_action_entries((
             ("add", lambda *_: add()),
+            ("details", lambda *_: details(self.game)),
             ("edit", lambda *_: edit(self.game)),
             ("play", lambda *_: play(self.game)),
             ("hide", lambda *_: hide(self.game)),
@@ -65,12 +66,14 @@ class GameActions(Gio.SimpleActionGroup):
         not_removed = Gtk.ClosureExpression.new(bool, closures.not_, (removed,))
         false = Gtk.ConstantExpression.new_for_value(False)
 
+        details_action = cast(Gio.SimpleAction, self.lookup_action("details"))
         edit_action = cast(Gio.SimpleAction, self.lookup_action("edit"))
         play_action = cast(Gio.SimpleAction, self.lookup_action("play"))
         hide_action = cast(Gio.SimpleAction, self.lookup_action("hide"))
         unhide_action = cast(Gio.SimpleAction, self.lookup_action("unhide"))
         remove_action = cast(Gio.SimpleAction, self.lookup_action("remove"))
 
+        has_game.bind(details_action, "enabled", self)
         has_game.bind(edit_action, "enabled", self)
         has_game.bind(play_action, "enabled", self)
         Gtk.TryExpression.new((hidden, false)).bind(unhide_action, "enabled", self)
@@ -184,12 +187,17 @@ def add():
     window.details.add()
 
 
-def edit(game: Game):
-    """Edit `game`."""
+def details(game: Game):
+    """Show `game`'s details page."""
     window = active_window()
     window.details.game = game
     window.navigation_view.push_by_tag("details")
-    window.details.edit()
+
+
+def edit(game: Game):
+    """Edit `game`."""
+    details(game)
+    active_window().details.edit()
 
 
 def play(game: Game):
@@ -253,6 +261,32 @@ def remove(game: Game):
     )
 
 
+def remove_all() -> list[Game]:
+    """Remove every game that is not already removed, and say which.
+
+    The caller sends the toast rather than this, which is the one place that
+    convention is broken: the only thing that asks for this is a dialog
+    sitting over the window, and a toast behind that one is a toast nobody
+    sees.
+
+    Every game, not the filtered view -- a hidden game the user cannot
+    currently see is still one of theirs, and leaving it behind would make
+    "all" a lie.
+    """
+    gone = [game for source in sources.model for game in source if not game.removed]
+
+    for game in gone:
+        _set(game, "removed", value=True)
+
+    return gone
+
+
+def restore(gone: list[Game]):
+    """Put back the games a removal took away."""
+    for game in gone:
+        _set(game, "removed", value=False)
+
+
 def refresh(*, quiet: bool = False):
     """Scan every source again, and say what changed.
 
@@ -269,14 +303,8 @@ def refresh(*, quiet: bool = False):
     # the only thing offered back. v2.x put the same button on the same toast.
     active_window().send_toast(
         _refresh_summary(appeared, len(gone)),
-        undo=(lambda: _restore(gone)) if gone else None,
+        undo=(lambda: restore(gone)) if gone else None,
     )
-
-
-def _restore(gone: list[Game]):
-    for game in gone:
-        game.removed = False
-        game.save()
 
 
 def _refresh_summary(appeared: int, missing: int) -> str:

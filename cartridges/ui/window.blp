@@ -269,7 +269,7 @@ template $Window: Adw.ApplicationWindow {
                       name: "grid";
                       max-columns: 12;
                       single-click-activate: true;
-                      activate => $_show_details();
+                      activate => $_activate_game();
 
                       model: NoSelection {
                         model: FilterListModel {

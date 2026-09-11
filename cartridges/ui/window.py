@@ -335,10 +335,20 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
             gamepads.setup_monitor()  # pyright: ignore[reportPossiblyUnboundVariable]
 
     @Gtk.Template.Callback()
-    def _show_details(self, grid: Gtk.GridView, position: int):
+    def _activate_game(self, grid: Gtk.GridView, position: int):
         model = cast(Gio.ListModel[Game], grid.props.model)
-        self.details.game = model.get_item(position)
-        self.navigation_view.push_by_tag("details")
+
+        if (game := model.get_item(position)) is None:
+            return
+
+        # Which of the two things clicking the cover does; the button in the
+        # overlay does the other. v2.x offered the same swap under the same
+        # name, and `GameItem` relabels its button to match.
+        if SETTINGS.get_boolean("cover-launches-game"):
+            games.play(game)
+            return
+
+        games.details(game)
 
     @Gtk.Template.Callback()
     def _search_started(self, entry: Gtk.SearchEntry):

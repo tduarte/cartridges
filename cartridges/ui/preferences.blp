@@ -9,6 +9,11 @@ template $Preferences: Adw.PreferencesDialog {
       Adw.SwitchRow exit_after_launch_row {
         title: _("Exit After Launching Games");
       }
+
+      Adw.SwitchRow cover_launches_game_row {
+        title: _("Cover Image Launches Game");
+        subtitle: _("Swaps the behavior of the cover image and the play button");
+      }
     }
 
     Adw.PreferencesGroup {
@@ -28,6 +33,29 @@ template $Preferences: Adw.PreferencesDialog {
     Adw.PreferencesGroup sources_group {
       title: _("Sources");
       description: _("Where games are imported from. Changes apply the next time Cartridges starts.");
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Danger Zone");
+      separate-rows: true;
+
+      Adw.ButtonRow remove_all_row {
+        title: _("Remove All Games");
+        activated => $_remove_all();
+
+        styles [
+          "destructive-action",
+        ]
+      }
+
+      Adw.ButtonRow reset_row {
+        title: _("Reset Cartridges");
+        activated => $_reset();
+
+        styles [
+          "destructive-action",
+        ]
+      }
     }
   }
 }

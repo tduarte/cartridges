@@ -3,17 +3,20 @@
 
 from typing import Any
 
-from gi.repository import GObject, Gtk
+from gi.repository import Gio, GObject, Gtk
 
+from cartridges import SETTINGS
 from cartridges.config import PREFIX
 from cartridges.games import Game
 
+from . import closures
 from .collections import CollectionActions, CollectionsBox
 from .cover import Cover  # noqa: F401
 from .games import GameActions
 
 
 @Gtk.Template(resource_path=f"{PREFIX}/game-item.ui")
+@closures.add(closures.if_)
 class GameItem(Gtk.Box):
     """A game in the grid."""
 
@@ -30,8 +33,20 @@ class GameItem(Gtk.Box):
     game = GObject.Property(type=Game)
     position = GObject.Property(type=int)
 
+    # The setting, as something Blueprint can bind. `Gio.Settings.bind` drops
+    # itself when the object is finalized, which a plain `changed::` handler
+    # would not -- and the grid makes and discards these by the dozen.
+    cover_launches_game = GObject.Property(type=bool, default=False)
+
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
+
+        SETTINGS.bind(
+            "cover-launches-game",
+            self,
+            "cover-launches-game",
+            Gio.SettingsBindFlags.GET,
+        )
 
         self.insert_action_group("game", self.game_actions)
         self.insert_action_group("collection", self.collection_actions)
