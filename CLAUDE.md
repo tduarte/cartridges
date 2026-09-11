@@ -9,18 +9,31 @@ launchers (Steam, Heroic, Lutris, itch, Legendary, desktop entries) plus
 manually added ones. It continues a ground-up rewrite of a project whose
 original is no longer maintained (see `README.md` for attribution).
 
-There are two branches, and they share **no common ancestor**:
-
 - **`main` is the rewrite, and is the default branch.** Do all work here.
-- **`archive/main` is the old, pre-rewrite codebase**, kept only for reference.
-  Never merge or rebase between the two — a merge would need
-  `--allow-unrelated-histories` and would union both trees into a doubled,
-  broken checkout.
-- **Do not port code from `archive/main`.** Its original author called its
-  quality poor. It is useful only as a reference for *what features once
-  existed* — see "Known gaps" below. Its `CONTRIBUTING.md` is also stale (it
-  documents Black/Pylint; the rewrite uses Ruff/Pyright).
+- **`archive/*` branches are frozen history** mirrored from the original project
+  before it went away. Never push to them.
 - Not everything in the rewrite is functional. Expect to finish half-wired features.
+
+`archive/main` is the old, pre-rewrite codebase. It shares **no common ancestor**
+with `main`, so never merge or rebase between the two — a merge would need
+`--allow-unrelated-histories` and would union both trees into a doubled, broken
+checkout. **Do not port code from it**: its original author called its quality
+poor, and its `CONTRIBUTING.md` is stale (it documents Black/Pylint; the rewrite
+uses Ruff/Pyright). It is useful only as a reference for *what features once
+existed* — see "Known gaps" below.
+
+The `archive/rewrite-*` branches **do** share history with `main` and carry
+unfinished work that was never merged. Cherry-pick from these rather than
+rewriting the feature from scratch:
+
+| Branch | Contents |
+| --- | --- |
+| `archive/rewrite-save-game-edits` | Persists game edits to disk — wires up the unused `Game.save()` |
+| `archive/rewrite-controller-nav-widget-subclass` | Refactors gamepad nav into a `GamepadNavigable` base class |
+| `archive/rewrite-template` | Template/closure handling, incl. variadic callbacks |
+| `archive/rewrite-placeholder-list` | Inlines the "New Collection" button |
+
+The original project's release tags (`v1.x`–`v2.9.3`) are also mirrored here.
 
 ## Commands
 
@@ -217,7 +230,8 @@ and `keynav_failed()`, and is the most fragile part of the codebase.
 Verified missing or unwired — check before assuming a feature works:
 
 - `Game.save()` is defined but **never called anywhere**. Manually added games
-  are not persisted and vanish on restart.
+  are not persisted and vanish on restart. A fix exists unmerged on
+  `archive/rewrite-save-game-edits` — start there.
 - Nothing ever writes to `COVERS_DIR`. Covers for imported games are read but
   cannot be set — there is no file chooser, drop target, or SteamGridDB support.
 - `last_played` is only ever read from Steam manifests; `Game.play()` does not
