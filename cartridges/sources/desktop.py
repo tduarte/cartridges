@@ -28,6 +28,10 @@ _FILE_BLACKLIST = (
     "page.kramo.Cartridges.*",
     "net.lutris.*",
 )
+# Matched anywhere in `Exec`, not just at the start: a launcher shortcut names
+# the launcher first and the game second -- Steam writes
+# `steam steam://rungameid/440` -- so a prefix test never fires and the game is
+# imported twice, once from its own source and once from this one.
 _EXECUTABLE_BLACKLIST = (
     "steam://rungameid/",
     "heroic://launch/",
@@ -90,7 +94,7 @@ def _game_from(path: Path) -> Game:
                 raise ValueError
 
     exe = file.get_string("Desktop Entry", "Exec")
-    if any(exe.startswith(cmd) for cmd in _EXECUTABLE_BLACKLIST):
+    if any(cmd in exe for cmd in _EXECUTABLE_BLACKLIST):
         raise ValueError
 
     with suppress(GLib.Error):

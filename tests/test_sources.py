@@ -103,6 +103,27 @@ class TestDesktop(fixtures.FixtureTestCase):
         ids = {game.game_id for game in desktop.get_games()}
         self.assertNotIn("desktop_waydroid.com.example.game", ids)
 
+    def test_steam_shortcuts_are_not_imported_twice(self):
+        """Steam writes a launcher shortcut for every game it installs.
+
+        The blacklisted URL is the shortcut's *argument*, not its command, so
+        matching it only at the start of `Exec` let every Steam game through
+        here as well as through the Steam source -- with its 32px launcher icon
+        standing in for the capsule art the real entry has.
+        """
+        from cartridges.sources import desktop
+
+        fixtures.desktop_entry(
+            _applications_dir() / "A Way Out.desktop",
+            Name="A Way Out",
+            Exec="steam steam://rungameid/1222700",
+            Type="Application",
+            Categories="Game;",
+        )
+
+        ids = {game.game_id for game in desktop.get_games()}
+        self.assertNotIn("desktop_A Way Out", ids)
+
 
 class TestSourceHost(fixtures.FixtureTestCase):
     """A broken source must not take the app down with it."""
