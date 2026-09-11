@@ -22,9 +22,8 @@ poor, and its `CONTRIBUTING.md` is stale (it documents Black/Pylint; the rewrite
 uses Ruff/Pyright). It is useful only as a reference for *what features once
 existed* — see "Known gaps" below.
 
-The `archive/rewrite-*` branches **do** share history with `main` and carry
-unfinished work that was never merged. Cherry-pick from these rather than
-rewriting the feature from scratch:
+Five archive branches **do** share history with `main` and carry unfinished work
+that was never merged. Cherry-pick from these rather than reimplementing:
 
 | Branch | Contents |
 | --- | --- |
@@ -32,8 +31,26 @@ rewriting the feature from scratch:
 | `archive/rewrite-controller-nav-widget-subclass` | Refactors gamepad nav into a `GamepadNavigable` base class |
 | `archive/rewrite-template` | Template/closure handling, incl. variadic callbacks |
 | `archive/rewrite-placeholder-list` | Inlines the "New Collection" button |
+| `archive/waydroid-source` | Adds a Waydroid source, with icon |
 
-The original project's release tags (`v1.x`–`v2.9.3`) are also mirrored here.
+Every **other** `archive/*` branch belongs to the pre-rewrite codebase and shares
+no ancestor with `main` — same rules as `archive/main`, reference only. They hold
+never-finished work on the old code: `dolphin-source`,
+`RilicTheFox/dolphin-importer`, `yuzu-source`, `gamepad-support`,
+`add-import-undo`, `retroarch-make-exec`, `City-busz/save-cover`, and the
+`v1.4.X` release line.
+
+The original project's release tags (`v1.x`–`v2.9.3`) are mirrored here too.
+
+### The archived issue tracker
+
+`docs/ISSUES-ARCHIVE.md` is a snapshot of the original project's 211 issues (43
+open at the time of archival). The tracker is the only part of the old project
+that could not be preserved in git, so treat that file as the record. Several
+open issues describe gaps that still exist in the rewrite — cover art (#299),
+RetroArch import (#276), GNOME search (#410), Waydroid (#371) — and are worth
+reading before planning new work. They describe the old codebase, so they are
+context, not a backlog.
 
 ## Commands
 
