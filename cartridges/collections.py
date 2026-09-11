@@ -7,7 +7,6 @@ from typing import Any, NamedTuple
 from gi.repository import Gio, GLib, GObject
 
 from . import SETTINGS
-from .sources import imported
 
 
 class _Icon(NamedTuple):
@@ -113,20 +112,19 @@ def save():
 
 
 def _get_collections() -> Generator[Collection]:
-    imported_ids = {p.stem for p in imported.get_paths()}
     for data in SETTINGS.get_value("collections").unpack():
         if data.get("removed"):
             continue
 
         try:
+            # Every id is kept, including one no source currently yields. A
+            # launcher that is merely not installed today comes back tomorrow,
+            # and `load()` re-saves immediately -- so dropping an id here would
+            # not hide the game, it would permanently forget it.
             yield Collection(
                 name=data["name"],
                 icon=data["icon"],
-                game_ids=(
-                    ident
-                    for ident in data["game-ids"]
-                    if not ident.startswith(imported.ID) or ident in imported_ids
-                ),
+                game_ids=data["game-ids"],
             )
         except (KeyError, TypeError):
             continue
