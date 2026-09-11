@@ -14,14 +14,18 @@ Run it through `tests/smoke.sh`, which supplies the isolated environment.
 
 import sys
 import traceback
+from typing import cast
 
 from gi.events import GLibEventLoopPolicy
 from gi.repository import Gio
+from PIL import Image
 
 from cartridges import sources
 from cartridges.application import Application
 from cartridges.config import APP_ID
+from cartridges.games import Game
 from cartridges.sources import imported
+from cartridges.ui.cover import Cover
 from cartridges.ui.sources import SourceSidebarItem
 from cartridges.ui.window import Window
 
@@ -43,6 +47,7 @@ def _probe(app: Application):
             raise RuntimeError(msg)
 
         _check_library()
+        _check_cover_preview(window)
         window.destroy()
     except Exception as error:  # noqa: BLE001
         _failures.append(error)
@@ -65,6 +70,52 @@ def _check_library():
     if not SourceSidebarItem(source).props.visible:
         msg = "the Added sidebar item is hidden with a game in the source"
         raise RuntimeError(msg)
+
+
+def _check_cover_preview(window: Window):
+    """Check the details page's cover follows what the user stages.
+
+    The three branches of one Blueprint binding, which GtkBuilder only ever
+    evaluates on a live template -- an untyped fallback in it compiles fine and
+    then fails to build the whole page.
+    """
+    details = window.details
+    details.game = _seeded()
+    editable = details.game_editable
+    preview = cast(Cover, details.cover_overlay.get_child())
+
+    stored = preview.paintable
+    if stored is None:
+        msg = "the seeded cover never reached the details page"
+        raise RuntimeError(msg)
+
+    details.edit()
+
+    with Image.new("RGB", (200, 300), "crimson") as image:
+        editable.stage_cover(image)
+
+        if preview.paintable is not editable.cover:
+            msg = "a staged cover is not what the details page shows"
+            raise RuntimeError(msg)
+
+        editable.stage_cover_removal()
+
+        # Not the stored cover: staging a removal has to read as "no cover",
+        # and falling through to the game's own would show the very file the
+        # user just asked to delete.
+        if preview.paintable is not None:
+            msg = "removing a cover left one on screen"
+            raise RuntimeError(msg)
+
+        editable.reset()
+
+        if preview.paintable is not stored:
+            msg = "cancelling an edit did not bring the stored cover back"
+            raise RuntimeError(msg)
+
+
+def _seeded() -> Game:
+    return next(game for game in sources.get(imported.ID) if game.game_id == SEEDED)
 
 
 def main() -> int:

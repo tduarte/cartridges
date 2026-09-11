@@ -1,0 +1,289 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
+
+"""Covers the user chose, written and read back.
+
+`COVERS_DIR` was read by exactly one call site and written by nothing, so a
+custom cover was structurally unreachable. These are the write half and the
+lookup that makes it apply to every source.
+"""
+
+import time
+from collections.abc import Generator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import cast
+
+from PIL import Image
+
+from cartridges import cover, sources
+from cartridges.games import Game
+from cartridges.sources import imported
+from cartridges.ui import games as ui_games
+from tests import fixtures
+
+
+class _Module:
+    """A source module standing in for a launcher, yielding what it was given."""
+
+    ID, NAME = "steam", "Fake"
+
+    def __init__(self, *games: Game):
+        self._games = games
+
+    def get_games(self) -> Generator[Game]:
+        """Installed games."""
+        yield from self._games
+
+
+def _scratch() -> Path:
+    return fixtures.data_dir() / "scratch"
+
+
+class TestSave(fixtures.FixtureTestCase):
+    """One game has one cover, in one of two formats."""
+
+    def test_a_still_image_is_stored_as_tiff(self):
+        """`.tiff` is what v2.x wrote and what the search provider will read."""
+        cover.save("steam_440", Image.open(fixtures.image(_scratch() / "in.png")))
+
+        self.assertTrue((fixtures.covers_dir() / "steam_440.tiff").is_file())
+        self.assertFalse((fixtures.covers_dir() / "steam_440.gif").exists())
+
+    def test_an_animation_is_stored_as_gif(self):
+        """Animation is preserved rather than flattened to a first frame."""
+        cover.save("steam_440", Image.open(fixtures.animation(_scratch() / "in.gif")))
+
+        path = fixtures.covers_dir() / "steam_440.gif"
+        self.assertTrue(path.is_file())
+        with Image.open(path) as stored:
+            self.assertTrue(stored.is_animated)
+            self.assertEqual(stored.n_frames, 3)
+
+    def test_saving_an_animation_removes_the_still(self):
+        """Otherwise the stale variant answers first on the next lookup."""
+        cover.save("steam_440", Image.open(fixtures.image(_scratch() / "in.png")))
+        cover.save("steam_440", Image.open(fixtures.animation(_scratch() / "in.gif")))
+
+        self.assertTrue((fixtures.covers_dir() / "steam_440.gif").is_file())
+        self.assertFalse((fixtures.covers_dir() / "steam_440.tiff").exists())
+
+    def test_saving_a_still_removes_the_animation(self):
+        """The inverse, which is the direction that actually bit v2.x."""
+        cover.save("steam_440", Image.open(fixtures.animation(_scratch() / "in.gif")))
+        cover.save("steam_440", Image.open(fixtures.image(_scratch() / "in.png")))
+
+        self.assertTrue((fixtures.covers_dir() / "steam_440.tiff").is_file())
+        self.assertFalse((fixtures.covers_dir() / "steam_440.gif").exists())
+
+    def test_an_oversized_image_is_bounded_but_keeps_its_shape(self):
+        """A photo dropped in at full resolution is not worth a 100MB texture."""
+        source = fixtures.image(_scratch() / "big.png", size=(4000, 2000))
+
+        cover.save("steam_440", Image.open(source))
+
+        with Image.open(fixtures.covers_dir() / "steam_440.tiff") as stored:
+            self.assertLessEqual(stored.width, cover.MAX_SIZE[0])
+            self.assertLessEqual(stored.height, cover.MAX_SIZE[1])
+            self.assertAlmostEqual(stored.width / stored.height, 2.0, places=2)
+
+    def test_an_id_with_a_separator_cannot_escape_the_covers_directory(self):
+        """Covers derive their names the same way games do."""
+        cover.save("steam_../escaped", Image.open(fixtures.image(_scratch() / "i.png")))
+
+        self.assertFalse((fixtures.data_dir() / "escaped.tiff").exists())
+        self.assertTrue(any(fixtures.covers_dir().glob("*.tiff")))
+
+
+class TestConvert(fixtures.FixtureTestCase):
+    """Whatever the user picked, it becomes something storable."""
+
+    def test_a_png_round_trips(self):
+        """Save, look it up again, and get a paintable of the right shape."""
+        image = cover.convert(fixtures.image(_scratch() / "in.png"))
+
+        self.assertIsNotNone(image)
+        cover.save("steam_440", image)
+        paintable = cover.for_game("steam_440")
+
+        self.assertIsNotNone(paintable)
+        self.assertEqual(paintable.get_intrinsic_width(), 200)
+        self.assertEqual(paintable.get_intrinsic_height(), 300)
+
+    def test_an_svg_goes_through_the_texture_fallback(self):
+        """PIL cannot open one; GDK can, and most icon art is SVG."""
+        image = cover.convert(fixtures.svg(_scratch() / "in.svg"))
+
+        self.assertIsNotNone(image)
+        cover.save("steam_440", image)
+
+        self.assertTrue((fixtures.covers_dir() / "steam_440.tiff").is_file())
+        self.assertIsNotNone(cover.for_game("steam_440"))
+
+    def test_something_that_is_not_an_image_is_not_a_crash(self):
+        """The file came from a chooser or a drop, so this is a thing users do."""
+        path = _scratch() / "notes.txt"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("not an image", encoding="utf-8")
+
+        self.assertIsNone(cover.convert(path))
+
+
+class TestOverride(fixtures.FixtureTestCase):
+    """The user's cover wins, for every source."""
+
+    def test_a_stored_cover_replaces_what_the_scan_found(self):
+        """Before this, only manually added games could have a custom cover."""
+        cover.save("steam_440", Image.open(fixtures.image(_scratch() / "mine.png")))
+        scanned = cover.at_path(fixtures.image(_scratch() / "capsule.png", (92, 43)))
+
+        module = _Module(
+            Game(
+                executable="true",
+                game_id="steam_440",
+                source="steam",
+                name="TF2",
+                cover=scanned,
+            )
+        )
+        (game,) = list(sources.Source(module, int(time.time())))
+
+        self.assertIsNot(game.cover, scanned)
+        self.assertIsNotNone(game.cover)
+        self.assertEqual(game.cover.get_intrinsic_width(), 200)
+
+    def test_a_game_without_a_stored_cover_keeps_the_one_it_came_with(self):
+        """The override is an override, not a replacement."""
+        scanned = cover.at_path(fixtures.image(_scratch() / "capsule.png", (92, 43)))
+
+        module = _Module(
+            Game(
+                executable="true",
+                game_id="steam_440",
+                source="steam",
+                name="TF2",
+                cover=scanned,
+            )
+        )
+        (game,) = list(sources.Source(module, int(time.time())))
+
+        self.assertIs(game.cover, scanned)
+
+
+class TestRemove(fixtures.FixtureTestCase):
+    """Removing leaves neither variant behind."""
+
+    def test_both_variants_go(self):
+        """Either one left would keep answering for a game with no cover."""
+        covers = fixtures.covers_dir()
+        fixtures.image(covers / "steam_440.tiff")
+        fixtures.animation(covers / "steam_440.gif")
+
+        cover.remove("steam_440")
+
+        self.assertEqual(list(covers.glob("steam_440.*")), [])
+        self.assertIsNone(cover.for_game("steam_440"))
+
+    def test_removing_nothing_is_not_an_error(self):
+        """A game with no cover is the normal case."""
+        cover.remove("steam_440")
+
+
+class TestEditing(fixtures.FixtureTestCase):
+    """The edit page stages a cover; Apply is what stores it."""
+
+    def test_a_cover_staged_for_a_new_game_survives_the_game_being_created(self):
+        """A manually added game has no other way to get artwork at all."""
+        with fixtures.application():
+            sources.load()
+
+            editable = ui_games.GameEditable(executable="true", name="Three")
+            editable.stage_cover(Image.open(fixtures.image(_scratch() / "in.png")))
+            editable.apply()
+            game = cast(Game, editable.game)
+
+        self.assertTrue((fixtures.covers_dir() / f"{game.game_id}.tiff").is_file())
+        self.assertIsNotNone(game.cover)
+
+    def test_an_edit_that_never_mentions_the_cover_leaves_it_alone(self):
+        """Renaming a game must not throw away the artwork it already had."""
+        fixtures.write_game(fixtures.game_data("imported_0", "imported", "One"))
+        cover.save("imported_0", Image.open(fixtures.image(_scratch() / "in.png")))
+
+        with self._editable("Two") as editable:
+            editable.apply()
+
+        self.assertTrue((fixtures.covers_dir() / "imported_0.tiff").is_file())
+
+    def test_staging_a_removal_deletes_the_stored_cover(self):
+        """The only way back out of a cover the user no longer wants."""
+        fixtures.write_game(fixtures.game_data("imported_0", "imported", "One"))
+        cover.save("imported_0", Image.open(fixtures.image(_scratch() / "in.png")))
+
+        with self._editable("One") as editable:
+            editable.stage_cover_removal()
+            editable.apply()
+
+            self.assertIsNone(cast(Game, editable.game).cover)
+
+        self.assertEqual(list(fixtures.covers_dir().glob("imported_0.*")), [])
+
+    def test_a_staged_cover_replaces_the_one_on_disk(self):
+        """Both variants cannot stand: the stale one would answer first."""
+        fixtures.write_game(fixtures.game_data("imported_0", "imported", "One"))
+        cover.save("imported_0", Image.open(fixtures.image(_scratch() / "in.png")))
+
+        with self._editable("One") as editable:
+            editable.stage_cover(Image.open(fixtures.animation(_scratch() / "a.gif")))
+            editable.apply()
+
+        self.assertTrue((fixtures.covers_dir() / "imported_0.gif").is_file())
+        self.assertFalse((fixtures.covers_dir() / "imported_0.tiff").exists())
+
+    def test_nothing_is_removable_until_the_user_has_a_cover_of_their_own(self):
+        """A launcher's own artwork is not the user's to delete."""
+        fixtures.write_game(fixtures.game_data("imported_0", "imported", "One"))
+
+        with self._editable("One") as editable:
+            self.assertFalse(editable.removable)
+
+            editable.stage_cover(Image.open(fixtures.image(_scratch() / "in.png")))
+            self.assertTrue(editable.removable)
+
+            editable.stage_cover_removal()
+            self.assertFalse(editable.removable)
+
+    def test_a_stored_cover_is_removable_from_the_moment_the_page_opens(self):
+        """Otherwise the button that undoes a custom cover never appears."""
+        fixtures.write_game(fixtures.game_data("imported_0", "imported", "One"))
+        cover.save("imported_0", Image.open(fixtures.image(_scratch() / "in.png")))
+
+        with self._editable("One") as editable:
+            self.assertTrue(editable.removable)
+
+    def test_moving_to_another_game_discards_what_was_staged(self):
+        """One editable serves every game the details page shows."""
+        fixtures.write_game(fixtures.game_data("imported_0", "imported", "One"))
+        fixtures.write_game(fixtures.game_data("imported_1", "imported", "Two"))
+
+        with self._editable("One") as editable:
+            editable.stage_cover(Image.open(fixtures.image(_scratch() / "in.png")))
+            editable.game = next(
+                game
+                for game in sources.get(imported.ID)
+                if game.game_id != "imported_0"
+            )
+            editable.apply()
+
+        self.assertEqual(list(fixtures.covers_dir().glob("*")), [])
+
+    @contextmanager
+    def _editable(self, name: str) -> Generator[ui_games.GameEditable]:
+        with fixtures.application():
+            sources.load()
+            game = next(
+                game
+                for game in sources.get(imported.ID)
+                if game.game_id == "imported_0"
+            )
+            yield ui_games.GameEditable(game=game, executable="true", name=name)

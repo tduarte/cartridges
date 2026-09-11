@@ -62,6 +62,15 @@ rm -rf "$fixtures"
 mkdir -p "$fixtures"/{data,config,cache,runtime,data-dirs,home}
 chmod 700 "$fixtures/runtime"
 
+# `$fixtures/data-dirs` stands in for the system data directories, so the desktop
+# source sees no real applications. Two things still have to come from the host:
+# glycin's image loaders, which is how GTK 4.20+ decodes anything GDK reads, and
+# the shared MIME database it sniffs formats with. Without them an SVG is
+# "Unrecognized image file format" and the cover fallback cannot be tested.
+for shared in mime glycin-loaders; do
+    [ -e "/usr/share/$shared" ] && ln -sfn "/usr/share/$shared" "$fixtures/data-dirs/$shared"
+done
+
 site=$(echo "$install"/lib/python3.*/site-packages)
 
 # Run from a staging directory rather than the repo root. `python -m unittest`

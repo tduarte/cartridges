@@ -39,6 +39,15 @@ fi
 mkdir -p "$fixtures"/{data,config,cache,runtime,data-dirs,home}
 chmod 700 "$fixtures/runtime"
 
+# `$fixtures/data-dirs` stands in for the system data directories, so the desktop
+# source sees no real applications. Two things still have to come from the host:
+# glycin's image loaders, which is how GTK 4.20+ decodes anything GDK reads, and
+# the shared MIME database it sniffs formats with. Without them an SVG is
+# "Unrecognized image file format" and the cover fallback cannot be tested.
+for shared in mime glycin-loaders; do
+    [ -e "/usr/share/$shared" ] && ln -sfn "/usr/share/$shared" "$fixtures/data-dirs/$shared"
+done
+
 site=$(echo "$install"/lib/python3.*/site-packages)
 
 # isolated <timeout seconds> <console log level> <command...>
@@ -116,6 +125,19 @@ cat >"$fixtures/data/cartridges/games/imported_0.json" <<'JSON'
     "version": 2.0
 }
 JSON
+
+# A cover for it, in the format `cover.save` writes. The details page has to
+# find it through `Source._get_games` for the staged-cover checks in the probe
+# to mean anything: with no cover to fall back to, every branch of that binding
+# looks alike.
+mkdir -p "$fixtures/data/cartridges/covers"
+python3 - "$fixtures/data/cartridges/covers/imported_0.tiff" <<'COVER'
+import sys
+
+from PIL import Image
+
+Image.new("RGB", (200, 300), "darkgreen").save(sys.argv[1], compression="tiff_lzw")
+COVER
 
 # Run the probe by path, not `-m`: `-m` would put the repo root on `sys.path`
 # ahead of everything, and the *source* `cartridges/` there has no `config.py`

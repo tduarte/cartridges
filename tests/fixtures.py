@@ -151,6 +151,18 @@ def animation(path: Path, size: tuple[int, int] = (200, 300), frames: int = 3) -
     return path
 
 
+def svg(path: Path, size: tuple[int, int] = (200, 300)) -> Path:
+    """Write an SVG, which PIL cannot open and GDK can."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{size[0]}"'
+        f' height="{size[1]}"><rect width="{size[0]}" height="{size[1]}"'
+        ' fill="purple"/></svg>',
+        encoding="utf-8",
+    )
+    return path
+
+
 def desktop_entry(path: Path, **keys: str) -> Path:
     """Write a `[Desktop Entry]` file with the given keys."""
     path.parent.mkdir(parents=True, exist_ok=True)
