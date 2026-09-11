@@ -5,13 +5,14 @@
 
 import math
 import sys
+import time
 from collections.abc import Callable
 from gettext import gettext as _
 from typing import Any, cast
 
 from gi.repository import Adw, Gio, GLib, GObject, Gtk
 
-from cartridges import STATE_SETTINGS
+from cartridges import SETTINGS, STATE_SETTINGS
 from cartridges.collections import Collection
 from cartridges.config import PREFIX, PROFILE
 from cartridges.errors import FriendlyError
@@ -30,6 +31,12 @@ if sys.platform.startswith("linux"):
     from cartridges.gamepads import Gamepad
 
 GObject.type_ensure(GObject.SignalGroup)
+
+# How long an automatic refresh waits before it is willing to run again.
+# Every alt-tab back to the window is a candidate, and re-reading every
+# launcher on disk for each of them would be a poor trade for a game that was
+# not installed in the last half minute either.
+_REFRESH_INTERVAL = 30
 
 type _UndoFunc = Callable[[], Any]
 
@@ -107,7 +114,15 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
         self.add_action_entries((
             ("search", lambda *_: self.search_entry.grab_focus()),
             ("undo", lambda *_: self._undo()),
+            ("refresh", lambda *_: games.refresh()),
         ))
+
+        # `sources.load()` runs once, in `do_startup`, so a game installed
+        # while the window is open would otherwise never turn up. Coming back
+        # to the window is when the user is most likely to have just installed
+        # one.
+        self._refreshed = time.monotonic()
+        self.connect("notify::is-active", lambda *_: self._auto_refresh())
 
         self.insert_action_group("game", self.game_actions)
         self.insert_action_group("collection", self.menu_collection_actions)
@@ -196,6 +211,19 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
             popover_menu.popdown()
             return True
         return False
+
+    def _auto_refresh(self):
+        now = time.monotonic()
+
+        if (
+            not self.props.is_active
+            or not SETTINGS.get_boolean("auto-import")
+            or now - self._refreshed < _REFRESH_INTERVAL
+        ):
+            return
+
+        self._refreshed = now
+        games.refresh(quiet=True)
 
     def send_toast(self, title: str, *, undo: _UndoFunc | None = None):
         """Notify the user with a toast.
@@ -307,10 +335,20 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
             gamepads.setup_monitor()  # pyright: ignore[reportPossiblyUnboundVariable]
 
     @Gtk.Template.Callback()
-    def _show_details(self, grid: Gtk.GridView, position: int):
+    def _activate_game(self, grid: Gtk.GridView, position: int):
         model = cast(Gio.ListModel[Game], grid.props.model)
-        self.details.game = model.get_item(position)
-        self.navigation_view.push_by_tag("details")
+
+        if (game := model.get_item(position)) is None:
+            return
+
+        # Which of the two things clicking the cover does; the button in the
+        # overlay does the other. v2.x offered the same swap under the same
+        # name, and `GameItem` relabels its button to match.
+        if SETTINGS.get_boolean("cover-launches-game"):
+            games.play(game)
+            return
+
+        games.details(game)
 
     @Gtk.Template.Callback()
     def _search_started(self, entry: Gtk.SearchEntry):

@@ -282,9 +282,9 @@ is the whole registration step (`meson.build` uses `install_subdir` for that
 directory, so it needs no edit either).
 
 Each module is wrapped in a `Source`, which is itself a `Gio.ListModel[Game]`.
-`get_games()` is called once eagerly at startup and may raise `OSError` freely —
-the wrapper swallows it and yields an empty source (this is the normal path for a
-launcher the user doesn't have installed). The established idiom is a
+`get_games()` is called eagerly at startup — and again on every refresh — and may
+raise `OSError` freely: the wrapper swallows it and yields an empty source (this
+is the normal path for a launcher the user doesn't have installed). The established idiom is a
 module-level `LOCATIONS` tuple of candidate directories plus a private
 `_data_dir()` / `_config_dir()` that is one line — `return resolve(ID, LOCATIONS)`.
 `sources.resolve` consults the user's override first and otherwise takes the
@@ -292,6 +292,36 @@ first candidate that exists, raising `FileNotFoundError` when neither does.
 `LOCATIONS` is part of the `_SourceModule` Protocol but optional, read with
 `getattr(module, "LOCATIONS", ())`, so a source with nothing to locate can omit
 it.
+
+### Re-scanning
+
+`Source.refresh()` runs the scan again. It **only ever adds**: a game the scan
+already has is updated in place with `Game.merge_scanned()` rather than
+replaced, because every widget holding one also holds its action group, and a
+replacement would leave them pointing at an object nothing else references.
+
+Taking a game away is `sources.prune()`, which is deliberately **not** called
+from `load()` — it is the one thing a scan does that the user cannot undo by
+hand, so it only runs from `ui/games.py:refresh()`, where there is a window to
+report into and an Undo on the toast. It sets the same soft `removed` flag every
+other removal in the app sets; nothing is unlinked.
+
+Two rules make pruning safe, and breaking either empties a library:
+
+- It works from `games.stored()`, not from the model. A game uninstalled while
+  the app was closed is in neither this session's scan nor its model — but it is
+  in `search-provider/`'s results, which reads the same directory.
+- It only believes a source that **completed** a scan (`Source.scanned`).
+  Switched off, not installed, unreadable exactly this once, or simply not a
+  source this build has — which is every `flatpak_` id a v2.x library holds —
+  are all silence, and silence is not an answer.
+
+`win.refresh` (Ctrl+R, and the main menu) runs it on demand. `auto-import` runs
+it when the window regains focus, at most every 30 s, and keeps quiet when
+nothing changed. v2.x meant "scan the launchers at startup" by that setting,
+because its library was a mirror on disk that stayed put when the scan did not
+run; here the sources *are* the library, so startup always scans and the setting
+only decides whether it happens again while the window is open.
 
 `sources/__init__.py` also owns all platform and sandbox path resolution
 (`DATA`, `CONFIG`, `CACHE`, `FLATPAK`, `APPDATA`, `APPLICATION_SUPPORT`, `OPEN`).
@@ -531,6 +561,11 @@ Verified missing or unwired — check before assuming a feature works:
 - Removing a cover from a *scanned* game clears the artwork its launcher
   supplied too, until the next startup re-reads it.
 - `po/LINGUAS` is empty — the ~40 translations on `archive/main` were not carried over.
+- "Reset Cartridges" in preferences deletes `~/.local/share/cartridges`, which
+  is **not** keyed by app id: the development build and a release build share
+  one library, deliberately, because it is the one v2.x wrote. Resetting from a
+  development build takes the real library with it. The typed confirmation is
+  the only thing standing in front of that.
 - There is no Flatpak source, deliberately. `sources/desktop.py` already walks
   `XDG_DATA_DIRS`, which is where flatpak exports its `.desktop` files, and
   filters on `Categories=Game` — the same test v2.x's Flatpak source used. The
@@ -540,8 +575,15 @@ Verified missing or unwired — check before assuming a feature works:
 - Also absent vs. `archive/main`: Windows/macOS packaging (`build-aux/`). The
   code still has `win32`/`darwin` branches, but there is no build path for
   those platforms.
-- `sources.load()` runs exactly once, in `do_startup`. There is no refresh: a
-  game installed while the app is open never appears, and one uninstalled while
-  it is open leaves a stored file nothing prunes.
 - `GameItem._reveal_buttons` needs a pointer, so the per-game options menu is
   unreachable by keyboard or gamepad.
+- A re-scan does not re-apply the editable properties (`name`, `developer`,
+  `executable`) from disk, by the same rule `merge_stored` follows — see
+  "Persistence". A scanned game renamed by hand still reverts on the next scan.
+
+One thing the archived tracker lists that turned out **not** to apply here:
+
+- #243, "library scrolls to the top when you hide a game", does not reproduce.
+  With `watch_items=True` the filter re-evaluates in place and the
+  `ScrolledWindow`'s adjustment does not move — checked at 120 games with the
+  hidden one above, at, and below the viewport.

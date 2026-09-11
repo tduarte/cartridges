@@ -20,12 +20,13 @@ from gi.events import GLibEventLoopPolicy
 from gi.repository import Adw, Gio, Gtk
 from PIL import Image
 
-from cartridges import sources
+from cartridges import SETTINGS, sources
 from cartridges.application import Application
 from cartridges.config import APP_ID
 from cartridges.games import Game
 from cartridges.sources import imported
 from cartridges.ui.cover import Cover
+from cartridges.ui.game_item import GameItem
 from cartridges.ui.preferences import Preferences
 from cartridges.ui.sources import SourceSidebarItem
 from cartridges.ui.window import Window
@@ -48,6 +49,7 @@ def _probe(app: Application):
             raise RuntimeError(msg)
 
         _check_library()
+        _check_game_item()
         _check_cover_preview(window)
         _check_preferences(app)
         window.destroy()
@@ -72,6 +74,41 @@ def _check_library():
     if not SourceSidebarItem(source).props.visible:
         msg = "the Added sidebar item is hidden with a game in the source"
         raise RuntimeError(msg)
+
+
+def _check_game_item():
+    """Check the grid item's button takes whichever job the cover does not.
+
+    `cover-launches-game` is two `$if` bindings on a template nothing else
+    here instantiates: the grid is never presented, so the seeded library on
+    its own proves nothing about them. A binding with no explicit type
+    compiles fine and then fails to build the item at all.
+    """
+    item = GameItem(game=_seeded())
+    seen: dict[bool, tuple[str, str]] = {}
+
+    for launches in (False, True):
+        SETTINGS.set_boolean("cover-launches-game", launches)
+        seen[launches] = (
+            item.play.props.action_name or "",
+            item.play.props.label or "",
+        )
+
+    expected = {False: "game.play", True: "game.details"}
+
+    for launches, (action, label) in seen.items():
+        if action != expected[launches]:
+            msg = f"with cover-launches-game {launches} the button ran {action!r}"
+            raise RuntimeError(msg)
+        if not label:
+            msg = f"the button lost its label with cover-launches-game {launches}"
+            raise RuntimeError(msg)
+
+    if seen[False][1] == seen[True][1]:
+        msg = f"the button reads {seen[False][1]!r} either way"
+        raise RuntimeError(msg)
+
+    SETTINGS.reset("cover-launches-game")
 
 
 def _check_preferences(app: Application):
@@ -99,6 +136,36 @@ def _check_preferences(app: Application):
     located = {row.props.title for row in rows if isinstance(row, Adw.ExpanderRow)}
     if not located:
         msg = "no source offered a location to override"
+        raise RuntimeError(msg)
+
+    _check_reset_confirmation(dialog)
+    dialog.force_close()
+
+
+def _check_reset_confirmation(preferences: Preferences):
+    """Check the one thing in this app that cannot be undone stays shut.
+
+    `reset()` deletes the real library -- `DATA_DIR` is not keyed by app id, so
+    a development build resets the release build's too. The typed word is the
+    only thing in front of it, and a confirmation whose button is live before
+    anything is typed is no confirmation at all.
+    """
+    dialog = preferences.reset_dialog()
+
+    entry = next(
+        widget
+        for widget in _rows(cast(Adw.PreferencesGroup, dialog.props.extra_child))
+        if isinstance(widget, Adw.EntryRow)
+    )
+
+    for typed, enabled in (("", False), ("cartridges", False), ("Cartridges", True)):
+        entry.props.text = typed
+        if dialog.get_response_enabled("reset") is not enabled:
+            msg = f"typing {typed!r} left Reset {'enabled' if enabled else 'disabled'}"
+            raise RuntimeError(msg)
+
+    if dialog.props.default_response != "cancel":
+        msg = "Return in the confirmation would reset the library"
         raise RuntimeError(msg)
 
     dialog.force_close()

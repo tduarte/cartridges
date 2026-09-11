@@ -6,6 +6,7 @@
 import locale
 import logging
 from gettext import gettext as _
+from gettext import ngettext
 from typing import TYPE_CHECKING, Any, cast
 
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk
@@ -14,14 +15,13 @@ from cartridges import SETTINGS, STATE_SETTINGS, cover, sources
 from cartridges.games import Game
 from cartridges.sources import imported
 
-from . import closures
+from . import active_window, closures
 
 if TYPE_CHECKING:
     import subprocess
 
     from PIL import Image
 
-    from .window import Window
 
 _logger = logging.getLogger(__name__)
 
@@ -50,6 +50,7 @@ class GameActions(Gio.SimpleActionGroup):
 
         self.add_action_entries((
             ("add", lambda *_: add()),
+            ("details", lambda *_: details(self.game)),
             ("edit", lambda *_: edit(self.game)),
             ("play", lambda *_: play(self.game)),
             ("hide", lambda *_: hide(self.game)),
@@ -65,12 +66,14 @@ class GameActions(Gio.SimpleActionGroup):
         not_removed = Gtk.ClosureExpression.new(bool, closures.not_, (removed,))
         false = Gtk.ConstantExpression.new_for_value(False)
 
+        details_action = cast(Gio.SimpleAction, self.lookup_action("details"))
         edit_action = cast(Gio.SimpleAction, self.lookup_action("edit"))
         play_action = cast(Gio.SimpleAction, self.lookup_action("play"))
         hide_action = cast(Gio.SimpleAction, self.lookup_action("hide"))
         unhide_action = cast(Gio.SimpleAction, self.lookup_action("unhide"))
         remove_action = cast(Gio.SimpleAction, self.lookup_action("remove"))
 
+        has_game.bind(details_action, "enabled", self)
         has_game.bind(edit_action, "enabled", self)
         has_game.bind(play_action, "enabled", self)
         Gtk.TryExpression.new((hidden, false)).bind(unhide_action, "enabled", self)
@@ -178,18 +181,23 @@ class GameEditable(GObject.Object):
 
 def add():
     """Add a new game."""
-    window = _window()
+    window = active_window()
     if window.navigation_view.props.visible_page_tag != "details":
         window.navigation_view.push_by_tag("details")
     window.details.add()
 
 
-def edit(game: Game):
-    """Edit `game`."""
-    window = _window()
+def details(game: Game):
+    """Show `game`'s details page."""
+    window = active_window()
     window.details.game = game
     window.navigation_view.push_by_tag("details")
-    window.details.edit()
+
+
+def edit(game: Game):
+    """Edit `game`."""
+    details(game)
+    active_window().details.edit()
 
 
 def play(game: Game):
@@ -218,7 +226,7 @@ def _check_launch(game: Game, process: "subprocess.Popen[bytes]") -> bool:
         _logger.warning("%s exited %s immediately", game.game_id, status)
         # There may be no window: the game could have been launched from the
         # command line, with nothing presented.
-        if window := _window():
+        if window := active_window():
             window.send_toast(_("Couldn't launch {}").format(game.name))
 
     return GLib.SOURCE_REMOVE
@@ -227,7 +235,7 @@ def _check_launch(game: Game, process: "subprocess.Popen[bytes]") -> bool:
 def hide(game: Game):
     """Hide `game` and notify the user with a toast."""
     _set(game, "hidden", value=True)
-    _window().send_toast(
+    active_window().send_toast(
         _("{} hidden").format(game.name),
         undo=lambda: _set(game, "hidden", value=False),
     )
@@ -236,7 +244,7 @@ def hide(game: Game):
 def unhide(game: Game):
     """Unhide `game` and notify the user with a toast."""
     _set(game, "hidden", value=False)
-    _window().send_toast(
+    active_window().send_toast(
         _("{} unhidden").format(game.name),
         undo=lambda: _set(game, "hidden", value=True),
     )
@@ -247,10 +255,69 @@ def remove(game: Game):
     # The file is kept, marked removed, rather than unlinked: for a manually
     # added game it is the only record that its id is taken.
     _set(game, "removed", value=True)
-    _window().send_toast(
+    active_window().send_toast(
         _("{} removed").format(game.name),
         undo=lambda: _set(game, "removed", value=False),
     )
+
+
+def remove_all() -> list[Game]:
+    """Remove every game that is not already removed, and say which.
+
+    The caller sends the toast rather than this, which is the one place that
+    convention is broken: the only thing that asks for this is a dialog
+    sitting over the window, and a toast behind that one is a toast nobody
+    sees.
+
+    Every game, not the filtered view -- a hidden game the user cannot
+    currently see is still one of theirs, and leaving it behind would make
+    "all" a lie.
+    """
+    gone = [game for source in sources.model for game in source if not game.removed]
+
+    for game in gone:
+        _set(game, "removed", value=True)
+
+    return gone
+
+
+def restore(gone: list[Game]):
+    """Put back the games a removal took away."""
+    for game in gone:
+        _set(game, "removed", value=False)
+
+
+def refresh(*, quiet: bool = False):
+    """Scan every source again, and say what changed.
+
+    `quiet` keeps a refresh nobody asked for silent when it found nothing,
+    which is the only way the automatic one can run every time the window is
+    focused without becoming a toast the user learns to ignore.
+    """
+    appeared, gone = sources.refresh()
+
+    if quiet and not appeared and not gone:
+        return
+
+    # The only thing a scan does that the user cannot undo by hand, so it is
+    # the only thing offered back. v2.x put the same button on the same toast.
+    active_window().send_toast(
+        _refresh_summary(appeared, len(gone)),
+        undo=(lambda: restore(gone)) if gone else None,
+    )
+
+
+def _refresh_summary(appeared: int, missing: int) -> str:
+    if appeared and missing:
+        return _("{} added, {} removed").format(appeared, missing)
+
+    if appeared:
+        return ngettext("{} game added", "{} games added", appeared).format(appeared)
+
+    if missing:
+        return ngettext("{} game removed", "{} games removed", missing).format(missing)
+
+    return _("No new games found")
 
 
 def _apply_cover(game: Game, image: "Image.Image | None"):
@@ -261,7 +328,7 @@ def _apply_cover(game: Game, image: "Image.Image | None"):
             cover.remove(game.game_id)
     except OSError:
         _logger.exception("Could not store the cover for %s", game.game_id)
-        _window().send_toast(_("Couldn't store the cover"))
+        active_window().send_toast(_("Couldn't store the cover"))
         return
 
     # Read back from disk rather than kept from the staged image, so what the
@@ -276,11 +343,6 @@ def _set(game: Game, prop: str, *, value: bool):
     # the next launch brings it straight back.
     game.set_property(prop, value)
     game.save()
-
-
-def _window() -> "Window":
-    app = cast(Gtk.Application, Gio.Application.get_default())
-    return cast("Window", app.props.active_window)
 
 
 def _sort(game1: Game, game2: Game) -> int:

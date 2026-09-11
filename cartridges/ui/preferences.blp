@@ -9,12 +9,54 @@ template $Preferences: Adw.PreferencesDialog {
       Adw.SwitchRow exit_after_launch_row {
         title: _("Exit After Launching Games");
       }
+
+      Adw.SwitchRow cover_launches_game_row {
+        title: _("Cover Image Launches Game");
+        subtitle: _("Swaps the behavior of the cover image and the play button");
+      }
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Import");
+
+      Adw.SwitchRow auto_import_row {
+        title: _("Import Games Automatically");
+        subtitle: _("Check for new games while Cartridges is open");
+      }
+
+      Adw.SwitchRow remove_missing_row {
+        title: _("Remove Uninstalled Games");
+        subtitle: _("Games their launcher no longer has are hidden, not deleted");
+      }
     }
 
     Adw.PreferencesGroup sources_group {
       title: _("Sources");
       description: _("Where games are imported from. Changes apply the next time Cartridges starts.");
       separate-rows: true;
+    }
+
+    Adw.PreferencesGroup {
+      title: _("Danger Zone");
+      separate-rows: true;
+
+      Adw.ButtonRow remove_all_row {
+        title: _("Remove All Games");
+        activated => $_remove_all();
+
+        styles [
+          "destructive-action",
+        ]
+      }
+
+      Adw.ButtonRow reset_row {
+        title: _("Reset Cartridges");
+        activated => $_reset();
+
+        styles [
+          "destructive-action",
+        ]
+      }
     }
   }
 }

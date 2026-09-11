@@ -60,6 +60,12 @@ _FLAGS = ("hidden", "removed", "blacklisted")
 # using the app, which no amount of re-scanning a launcher can recover.
 _USER_STATE = ("added", "hidden", "removed", "blacklisted", "last_played")
 
+# The mirror of it: what a scan is authoritative for, and so what a re-scan is
+# allowed to change. `cover` rides along despite never being stored, because
+# `Source._get_games` has already let a user's own cover win over whatever the
+# launcher supplied by the time one of these is handed over.
+_SCANNED = (*(prop.name for prop in PROPERTIES if prop.editable), "cover")
+
 _BY_NAME = {prop.name: prop for prop in PROPERTIES}
 
 # What `save()` stamps, and it is deliberately the *oldest* format this can
@@ -150,6 +156,17 @@ class Game(Gio.SimpleActionGroup):
                 continue
 
             setattr(self, name, bool(value) if name in _FLAGS else value)
+
+    def merge_scanned(self, game: "Game"):
+        """Apply what a fresh scan says about `self`.
+
+        The mirror of `merge_stored`, and the reason a re-scan updates the
+        game the user is already looking at instead of replacing the object
+        underneath them -- which would hand every widget holding it an action
+        group that no longer belongs to anything.
+        """
+        for name in _SCANNED:
+            setattr(self, name, game.get_property(name))
 
     def play(self) -> "subprocess.Popen[bytes]":
         """Run the executable command in a shell.

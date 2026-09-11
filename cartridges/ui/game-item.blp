@@ -97,8 +97,11 @@ template $GameItem: Box {
 
     [overlay]
     Button play {
-      action-name: "game.play";
-      label: _("Play");
+      // The other half of `cover-launches-game`: whichever of the two the
+      // cover does not do, this does. `Window._activate_game` is the cover's
+      // half, and the two read the same setting so they cannot disagree.
+      action-name: bind $if(template.cover-launches-game, "game.details", "game.play") as <string>;
+      label: bind $if(template.cover-launches-game, _("Details"), _("Play")) as <string>;
       halign: center;
       valign: end;
       margin-bottom: 12;

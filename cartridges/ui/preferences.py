@@ -1,17 +1,34 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
+import shutil
 from gettext import gettext as _
 from pathlib import Path
 from typing import Any, cast
 
 from gi.repository import Adw, Gio, GLib, GObject, Gtk
 
-from cartridges import SETTINGS, sources
+from cartridges import DATA_DIR, SETTINGS, STATE_SETTINGS, sources
 from cartridges.config import PREFIX
 from cartridges.sources import Source
 
+from . import games
+
 _BIDIRECTIONAL = GObject.BindingFlags.SYNC_CREATE | GObject.BindingFlags.BIDIRECTIONAL
+
+# What the user has to type before Reset will do anything. The app's own name,
+# untranslated, so that what the dialog shows and what it accepts cannot drift
+# apart in a locale nobody reading this speaks.
+_RESET_WORD = "Cartridges"
+
+# Everything this app has ever written. `DATA_DIR` is not keyed by app id --
+# the library is deliberately the same one v2.x wrote, and the development
+# build reads it too -- so this takes the real library with it either way.
+_OURS = (
+    DATA_DIR,
+    Path(GLib.get_user_config_dir(), "cartridges"),
+    Path(GLib.get_user_cache_dir(), "cartridges"),
+)
 
 
 @Gtk.Template(resource_path=f"{PREFIX}/preferences.ui")
@@ -21,23 +38,110 @@ class Preferences(Adw.PreferencesDialog):
     __gtype_name__ = __qualname__
 
     exit_after_launch_row: Adw.SwitchRow = Gtk.Template.Child()
+    cover_launches_game_row: Adw.SwitchRow = Gtk.Template.Child()
+    auto_import_row: Adw.SwitchRow = Gtk.Template.Child()
+    remove_missing_row: Adw.SwitchRow = Gtk.Template.Child()
     sources_group: Adw.PreferencesGroup = Gtk.Template.Child()
+    reset_row: Adw.ButtonRow = Gtk.Template.Child()
 
     def __init__(self, **kwargs: Any):
         super().__init__(**kwargs)
 
-        SETTINGS.bind(
-            "exit-after-launch",
-            self.exit_after_launch_row,
-            "active",
-            Gio.SettingsBindFlags.DEFAULT,
-        )
+        for key, row in (
+            ("exit-after-launch", self.exit_after_launch_row),
+            ("cover-launches-game", self.cover_launches_game_row),
+            ("auto-import", self.auto_import_row),
+            ("remove-missing", self.remove_missing_row),
+        ):
+            SETTINGS.bind(key, row, "active", Gio.SettingsBindFlags.DEFAULT)
 
         # One row per discovered source and nothing else to keep in step: a
         # module dropped into `cartridges/sources/` gets its row from this,
         # which is the whole reason the settings are keyed by source id rather
         # than declared one key at a time the way v2.x did.
         self.sources_group.bind_model(_model, _row)
+
+    @Gtk.Template.Callback()
+    def _remove_all(self, *_args: object):
+        # No confirmation, deliberately: this is undoable, and the HIG asks for
+        # a dialog in front of destruction the user cannot walk back. The toast
+        # goes on this dialog rather than the window, which is behind it.
+        if not (gone := games.remove_all()):
+            self.add_toast(Adw.Toast(title=_("No games to remove"), use_markup=False))
+            return
+
+        toast = Adw.Toast(
+            title=_("All games removed"),
+            button_label=_("Undo"),
+            priority=Adw.ToastPriority.HIGH,
+            use_markup=False,
+        )
+        toast.connect("button-clicked", lambda *_: games.restore(gone))
+        self.add_toast(toast)
+
+    @Gtk.Template.Callback()
+    def _reset(self, *_args: object):
+        self.reset_dialog().choose(self, None, self._reset_chosen)
+
+    def reset_dialog(self) -> Adw.AlertDialog:
+        """Build the confirmation that stands in front of `reset()`.
+
+        Handed back rather than presented so that the one thing in this app
+        with no undo can be driven by `tests/smoke_window.py` -- which is the
+        only gate that can build a widget at all.
+        """
+        dialog = Adw.AlertDialog(
+            heading=_("Reset Cartridges?"),
+            body=_(
+                "Every game, cover, collection and setting stored by this app "
+                "will be deleted, and the app will close. This cannot be undone."
+            ),
+        )
+
+        entry = Adw.EntryRow(title=_("Type “{}” to confirm").format(_RESET_WORD))
+        group = Adw.PreferencesGroup()
+        group.add(entry)
+        dialog.props.extra_child = group
+
+        dialog.add_response("cancel", _("Cancel"))
+        dialog.add_response("reset", _("Reset"))
+        dialog.set_response_appearance("reset", Adw.ResponseAppearance.DESTRUCTIVE)
+        dialog.set_response_enabled("reset", False)
+        dialog.props.default_response = "cancel"
+        dialog.props.close_response = "cancel"
+
+        entry.connect(
+            "changed",
+            lambda row: dialog.set_response_enabled(
+                "reset", row.props.text.strip() == _RESET_WORD
+            ),
+        )
+
+        return dialog
+
+    def _reset_chosen(self, dialog: Adw.AlertDialog, result: Gio.AsyncResult):
+        if dialog.choose_finish(result) == "reset":
+            reset()
+
+
+def reset():
+    """Delete everything this app stores, and close it.
+
+    Not undoable and not meant to be: it exists so a library that has gone
+    wrong can be started over without hunting through three XDG directories by
+    hand. `_reset` is what makes sure the user meant it.
+    """
+    for directory in _OURS:
+        shutil.rmtree(directory, ignore_errors=True)
+
+    for settings in (SETTINGS, STATE_SETTINGS):
+        for key in settings.props.settings_schema.list_keys():
+            settings.reset(key)
+
+    # The library is held in memory as well as on disk, and the sources would
+    # write it all back out the moment anything touched a game.
+    if app := Gio.Application.get_default():
+        app.quit()
 
 
 def _order(left: Source, right: Source, *_args: object) -> int:
