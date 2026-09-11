@@ -24,13 +24,15 @@ repos:
         language: node
         additional_dependencies: [pyright]
         types_or: [python, pyi]
-        entry: pyright
+        # Point pyright at the project venv, the only interpreter with
+        # pygobject-stubs; without it every `gi.repository` import is an error.
+        entry: pyright --pythonpath .venv/bin/python
 
       - id: blueprint-format # https://gitlab.gnome.org/GNOME/blueprint-compiler/-/merge_requests/258
         name: blueprint
         language: system
         files: \.blp$
-        entry: blueprint-compiler format --fix --no-diff
+        entry: .venv/bin/blueprint-compiler format --fix --no-diff
 
       - id: meson-format
         name: meson

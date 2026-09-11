@@ -7,6 +7,9 @@ cartridges/sources/__init__.py
 cartridges/sources/desktop.py
 cartridges/sources/heroic.py
 cartridges/sources/imported.py
+cartridges/sources/itch.py
+cartridges/sources/legendary.py
+cartridges/sources/lutris.py
 cartridges/sources/steam.py
 cartridges/ui/closures.py
 cartridges/ui/collection-details.blp

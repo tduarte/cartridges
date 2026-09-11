@@ -1,5 +1,12 @@
 [project]
+# Meson is the build system and owns the real version (see meson.build); these
+# two fields exist only so `uv sync --group dev` can parse the file at all.
+name = "cartridges"
+version = "0"
 requires-python = ">= 3.13"
+
+[tool.uv]
+package = false
 
 [dependency-groups]
 dev = [
@@ -11,7 +18,7 @@ dev = [
 ]
 
 [tool.pyright]
-exclude = ["**/__pycache__", "**/.*", "_build/**"]
+exclude = ["**/__pycache__", "**/.*", "_build/**", "_install/**", "_fixtures/**"]
 typeCheckingMode = "strict"
 
 reportMatchNotExhaustive = "none"
@@ -75,6 +82,11 @@ ignore = [
   "TRY301",
   "W191",
 ]
+
+[tool.ruff.lint.per-file-ignores]
+# The suite is deliberately stdlib `unittest`: it has to run against an installed
+# prefix with no extra dependencies, so the pytest-style rules do not apply.
+"tests/**" = ["PT009", "PT027"]
 
 [tool.ruff.lint.flake8-annotations]
 allow-star-arg-any = true

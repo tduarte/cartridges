@@ -1,0 +1,18 @@
+# Meson build and local install prefix (see tests/run.sh)
+/_build/
+/_install/
+/_fixtures/
+
+# Flatpak
+/.flatpak/
+/.flatpak-builder/
+
+# Python
+__pycache__/
+*.py[cod]
+/.venv/
+/uv.lock
+
+# Editors
+/.vscode/
+.DS_Store
