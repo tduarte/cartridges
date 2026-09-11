@@ -8,6 +8,9 @@ import logging
 import os
 import shlex
 import subprocess
+import time
+from functools import cache
+from json import JSONDecodeError
 from pathlib import Path
 from typing import Any, NamedTuple, Self, cast
 
@@ -50,7 +53,17 @@ PROPERTIES: tuple[_GameProp, ...] = (
 
 _FLAGS = ("hidden", "removed", "blacklisted")
 
+# The properties a stored file is authoritative for: state the user produced by
+# using the app, which no amount of re-scanning a launcher can recover.
+_USER_STATE = ("added", "hidden", "removed", "blacklisted", "last_played")
+
+_BY_NAME = {prop.name: prop for prop in PROPERTIES}
+
 _SPEC_VERSION = 2.0
+
+# Only the separators: every other character stays as v2.x wrote it, so its
+# files are still found by name.
+_UNSAFE = str.maketrans({"/": "_", "\\": "_"})
 
 
 class Game(Gio.SimpleActionGroup):
@@ -100,6 +113,29 @@ class Game(Gio.SimpleActionGroup):
 
         return game
 
+    def merge_stored(self, data: dict[str, Any]):
+        """Apply the user-owned state in `data` to `self`.
+
+        Only that state -- when the game was added, whether it is hidden,
+        removed or blacklisted, when it was last played. The editable
+        properties are deliberately left alone: `name`, `developer` and
+        `executable` come from the scan, and letting a stored `name` win would
+        mean a game renamed in its launcher never updates here again. Manually
+        added games are unaffected, because `sources/imported.py` builds them
+        out of these same files to begin with.
+
+        A field that is missing or the wrong type is skipped rather than
+        rejecting the whole record: half the stored state is still better than
+        none of it.
+        """
+        for name in _USER_STATE:
+            value = data.get(name)
+
+            if value is None or not isinstance(value, _BY_NAME[name].types):
+                continue
+
+            setattr(self, name, bool(value) if name in _FLAGS else value)
+
     def play(self) -> "subprocess.Popen[bytes]":
         """Run the executable command in a shell.
 
@@ -109,7 +145,7 @@ class Game(Gio.SimpleActionGroup):
         command = format_executable(self.executable)
         _logger.info("Launching %s: %r", self.game_id, command)
 
-        return subprocess.Popen(  # noqa: S602
+        process = subprocess.Popen(  # noqa: S602
             command,
             cwd=Path.home(),
             shell=True,
@@ -117,14 +153,67 @@ class Game(Gio.SimpleActionGroup):
             creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0,
         )
 
+        # `last_played` is the default sort, and until now only Steam ever set
+        # it -- so the library's default order never changed no matter how much
+        # anything was played.
+        self.last_played = int(time.time())
+        self.save()
+
+        return process
+
     def save(self):
-        """Save the game's properties to disk."""
+        """Store the game's properties on disk.
+
+        A write failure is logged rather than raised. No caller can do anything
+        useful about an unwritable data directory, and every one of them is
+        either a user action that has already happened or a startup scan that
+        has to carry on regardless.
+        """
         properties = {prop.name: getattr(self, prop.name) for prop in PROPERTIES}
 
-        GAMES_DIR.mkdir(parents=True, exist_ok=True)
-        path = Path(f"{GAMES_DIR / self.game_id}.json")
-        with path.open("w", encoding="utf-8") as f:
-            json.dump(properties, f, indent=4, sort_keys=True)
+        try:
+            GAMES_DIR.mkdir(parents=True, exist_ok=True)
+            with _path(self.game_id).open("w", encoding="utf-8") as f:
+                json.dump(properties, f, indent=4, sort_keys=True)
+        except OSError:
+            _logger.exception("Could not store %s", self.game_id)
+            return
+
+        stored()[self.game_id] = properties
+
+
+@cache
+def stored() -> dict[str, dict[str, Any]]:
+    """Get every stored game's data, keyed by `game_id`.
+
+    Read from disk once. `Source._get_games` is the only consumer, and `save()`
+    keeps the result current for the rest of the session.
+    """
+    data: dict[str, dict[str, Any]] = {}
+
+    for path in GAMES_DIR.glob("*.json"):
+        try:
+            with path.open(encoding="utf-8") as f:
+                game = json.load(f)
+        except (OSError, JSONDecodeError, UnicodeDecodeError):
+            # One unreadable file must not cost every other game its state.
+            _logger.warning("Ignoring unreadable %s", path.name)
+            continue
+
+        # Keyed by the id inside the file, not the file name: `_path` may have
+        # had to change the name, and the id is what a scan will look up.
+        if isinstance(game, dict) and isinstance(ident := game.get("game_id"), str):
+            data[ident] = cast(dict[str, Any], game)
+
+    return data
+
+
+def _path(game_id: str) -> Path:
+    """Get the path a game with `game_id` is stored at."""
+    # A `game_id` is built out of a launcher's own metadata, so it is not
+    # guaranteed to be a usable file name -- a `/` in one would write outside
+    # `GAMES_DIR` entirely, and a lone `..` would name the directory itself.
+    return GAMES_DIR / f"{game_id.translate(_UNSAFE).lstrip('.')}.json"
 
 
 def _join_executable(argv: list[Any]) -> str:
