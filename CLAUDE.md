@@ -6,26 +6,21 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Cartridges is a GTK4/libadwaita game launcher that aggregates games from other
 launchers (Steam, Heroic, Lutris, itch, Legendary, desktop entries) plus
-manually added ones. This repository is a **fork of the archived upstream at
-<https://codeberg.org/kramo/cartridges>**, continued as a private GitHub repo.
+manually added ones. It continues a ground-up rewrite of a project whose
+original is no longer maintained (see `README.md` for attribution).
 
-Branch layout on this fork:
+There are two branches, and they share **no common ancestor**:
 
-- **`main` is the rewrite, and is the default branch.** It was seeded from the
-  upstream `rewrite` branch; `rewrite` still exists on `origin` pointing at the
-  same commit. Do all work from `main`.
-- **`archive/main` is the old upstream mainline** (tracks `upstream/main` on
-  Codeberg). It shares **no common ancestor** with the rewrite, so never merge or
-  rebase between the two — a merge would need `--allow-unrelated-histories` and
-  would union both trees.
-- **Do not port code from `archive/main`.** Upstream explicitly called its quality
-  poor. It is only useful as a reference for *what features once existed* — see
-  "Known gaps" below. Its `CONTRIBUTING.md` is also stale (it documents
-  Black/Pylint; the rewrite uses Ruff/Pyright).
+- **`main` is the rewrite, and is the default branch.** Do all work here.
+- **`archive/main` is the old, pre-rewrite codebase**, kept only for reference.
+  Never merge or rebase between the two — a merge would need
+  `--allow-unrelated-histories` and would union both trees into a doubled,
+  broken checkout.
+- **Do not port code from `archive/main`.** Its original author called its
+  quality poor. It is useful only as a reference for *what features once
+  existed* — see "Known gaps" below. Its `CONTRIBUTING.md` is also stale (it
+  documents Black/Pylint; the rewrite uses Ruff/Pyright).
 - Not everything in the rewrite is functional. Expect to finish half-wired features.
-
-Remotes: `origin` is this fork (github.com/tduarte/cartridges, private);
-`upstream` is the archived original (codeberg.org/kramo/cartridges).
 
 ## Commands
 
