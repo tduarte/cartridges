@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: Copyright 2025 Zoey Ahmed
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
-import itertools
 from collections.abc import Generator
 from gettext import gettext as _
 
-from gi.repository import Gdk, GLib, Graphene, Gtk
+from gi.repository import Gdk, GLib
 
-from cartridges.cover import HEIGHT, WIDTH
+from cartridges import cover
 from cartridges.games import Game
 
 from . import DATA
@@ -33,43 +33,42 @@ _BLACKLIST = frozenset((
 
 ID, NAME = "waydroid", _("Waydroid")
 
-_ICON_SIZE = 128
+_LAUNCH_PREFIX = "waydroid app launch "
 
 
 def get_games() -> Generator[Game]:
     """Installed games from Waydroid."""
-    for path in itertools.chain((DATA / "applications").glob("waydroid*.desktop")):
+    for path in (DATA / "applications").glob("waydroid*.desktop"):
         file = GLib.KeyFile()
-        file.load_from_file(str(path), GLib.KeyFileFlags.NONE)
 
-        executable = file.get_string("Desktop Entry", "Exec")
-        if (apk_id := executable.replace("waydroid app launch ", "")) in _BLACKLIST:
+        try:
+            file.load_from_file(str(path), GLib.KeyFileFlags.NONE)
+            executable = file.get_string("Desktop Entry", "Exec")
+            name = file.get_string("Desktop Entry", "Name")
+        except GLib.Error:
+            # One unreadable or malformed entry must not end the whole scan.
+            continue
+
+        if (apk_id := executable.removeprefix(_LAUNCH_PREFIX)) in _BLACKLIST:
             continue
 
         yield Game(
             executable=executable,
-            game_id=apk_id,
+            # `[source]_[id]` like every other module: a bare APK id would alias
+            # across sources in `Collection.__contains__`.
+            game_id=f"{ID}_{apk_id}",
             source=ID,
-            name=file.get_string("Desktop Entry", "Name"),
+            name=name,
             cover=_get_cover(apk_id),
         )
 
 
 def _get_cover(apk_id: str) -> Gdk.Paintable | None:
-    cover_path = str(DATA / "waydroid" / "data" / "icons" / apk_id)
+    path = DATA / "waydroid" / "data" / "icons" / f"{apk_id}.png"
+
     try:
-        cover = Gdk.Texture.new_from_filename(str(cover_path + ".png"))
+        icon = Gdk.Texture.new_from_filename(str(path))
     except GLib.Error:
         return None
 
-    snapshot = Gtk.Snapshot()
-    snapshot.translate(
-        Graphene.Point().init(
-            (WIDTH - _ICON_SIZE) / 2,
-            (HEIGHT - _ICON_SIZE) / 2,
-        )
-    )
-
-    snapshot.append_texture(cover, Graphene.Rect().init(0, 0, _ICON_SIZE, _ICON_SIZE))
-
-    return snapshot.to_paintable(Graphene.Size().init(WIDTH, HEIGHT))
+    return cover.from_icon(icon)

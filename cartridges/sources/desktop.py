@@ -36,6 +36,7 @@ _EXECUTABLE_BLACKLIST = (
     "steam://rungameid/",
     "heroic://launch/",
     "bottles-cli ",
+    "waydroid app launch ",
 )
 _FLATPAK_ID_BLACKLIST = frozenset((
     "hu.kramo.Cartridges",

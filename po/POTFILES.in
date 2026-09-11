@@ -11,6 +11,7 @@ cartridges/sources/itch.py
 cartridges/sources/legendary.py
 cartridges/sources/lutris.py
 cartridges/sources/steam.py
+cartridges/sources/waydroid.py
 cartridges/ui/closures.py
 cartridges/ui/collection-details.blp
 cartridges/ui/collection_details.py

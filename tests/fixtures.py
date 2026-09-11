@@ -134,6 +134,16 @@ def animation(path: Path, size: tuple[int, int] = (200, 300), frames: int = 3) -
     return path
 
 
+def desktop_entry(path: Path, **keys: str) -> Path:
+    """Write a `[Desktop Entry]` file with the given keys."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    file = GLib.KeyFile()
+    for key, value in keys.items():
+        file.set_string("Desktop Entry", key, value)
+    path.write_text(file.to_data()[0], encoding="utf-8")
+    return path
+
+
 @contextmanager
 def application() -> Generator[Gio.Application]:
     """Register a bare `Gio.Application` and run a GLib-backed asyncio loop.
