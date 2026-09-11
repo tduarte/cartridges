@@ -1,0 +1,224 @@
+# Archived issue tracker — kramo/cartridges
+
+Snapshot taken 2026-09-10 from the archived Codeberg
+repo (read-only). 43 open, 168 closed.
+
+These predate the rewrite, so many describe the old codebase. They are kept as a
+record of reported bugs and user requests, not as a backlog.
+
+## Open
+
+- [#36](https://codeberg.org/kramo/cartridges/issues/36) Controller Navigation Support *(enhancement, help wanted)*
+- [#37](https://codeberg.org/kramo/cartridges/issues/37) Ryujinx/ emulators support *(enhancement)*
+- [#51](https://codeberg.org/kramo/cartridges/issues/51) Launch games that come from Steam's "Add a Non-Steam Game" feature *(enhancement, good first issue, help wanted)*
+- [#93](https://codeberg.org/kramo/cartridges/issues/93) Refetch / Reset thumbnails *(enhancement)*
+- [#145](https://codeberg.org/kramo/cartridges/issues/145) Random game chooser *(enhancement)*
+- [#149](https://codeberg.org/kramo/cartridges/issues/149) Allow multiple selection in order to hide/unhide/remove multiple games *(enhancement)*
+- [#188](https://codeberg.org/kramo/cartridges/issues/188) Import/Export external drive games *(enhancement)*
+- [#207](https://codeberg.org/kramo/cartridges/issues/207) Filter Retroarch Games by Ssytem *(enhancement)*
+- [#213](https://codeberg.org/kramo/cartridges/issues/213) Fix looking at Heroic Launcher sources *(bug, question)*
+- [#215](https://codeberg.org/kramo/cartridges/issues/215) Steam games just open the Steam app because the Steam native packages do not support xdg-open *(invalid)*
+- [#220](https://codeberg.org/kramo/cartridges/issues/220) Tags for Game Classification *(enhancement)*
+- [#221](https://codeberg.org/kramo/cartridges/issues/221) For Windows installs, include Epic Games and other launchers *(enhancement)*
+- [#243](https://codeberg.org/kramo/cartridges/issues/243) Library scrolls to the top when you hide a game *(bug)*
+- [#262](https://codeberg.org/kramo/cartridges/issues/262) Option to add environment variables to every game *(enhancement)*
+- [#276](https://codeberg.org/kramo/cartridges/issues/276) Can't import Retroarch *(bug)*
+- [#279](https://codeberg.org/kramo/cartridges/issues/279) Add sources for Windows *(enhancement)*
+- [#288](https://codeberg.org/kramo/cartridges/issues/288) Stretched Box Art *(enhancement)*
+- [#299](https://codeberg.org/kramo/cartridges/issues/299) Still unable to add new cover art *(bug)*
+- [#325](https://codeberg.org/kramo/cartridges/issues/325) Add cover art from game directory *(enhancement)*
+- [#329](https://codeberg.org/kramo/cartridges/issues/329) Game mode integration *(enhancement)*
+- [#330](https://codeberg.org/kramo/cartridges/issues/330) Hard To Explain So I Made An Image :) *(enhancement)*
+- [#333](https://codeberg.org/kramo/cartridges/issues/333) Bulk import ROMs for emulators *(enhancement)*
+- [#336](https://codeberg.org/kramo/cartridges/issues/336) Failure to get covers from Steam *(bug)*
+- [#337](https://codeberg.org/kramo/cartridges/issues/337) "Del" key doesn't work in input fields and deletes game in the background *(bug)*
+- [#348](https://codeberg.org/kramo/cartridges/issues/348) Required executables when adding games manually *(enhancement)*
+- [#350](https://codeberg.org/kramo/cartridges/issues/350) Game doesnt launch from the app *(bug)*
+- [#351](https://codeberg.org/kramo/cartridges/issues/351) add automatic removal of games from source when disabled *(enhancement)*
+- [#352](https://codeberg.org/kramo/cartridges/issues/352) Will be nice to have ability to create desktop entries for collected games *(enhancement)*
+- [#353](https://codeberg.org/kramo/cartridges/issues/353) It wiil be nice to run collected games from dash *(enhancement)*
+- [#359](https://codeberg.org/kramo/cartridges/issues/359) Add description and genre fields *(enhancement)*
+- [#360](https://codeberg.org/kramo/cartridges/issues/360) Request: Timer to close for "Exit on Launch" *(enhancement)*
+- [#362](https://codeberg.org/kramo/cartridges/issues/362) Cartridges doesn't forward environment variables to programs *(bug)*
+- [#367](https://codeberg.org/kramo/cartridges/issues/367) Can't launch the game in the program on windows *(bug)*
+- [#368](https://codeberg.org/kramo/cartridges/issues/368) [Feature Request] Add ability to get list of owned but not installed games on some platforms *(enhancement)*
+- [#369](https://codeberg.org/kramo/cartridges/issues/369) Doesn´t import Legend of Korra game *(bug)*
+- [#371](https://codeberg.org/kramo/cartridges/issues/371) Feature Request: Support WayDroid (Android emulator) as a source *(enhancement)*
+- [#410](https://codeberg.org/kramo/cartridges/issues/410) Games not appearing in GNOME search *(bug)*
+- [#411](https://codeberg.org/kramo/cartridges/issues/411) Some games disappear when using SteamGridDB with animated images *(bug)*
+- [#413](https://codeberg.org/kramo/cartridges/issues/413) Steam games launched through Cartridges are launched differently than how the regular Steam client launches them *(bug)*
+- [#444](https://codeberg.org/kramo/cartridges/issues/444) Support for Faugus Launcher *(enhancement)*
+- [#457](https://codeberg.org/kramo/cartridges/issues/457) A Detailed Game Page *(enhancement)*
+- [#459](https://codeberg.org/kramo/cartridges/issues/459) Cartridges 2.13.1 immediately closes on CachyOS GNOME 50: TypeError: Must be string, not int *(bug)*
+- [#460](https://codeberg.org/kramo/cartridges/issues/460) Community Script: Scraper Auto-import local Linux games & cover art into Cartridges
+
+## Closed
+
+- [#4](https://codeberg.org/kramo/cartridges/issues/4) Suggestion to change default behaviour of click on game image. *(enhancement)*
+- [#5](https://codeberg.org/kramo/cartridges/issues/5) Suggestion to redesign or remove "overview" overlay. *(enhancement)*
+- [#7](https://codeberg.org/kramo/cartridges/issues/7) Support for HiDPI screens. *(enhancement)*
+- [#15](https://codeberg.org/kramo/cartridges/issues/15) gettext support on Windows *(bug, help wanted)*
+- [#24](https://codeberg.org/kramo/cartridges/issues/24) Support for importing from Itch.io *(enhancement)*
+- [#26](https://codeberg.org/kramo/cartridges/issues/26) Bottles game doesn't launch if there are spaces in name *(bug)*
+- [#27](https://codeberg.org/kramo/cartridges/issues/27) Relaunching Cartridges causes cover art to dip in quality. *(bug)*
+- [#28](https://codeberg.org/kramo/cartridges/issues/28) Support for Importing Desktop Files (Native Games) *(enhancement)*
+- [#30](https://codeberg.org/kramo/cartridges/issues/30) Publish to Microsoft Store *(enhancement, wontfix)*
+- [#31](https://codeberg.org/kramo/cartridges/issues/31) Game Bar Widget *(enhancement, wontfix)*
+- [#33](https://codeberg.org/kramo/cartridges/issues/33) Support importing games from q4wine and extracting icons from .exe *(enhancement)*
+- [#35](https://codeberg.org/kramo/cartridges/issues/35) Support for importing games from legendary without heroic *(enhancement)*
+- [#43](https://codeberg.org/kramo/cartridges/issues/43) Scrolled window for adding new game not extending to window height *(bug)*
+- [#46](https://codeberg.org/kramo/cartridges/issues/46) Track time played *(enhancement, wontfix)*
+- [#50](https://codeberg.org/kramo/cartridges/issues/50) Only imports a fraction of my Steam games *(invalid)*
+- [#52](https://codeberg.org/kramo/cartridges/issues/52) Allow multiple executables per game *(enhancement, wontfix)*
+- [#55](https://codeberg.org/kramo/cartridges/issues/55) Windows build not adding game cover images  *(invalid)*
+- [#56](https://codeberg.org/kramo/cartridges/issues/56) Cover image selection from SteamGridDB *(enhancement, wontfix)*
+- [#57](https://codeberg.org/kramo/cartridges/issues/57) Low-complexity but powerful importer/sources variants  *(enhancement)*
+- [#58](https://codeberg.org/kramo/cartridges/issues/58) Select Steam user *(enhancement)*
+- [#59](https://codeberg.org/kramo/cartridges/issues/59) Allow users to override Steam UI *(enhancement)*
+- [#60](https://codeberg.org/kramo/cartridges/issues/60) Favorite Games *(enhancement)*
+- [#61](https://codeberg.org/kramo/cartridges/issues/61) Second tab for not yet installed games *(enhancement)*
+- [#62](https://codeberg.org/kramo/cartridges/issues/62) Remove the info screen or make it secondary to launching games *(enhancement)*
+- [#63](https://codeberg.org/kramo/cartridges/issues/63) Manage mode *(enhancement)*
+- [#66](https://codeberg.org/kramo/cartridges/issues/66) Window Is Slightly Larger Than Mobile Screen *(enhancement)*
+- [#67](https://codeberg.org/kramo/cartridges/issues/67) Import Games Does Not Work On Aarch64 *(bug)*
+- [#69](https://codeberg.org/kramo/cartridges/issues/69) EGS/GOG games installed with Heroic 2.7.0 not being located *(bug)*
+- [#72](https://codeberg.org/kramo/cartridges/issues/72) Support for animated PNG and WEBP *(enhancement)*
+- [#73](https://codeberg.org/kramo/cartridges/issues/73) Support for Amazon Games *(enhancement, wontfix)*
+- [#74](https://codeberg.org/kramo/cartridges/issues/74) Weird artifact appears in darker backgrounds *(enhancement)*
+- [#76](https://codeberg.org/kramo/cartridges/issues/76) Games wont launch *(bug, help wanted)*
+- [#78](https://codeberg.org/kramo/cartridges/issues/78) Game covers jump around when resizing library *(invalid)*
+- [#79](https://codeberg.org/kramo/cartridges/issues/79) 21:9 display support *(enhancement, wontfix)*
+- [#80](https://codeberg.org/kramo/cartridges/issues/80) Instant type-to-search *(enhancement)*
+- [#81](https://codeberg.org/kramo/cartridges/issues/81) Weird looking animated covers but fine on steamgriddb *(bug)*
+- [#83](https://codeberg.org/kramo/cartridges/issues/83) User Interface improvements *(enhancement)*
+- [#84](https://codeberg.org/kramo/cartridges/issues/84) Count/Import play time *(duplicate, enhancement)*
+- [#85](https://codeberg.org/kramo/cartridges/issues/85) Autoremove deleted games *(enhancement)*
+- [#86](https://codeberg.org/kramo/cartridges/issues/86) Support for controllers and joysticks *(duplicate, enhancement)*
+- [#87](https://codeberg.org/kramo/cartridges/issues/87) Does not work with 18000 games in it. *(invalid)*
+- [#90](https://codeberg.org/kramo/cartridges/issues/90) Heroic Launcher without GUI *(invalid)*
+- [#91](https://codeberg.org/kramo/cartridges/issues/91) Add Gnome search provider *(enhancement)*
+- [#92](https://codeberg.org/kramo/cartridges/issues/92) pcsx2 games won't launch *(bug)*
+- [#96](https://codeberg.org/kramo/cartridges/issues/96) Missing translatable strings in details_window.blp *(bug)*
+- [#100](https://codeberg.org/kramo/cartridges/issues/100) The application icon in the XFCE panel is not displayed *(bug)*
+- [#101](https://codeberg.org/kramo/cartridges/issues/101) Importer crashes shortly before finishing the loading bar. *(bug)*
+- [#102](https://codeberg.org/kramo/cartridges/issues/102) Steam Importer Hangs on FileNotFoundError *(bug)*
+- [#104](https://codeberg.org/kramo/cartridges/issues/104) "Webp compression support is not configured" and hang upon importing Steam games *(invalid)*
+- [#107](https://codeberg.org/kramo/cartridges/issues/107) Linux Building is Broken *(bug)*
+- [#108](https://codeberg.org/kramo/cartridges/issues/108) Add Demo Games from Steam *(enhancement)*
+- [#109](https://codeberg.org/kramo/cartridges/issues/109) Add the ability to import games from Flatpak *(enhancement)*
+- [#110](https://codeberg.org/kramo/cartridges/issues/110) Can't launch Steam games *(bug)*
+- [#111](https://codeberg.org/kramo/cartridges/issues/111) Unify Multiple Game Executables *(duplicate, enhancement)*
+- [#112](https://codeberg.org/kramo/cartridges/issues/112) Freezing when importing from Bottles that uses a non-default directory *(bug)*
+- [#113](https://codeberg.org/kramo/cartridges/issues/113) Stuck at `Importing Games...` if a game in Bottles has no thumbnail *(bug)*
+- [#114](https://codeberg.org/kramo/cartridges/issues/114) [Bug Request] Add more bugs *(bug)*
+- [#116](https://codeberg.org/kramo/cartridges/issues/116) Crashes on import from Steam  *(invalid)*
+- [#131](https://codeberg.org/kramo/cartridges/issues/131) Lutris like Environment variables option *(invalid)*
+- [#132](https://codeberg.org/kramo/cartridges/issues/132) Add categores feature *(enhancement)*
+- [#137](https://codeberg.org/kramo/cartridges/issues/137) Exclude 'Steam Linux Runtime - Soldier' when importing *(invalid)*
+- [#138](https://codeberg.org/kramo/cartridges/issues/138) hl_linux is not responding *(invalid)*
+- [#143](https://codeberg.org/kramo/cartridges/issues/143) Confirm button nonfunctional in Add New Game dialog *(bug)*
+- [#147](https://codeberg.org/kramo/cartridges/issues/147) Cartridges only imports some Steam games even if they are in the same directory.  *(invalid)*
+- [#148](https://codeberg.org/kramo/cartridges/issues/148) Import GOG games from Heroic Games Launcher *(bug)*
+- [#151](https://codeberg.org/kramo/cartridges/issues/151) Portal 2 Mods don't show up as their own games / are blacklisted *(bug)*
+- [#153](https://codeberg.org/kramo/cartridges/issues/153) Unable to play games that needs a terminal window *(enhancement)*
+- [#156](https://codeberg.org/kramo/cartridges/issues/156) Custom locations don't work with Heroic *(bug)*
+- [#157](https://codeberg.org/kramo/cartridges/issues/157) Snap package *(enhancement, wontfix)*
+- [#159](https://codeberg.org/kramo/cartridges/issues/159) Preferences menu won't open *(bug)*
+- [#162](https://codeberg.org/kramo/cartridges/issues/162) Support for running games through dedicated Nvidia GPU *(invalid)*
+- [#166](https://codeberg.org/kramo/cartridges/issues/166) Add "Re-scan Library" option. *(duplicate, enhancement)*
+- [#171](https://codeberg.org/kramo/cartridges/issues/171) Some Flatpak games aren't imported *(bug)*
+- [#173](https://codeberg.org/kramo/cartridges/issues/173) Support more than seven columns of games to better fill ultrawide (21:9) screens *(enhancement)*
+- [#175](https://codeberg.org/kramo/cartridges/issues/175) Configurable Grid Dimensions *(enhancement, wontfix)*
+- [#176](https://codeberg.org/kramo/cartridges/issues/176) Better Handling of Long Titles *(enhancement, invalid)*
+- [#177](https://codeberg.org/kramo/cartridges/issues/177) Preserve Image Aspect Ratio *(bug)*
+- [#183](https://codeberg.org/kramo/cartridges/issues/183) Crashing on x11 kde plasma *(invalid)*
+- [#184](https://codeberg.org/kramo/cartridges/issues/184) Use of desktop entries' "TryExec" field *(enhancement)*
+- [#185](https://codeberg.org/kramo/cartridges/issues/185) Crash upon changing cover image *(bug, question)*
+- [#186](https://codeberg.org/kramo/cartridges/issues/186) Steam Entries wont launch *(invalid)*
+- [#187](https://codeberg.org/kramo/cartridges/issues/187) Fix flatpak permissions *(invalid)*
+- [#192](https://codeberg.org/kramo/cartridges/issues/192) Option to (re-)query SteamGridDB post-setup *(enhancement)*
+- [#195](https://codeberg.org/kramo/cartridges/issues/195) Export into Sunshine *(enhancement, wontfix)*
+- [#196](https://codeberg.org/kramo/cartridges/issues/196) Type of cards *(duplicate, enhancement, wontfix)*
+- [#198](https://codeberg.org/kramo/cartridges/issues/198) Covers of all games are not displayed *(invalid)*
+- [#199](https://codeberg.org/kramo/cartridges/issues/199) Add a choice of size for displayed game covers *(duplicate, enhancement)*
+- [#202](https://codeberg.org/kramo/cartridges/issues/202) Allow pinning games *(duplicate, enhancement)*
+- [#204](https://codeberg.org/kramo/cartridges/issues/204) Add sort title to games *(enhancement)*
+- [#206](https://codeberg.org/kramo/cartridges/issues/206) Cartridges.metainfo.xml test fail *(invalid)*
+- [#209](https://codeberg.org/kramo/cartridges/issues/209) Game installed via Bottles (StarCraft II, installed via BattleNet) not imported *(invalid)*
+- [#211](https://codeberg.org/kramo/cartridges/issues/211) The application doesn't start *(bug)*
+- [#217](https://codeberg.org/kramo/cartridges/issues/217) Flatpak games installed only for the user aren't imported *(bug)*
+- [#218](https://codeberg.org/kramo/cartridges/issues/218) Can't identify Flatpak user folder. *(bug)*
+- [#223](https://codeberg.org/kramo/cartridges/issues/223) Can't launch one specific game installed through Bottles *(invalid)*
+- [#227](https://codeberg.org/kramo/cartridges/issues/227) Importer doesn't import specific game *(bug)*
+- [#229](https://codeberg.org/kramo/cartridges/issues/229) Option to create a desktop entry for a game *(enhancement, wontfix)*
+- [#232](https://codeberg.org/kramo/cartridges/issues/232) Add Feral GameMode support *(enhancement, wontfix)*
+- [#233](https://codeberg.org/kramo/cartridges/issues/233) Cannot import from lutris *(bug)*
+- [#234](https://codeberg.org/kramo/cartridges/issues/234) Use square icons for GNOME Search Provider result *(enhancement, wontfix)*
+- [#237](https://codeberg.org/kramo/cartridges/issues/237) Support adding Cover to multiple games at once using a folder *(enhancement, wontfix)*
+- [#238](https://codeberg.org/kramo/cartridges/issues/238) Importing removed all Lutris games. I can't get them back into Cartridges *(bug)*
+- [#239](https://codeberg.org/kramo/cartridges/issues/239) Select file button DOES NOTHING when clicking (first install trying to add game)  *(bug)*
+- [#242](https://codeberg.org/kramo/cartridges/issues/242) Grid always prefers vertical scrolling even if there is horizontal space *(bug, duplicate)*
+- [#248](https://codeberg.org/kramo/cartridges/issues/248) Don't auto-import 'Proton' versions from Steam *(enhancement, invalid)*
+- [#251](https://codeberg.org/kramo/cartridges/issues/251) Can't import from Lutris *(bug)*
+- [#252](https://codeberg.org/kramo/cartridges/issues/252) Latest version of Cartridges don't start on Windows *(bug)*
+- [#254](https://codeberg.org/kramo/cartridges/issues/254) Browse SteamGridDB assets in app *(duplicate, enhancement)*
+- [#255](https://codeberg.org/kramo/cartridges/issues/255) steamdeck *(invalid)*
+- [#258](https://codeberg.org/kramo/cartridges/issues/258) Won't open Steam game (error) *(bug)*
+- [#261](https://codeberg.org/kramo/cartridges/issues/261) Add multiple selection for steam folder settings *(invalid)*
+- [#263](https://codeberg.org/kramo/cartridges/issues/263) Guide to Cartridges configuation *(enhancement, question)*
+- [#264](https://codeberg.org/kramo/cartridges/issues/264) Header Bar Color *(invalid)*
+- [#265](https://codeberg.org/kramo/cartridges/issues/265) Temporarily show notification when launching games, instead of storing it in notification tray *(bug)*
+- [#266](https://codeberg.org/kramo/cartridges/issues/266) latest release (v2.8.4)  will always download the older 2.8.3 version *(bug)*
+- [#267](https://codeberg.org/kramo/cartridges/issues/267) Open window does not display properly *(invalid)*
+- [#268](https://codeberg.org/kramo/cartridges/issues/268) Games Won't launch (Again) *(invalid)*
+- [#269](https://codeberg.org/kramo/cartridges/issues/269) Option to search/use SteamGridDB per Title *(duplicate, enhancement)*
+- [#270](https://codeberg.org/kramo/cartridges/issues/270) Lutris game never finishes import *(bug)*
+- [#272](https://codeberg.org/kramo/cartridges/issues/272) macOS Support *(enhancement, help wanted)*
+- [#275](https://codeberg.org/kramo/cartridges/issues/275) No module named 'yaml' *(invalid)*
+- [#278](https://codeberg.org/kramo/cartridges/issues/278) Flatpak build is laggy and slow when resizing when dragging from edge, aur build isn't *(invalid)*
+- [#281](https://codeberg.org/kramo/cartridges/issues/281) Keyboard accelerators don't work on Linux *(bug)*
+- [#282](https://codeberg.org/kramo/cartridges/issues/282) Entries which are imported in Library from Bottles - will not start *(bug)*
+- [#283](https://codeberg.org/kramo/cartridges/issues/283) Can't open the app. *(invalid)*
+- [#284](https://codeberg.org/kramo/cartridges/issues/284) Question: Does game's executable path respect $HOME?
+- [#290](https://codeberg.org/kramo/cartridges/issues/290) Adding Telugu (te) language support *(enhancement)*
+- [#292](https://codeberg.org/kramo/cartridges/issues/292) Unable to add new cover art *(bug)*
+- [#293](https://codeberg.org/kramo/cartridges/issues/293) Cartridges refuse to start *(invalid)*
+- [#295](https://codeberg.org/kramo/cartridges/issues/295) Can't launch any game on Chromebook(ARM) *(invalid)*
+- [#296](https://codeberg.org/kramo/cartridges/issues/296) cant launch game on arm chromebook *(invalid)*
+- [#297](https://codeberg.org/kramo/cartridges/issues/297) Problem importing Steam games.  *(bug)*
+- [#298](https://codeberg.org/kramo/cartridges/issues/298) Move off hardcoded plural forms *(enhancement)*
+- [#300](https://codeberg.org/kramo/cartridges/issues/300) [FEATURE] Auto-import Games on App Launch *(enhancement)*
+- [#311](https://codeberg.org/kramo/cartridges/issues/311) Import/Export current configuration? *(enhancement, wontfix)*
+- [#313](https://codeberg.org/kramo/cartridges/issues/313) Similar to Issue #276: Import removing Retroarch entries *(bug)*
+- [#314](https://codeberg.org/kramo/cartridges/issues/314) [Feature request] PreExec and PostExec scripts for each game *(enhancement, wontfix)*
+- [#317](https://codeberg.org/kramo/cartridges/issues/317) Windows build doesn't apply adwaita-dark *(invalid)*
+- [#318](https://codeberg.org/kramo/cartridges/issues/318) "All games" view has a lot of wasted space on high DPI monitors *(duplicate)*
+- [#320](https://codeberg.org/kramo/cartridges/issues/320) Cartridges does not recognize these games *(bug)*
+- [#321](https://codeberg.org/kramo/cartridges/issues/321) Proton/Steam Linux Runtime versions show up as games *(duplicate, enhancement)*
+- [#322](https://codeberg.org/kramo/cartridges/issues/322) Cartridges fails to compile (unspecified libadwaita version requirement?) *(invalid)*
+- [#323](https://codeberg.org/kramo/cartridges/issues/323) Fails to launch on Fedora Linux 40  *(invalid)*
+- [#324](https://codeberg.org/kramo/cartridges/issues/324) Animated images don't work. Only static frames are shown. *(bug)*
+- [#326](https://codeberg.org/kramo/cartridges/issues/326) Black border around window *(bug)*
+- [#328](https://codeberg.org/kramo/cartridges/issues/328) Support for Faugus Launcher *(enhancement)*
+- [#332](https://codeberg.org/kramo/cartridges/issues/332) Unable to launch flatpak steam games  *(invalid)*
+- [#338](https://codeberg.org/kramo/cartridges/issues/338) How often does weblate run?
+- [#341](https://codeberg.org/kramo/cartridges/issues/341) Wrong cover from SteamGridDB *(invalid)*
+- [#346](https://codeberg.org/kramo/cartridges/issues/346) Categories feature. *(enhancement)*
+- [#347](https://codeberg.org/kramo/cartridges/issues/347) Adding Tags and Categories/collections to games *(enhancement)*
+- [#349](https://codeberg.org/kramo/cartridges/issues/349) Add ability to navigate menu with a controller *(enhancement)*
+- [#355](https://codeberg.org/kramo/cartridges/issues/355) Cartridges 2.12.1 crashes immediately with segmentation fault (exit code 139) *(bug)*
+- [#358](https://codeberg.org/kramo/cartridges/issues/358) Custom grouping *(duplicate, enhancement)*
+- [#361](https://codeberg.org/kramo/cartridges/issues/361) custom background image *(enhancement)*
+- [#363](https://codeberg.org/kramo/cartridges/issues/363) Allow user to prefer dark style *(enhancement)*
+- [#365](https://codeberg.org/kramo/cartridges/issues/365) Heroic Launcher games duplicates *(invalid)*
+- [#366](https://codeberg.org/kramo/cartridges/issues/366) Create the option to change the theme (dark/light) manually *(duplicate, enhancement)*
+- [#370](https://codeberg.org/kramo/cartridges/issues/370) Importing games installed locally *(enhancement)*
+- [#372](https://codeberg.org/kramo/cartridges/issues/372) cartridge uses ALOT of ram *(bug)*
+- [#374](https://codeberg.org/kramo/cartridges/issues/374) Unable to add animated images *(bug, duplicate)*
+- [#375](https://codeberg.org/kramo/cartridges/issues/375) It's using too much RAM *(bug, duplicate)*
+- [#376](https://codeberg.org/kramo/cartridges/issues/376) Replace links according with migration from GitHub to Codeberg in app metadata *(invalid)*
+- [#383](https://codeberg.org/kramo/cartridges/issues/383) Feature Request: Controller Support *(duplicate, enhancement)*
+- [#419](https://codeberg.org/kramo/cartridges/issues/419) Add PortProtone support *(enhancement, question, wontfix)*
+- [#454](https://codeberg.org/kramo/cartridges/issues/454) Python update made the app refuse to launch, but the fix is easy *(bug)*
+- [#455](https://codeberg.org/kramo/cartridges/issues/455) Cartridges Not Opening *(bug)*
+- [#458](https://codeberg.org/kramo/cartridges/issues/458) (Only) Steam games not launching *(invalid)*
