@@ -143,6 +143,25 @@ presenting it. **The second stage is the only check that a `.blp` still matches
 the `Gtk.Template.Child` declarations in Python**; a mismatch is a runtime
 `Gtk-CRITICAL` plus a `None` child, invisible to every other gate.
 
+The GNOME Shell search provider is a third process again, and has its own
+script. It needs no display and no Shell restart:
+
+```bash
+tests/search-provider.sh
+```
+
+It re-executes itself under `dbus-run-session`, so the provider claims its name
+on a bus that lasts as long as the run rather than on the developer's own, and
+the first `gdbus call` is what activates it — which makes the installed
+`.service` file part of what is tested. It also covers `--launch`, the option
+the provider spawns when a result is picked.
+
+Two environment details are load-bearing there, both the same trap `smoke.sh`
+documents: `XDG_DATA_DIRS` has to be exported **before** `dbus-run-session`
+starts, because `dbus-daemon` reads it once to find activatable services; and it
+has to include `/usr/share`'s `mime` and `glycin-loaders`, or `GdkPixbuf` cannot
+recognise a `.tiff` cover and every result comes back without its icon.
+
 ### Seeing what a change looks like
 
 Neither gate renders anything, and a design change has to be looked at. The way
@@ -343,8 +362,8 @@ Window geometry, sort mode, and sidebar visibility live in the separate
 `cover.py` owns the files; `ui/cover.py` only draws them. A user's cover is
 `COVERS_DIR/<id>.gif` when the image is animated and `.tiff` otherwise — v2.x's
 convention, kept because the same files have to answer for the old app and for
-the search provider Phase 8 adds. `cover.save()` writes one and unlinks the other
-variant, so a game can never have two.
+`search-provider/`, which reads them directly. `cover.save()` writes one and
+unlinks the other variant, so a game can never have two.
 
 `cover.convert()` opens whatever the user picked: PIL first, then
 `Gdk.Texture.new_from_filename` for the formats it rejects — SVG above all. It
@@ -370,6 +389,39 @@ merge and quietly replace the user's choice.
 touches disk. The `cover_staged` flag is load-bearing — `cover` is `None` both
 before the user touches it and after they remove one, and an edit that never
 mentioned the cover must not write over it.
+
+### The search provider
+
+`search-provider/` is a separate program, installed to `libexecdir` and started
+by the session bus when GNOME Shell wants results. It **must not import the
+app**: the Shell activates it while the user is typing, so it has to start in
+milliseconds, and it reads `GAMES_DIR/*.json` and `COVERS_DIR/<id>.{tiff,gif}`
+itself rather than through `cartridges`. It never touches GTK — `GdkPixbuf` is
+enough to turn a cover into the Shell's `icon-data` variant.
+
+It reloads the library on every method call. That looks wasteful and is not:
+the service exits after ten idle seconds, so the re-read only ever repeats
+within one burst of typing, and it is what makes a game added while the Shell
+is open findable without restarting anything.
+
+The `.ini` it installs names `ObjectPath=@PREFIX@/SearchProvider`, so it is one
+more thing that breaks silently if `PREFIX` and the app ID ever stop agreeing.
+
+Picking a result spawns the app again rather than talking to it:
+
+- `--launch <id>` is answered in `Application.do_handle_local_options`, which
+  runs **before** registration and startup. That is deliberate — going through
+  the primary instance would mean scanning every launcher on disk to run one
+  command. It reads the stored JSON, builds a `Game`, plays it and exits.
+- `--search <terms>` needs the window, so it goes the other way: the app sets
+  `HANDLES_COMMAND_LINE` and answers in `do_command_line`, which runs in the
+  *running* instance when there is one. It drives `Window.search_entry` rather
+  than `Window.search_text`, so what the filter matches and what the user can
+  see agree.
+
+`Application.__init__` ORs `HANDLES_COMMAND_LINE` into `props.flags` instead of
+passing `flags=` to `super()`, because `tests/smoke_window.py` constructs the
+app with `NON_UNIQUE` of its own.
 
 ### Gamepad support
 
@@ -421,9 +473,9 @@ Verified missing or unwired — check before assuming a feature works:
   supplied too, until the next startup re-reads it.
 - `po/LINGUAS` is empty — the ~40 translations on `archive/main` were not carried over.
 - Sources present on `archive/main` but not yet rewritten: Bottles, Flatpak, RetroArch.
-- Also absent vs. `archive/main`: preferences dialog, the GNOME Shell search
-  provider, and Windows/macOS packaging (`build-aux/`). The code still has
-  `win32`/`darwin` branches, but there is no build path for those platforms.
+- Also absent vs. `archive/main`: preferences dialog and Windows/macOS
+  packaging (`build-aux/`). The code still has `win32`/`darwin` branches, but
+  there is no build path for those platforms.
 - `sources.load()` runs exactly once, in `do_startup`. There is no refresh: a
   game installed while the app is open never appears, and one uninstalled while
   it is open leaves a stored file nothing prunes.
