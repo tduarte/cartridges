@@ -1,0 +1,857 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR kramo
+# This file is distributed under the same license as the Cartridges package.
+# MJKim <kmj10727@gmail.com>, 2023.
+# Seong-ho Cho <darkcircle.0426@gmail.com>, 2024, 2025.
+msgid ""
+msgstr ""
+"Project-Id-Version: Cartridges\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-11 18:26-0700\n"
+"PO-Revision-Date: 2025-02-24 14:34+0000\n"
+"Last-Translator: Seong-ho Cho <darkcircle.0426@gmail.com>\n"
+"Language-Team: Korean <https://hosted.weblate.org/projects/cartridges/"
+"cartridges/ko/>\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: Weblate 5.10.1-dev\n"
+
+#: cartridges/application.py:31
+msgid "Play a game and exit"
+msgstr ""
+
+#: cartridges/application.py:32
+msgid "GAME_ID"
+msgstr ""
+
+#: cartridges/application.py:38
+msgid "Open the library with a search already entered"
+msgstr ""
+
+#: cartridges/application.py:39
+msgid "TERMS"
+msgstr ""
+
+#. Translators: Replace "translator-credits" with your name/username,
+#. and optionally a URL or an email in <user@example.org> format.
+#: cartridges/application.py:143
+msgid "translator-credits"
+msgstr "조성호 <shcho@gnome.org>"
+
+#: cartridges/sgdb.py:305
+msgid "SteamGridDB refused the API key"
+msgstr ""
+
+#: cartridges/sgdb.py:307
+msgid ""
+"Cover art will not be downloaded. Check the key in Preferences, then refresh "
+"the library."
+msgstr ""
+
+#: cartridges/sources/bottles.py:21
+msgid "Bottles"
+msgstr "보틀즈"
+
+#: cartridges/sources/desktop.py:21
+#, fuzzy
+msgid "Desktop"
+msgstr "데스크톱 항목"
+
+#: cartridges/sources/heroic.py:20
+msgid "Heroic"
+msgstr "히어로익"
+
+#: cartridges/sources/imported.py:15
+msgid "Added"
+msgstr "추가함"
+
+#: cartridges/sources/itch.py:16
+msgid "itch"
+msgstr "잇치"
+
+#: cartridges/sources/legendary.py:16
+msgid "Legendary"
+msgstr "레젠더리"
+
+#: cartridges/sources/lutris.py:16 cartridges/ui/game-details.blp:336
+msgid "Lutris"
+msgstr "루트리스"
+
+#: cartridges/sources/retroarch.py:18
+msgid "RetroArch"
+msgstr "레트로아키"
+
+#: cartridges/sources/retroarch.py:96
+msgid "No RetroArch Core Selected"
+msgstr "선택한 레트로아키 코어가 없습니다"
+
+#: cartridges/sources/retroarch.py:97
+#, fuzzy
+msgid "These playlists have no default core:"
+msgstr "다음 플레이 목록에 기본 코어가 없습니다:"
+
+#: cartridges/sources/retroarch.py:101
+#, fuzzy
+msgid "Games with no core selected were not imported."
+msgstr "코어를 선택하지 않은 게임을 가져오지 않았습니다"
+
+#: cartridges/sources/steam.py:24
+msgid "Steam"
+msgstr "스팀"
+
+#: cartridges/sources/waydroid.py:34
+msgid "Waydroid"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:22 cartridges/ui/game-details.blp:241
+#: cartridges/ui/game-item.blp:59 cartridges/ui/window.blp:27
+#, fuzzy
+msgid "New Collection"
+msgstr "위치 설정"
+
+#: cartridges/ui/collection-details.blp:44 cartridges/ui/game-details.blp:439
+#: cartridges/ui/preferences.py:138
+msgid "Cancel"
+msgstr "취소"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Apply"
+msgstr "적용"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Add"
+msgstr "추가"
+
+#: cartridges/ui/collection-details.blp:62
+msgid "Name"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:87 cartridges/ui/game-details.blp:306
+#: cartridges/ui/game-item.blp:55 cartridges/ui/window.blp:139
+msgid "Remove"
+msgstr "제거"
+
+#: cartridges/ui/collections.py:235 cartridges/ui/games.py:259
+#, python-brace-format
+msgid "{} removed"
+msgstr "{} 제거함"
+
+#: cartridges/ui/game-details.blp:29 cartridges/ui/shortcuts-dialog-mac.blp:38
+#: cartridges/ui/shortcuts-dialog.blp:43 cartridges/ui/window.blp:227
+msgid "Add Game"
+msgstr "게임 추가"
+
+#: cartridges/ui/game-details.blp:118 cartridges/ui/game_details.py:156
+#, fuzzy
+msgid "Set Cover"
+msgstr "새 표지"
+
+#: cartridges/ui/game-details.blp:130
+#, fuzzy
+msgid "Remove Cover"
+msgstr "게임 제거"
+
+#: cartridges/ui/game-details.blp:186
+msgid "Last played: {}"
+msgstr "최근 플레이: {}"
+
+#: cartridges/ui/game-details.blp:195
+msgid "Added: {}"
+msgstr "추가: {}"
+
+#: cartridges/ui/game-details.blp:208 cartridges/ui/game-item.blp:104
+msgid "Play"
+msgstr "게임하기"
+
+#: cartridges/ui/game-details.blp:225 cartridges/ui/game-item.blp:41
+#: cartridges/ui/window.blp:138
+msgid "Edit"
+msgstr "편집"
+
+#: cartridges/ui/game-details.blp:235 cartridges/ui/game-details.blp:256
+#: cartridges/ui/game-item.blp:75 cartridges/ui/shortcuts-dialog-mac.blp:54
+#: cartridges/ui/shortcuts-dialog.blp:59 cartridges/ui/window.blp:135
+msgid "Collections"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:283 cartridges/ui/game-item.blp:44
+msgid "Hide"
+msgstr "숨기기"
+
+#: cartridges/ui/game-details.blp:295 cartridges/ui/game-item.blp:50
+msgid "Unhide"
+msgstr "숨기기 취소"
+
+#: cartridges/ui/game-details.blp:316 cartridges/ui/game-details.blp:321
+#, fuzzy
+msgid "Search On"
+msgstr "검색"
+
+#: cartridges/ui/game-details.blp:324
+msgid "HowLongToBeat"
+msgstr "HowLongToBeat"
+
+#: cartridges/ui/game-details.blp:330
+msgid "IGDB"
+msgstr "IGDB"
+
+#: cartridges/ui/game-details.blp:342
+msgid "PCGamingWiki"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:348
+msgid "ProtonDB"
+msgstr "ProtonDB"
+
+#: cartridges/ui/game-details.blp:354 cartridges/ui/preferences.blp:34
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: cartridges/ui/game-details.blp:381
+msgid "Title"
+msgstr "제목"
+
+#: cartridges/ui/game-details.blp:387
+msgid "Developer (optional)"
+msgstr "개발자 (옵션)"
+
+#: cartridges/ui/game-details.blp:395
+msgid "Executable"
+msgstr "실행 가능"
+
+#: cartridges/ui/game-details.blp:402
+msgid "More Info"
+msgstr "추가 정보"
+
+#: cartridges/ui/game-details.blp:409
+msgid ""
+"To launch the executable \"{}\", use the command:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"To open the file \"{}\" with the default application, use:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"If the path contains spaces, make sure to wrap it in double quotes!"
+msgstr ""
+"\"{}\" 실행 파일을 실행하려면, 다음 명령을:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"기본 프로그램으로 \"{}\" 파일을 열려면:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"경로 이름에 공백 문자가 들어가 있을 경우, 경로 이름을 큰 따옴표로 감쌌는지 확"
+"인하십시오!"
+
+#: cartridges/ui/game-item.blp:30
+msgid "Options"
+msgstr ""
+
+#: cartridges/ui/game-item.blp:104
+#, fuzzy
+msgid "Details"
+msgstr "게임 세부 정보"
+
+#: cartridges/ui/game_details.py:145
+msgid "Images"
+msgstr "그림"
+
+#: cartridges/ui/game_details.py:149
+#, fuzzy
+msgid "All Files"
+msgstr "모든 게임"
+
+#: cartridges/ui/game_details.py:168 cartridges/ui/game_details.py:186
+#, fuzzy
+msgid "Couldn't open the image"
+msgstr "게임을 추가할 수 없습니다"
+
+#: cartridges/ui/game_details.py:225
+msgid "Never"
+msgstr "안함"
+
+#: cartridges/ui/game_details.py:227
+msgid "Today"
+msgstr "오늘"
+
+#: cartridges/ui/game_details.py:229
+msgid "Yesterday"
+msgstr "어제"
+
+#: cartridges/ui/game_details.py:233
+msgid "Last Week"
+msgstr "지난 주"
+
+#: cartridges/ui/game_details.py:235
+msgid "This Month"
+msgstr "이번 달"
+
+#: cartridges/ui/game_details.py:237
+msgid "Last Month"
+msgstr "지난 달"
+
+#: cartridges/ui/game_details.py:241
+msgid "Last Year"
+msgstr "작년"
+
+#: cartridges/ui/game_details.py:249
+msgid "program"
+msgstr "프로그램"
+
+#: cartridges/ui/game_details.py:250
+msgid "file.txt"
+msgstr "file.txt"
+
+#: cartridges/ui/game_details.py:251
+#, python-brace-format
+msgid "/path/to/{}"
+msgstr "/디렉터리/경로/{}"
+
+#: cartridges/ui/game_details.py:258
+#, python-brace-format
+msgid "C:\\path\\to\\{}"
+msgstr "C:\\디렉터리\\경로\\{}"
+
+#: cartridges/ui/games.py:230
+#, python-brace-format
+msgid "Couldn't launch {}"
+msgstr ""
+
+#: cartridges/ui/games.py:239
+#, python-brace-format
+msgid "{} hidden"
+msgstr "{} 숨김"
+
+#: cartridges/ui/games.py:248
+#, python-brace-format
+msgid "{} unhidden"
+msgstr "{} 숨김 해제함"
+
+#: cartridges/ui/games.py:312
+#, fuzzy, python-brace-format
+msgid "{} added, {} removed"
+msgstr ", {} 제거함"
+
+#: cartridges/ui/games.py:315
+#, fuzzy, python-brace-format
+msgid "{} game added"
+msgid_plural "{} games added"
+msgstr[0] "게임 {}건을 가져왔습니다"
+
+#: cartridges/ui/games.py:318
+#, fuzzy, python-brace-format
+msgid "{} game removed"
+msgid_plural "{} games removed"
+msgstr[0] "모든 게임을 제거했습니다"
+
+#: cartridges/ui/games.py:320
+msgid "No new games found"
+msgstr "새 게임이 없습니다"
+
+#: cartridges/ui/games.py:331
+msgid "Couldn't store the cover"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:7
+msgid "Behavior"
+msgstr "동작"
+
+#: cartridges/ui/preferences.blp:10
+msgid "Exit After Launching Games"
+msgstr "게임 실행 후 나가기"
+
+#: cartridges/ui/preferences.blp:14
+msgid "Cover Image Launches Game"
+msgstr "표지 그림 선택시 게임 실행"
+
+#: cartridges/ui/preferences.blp:15
+msgid "Swaps the behavior of the cover image and the play button"
+msgstr "표지 그림과 게임하기 단추 동작 바꾸기"
+
+#: cartridges/ui/preferences.blp:20
+msgid "Import"
+msgstr "가져오기"
+
+#: cartridges/ui/preferences.blp:23
+msgid "Import Games Automatically"
+msgstr "자동으로 게임 가져오기"
+
+#: cartridges/ui/preferences.blp:24
+msgid "Check for new games while Cartridges is open"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:28
+msgid "Remove Uninstalled Games"
+msgstr "설치 취소한 게임 제거"
+
+#: cartridges/ui/preferences.blp:29
+msgid "Games their launcher no longer has are hidden, not deleted"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:35
+msgid ""
+"Cover art for games whose launcher supplies none. Needs a free API key from "
+"steamgriddb.com."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:38
+msgid "API Key"
+msgstr "API 키"
+
+#: cartridges/ui/preferences.blp:42
+#, fuzzy
+msgid "Download Missing Covers"
+msgstr "표지 그림 다운로드 중…"
+
+#: cartridges/ui/preferences.blp:43
+msgid ""
+"Look up games with no artwork of their own, the next time the library is "
+"scanned"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:47
+msgid "Prefer Over Official Images"
+msgstr "공식 그림 우선"
+
+#: cartridges/ui/preferences.blp:48
+msgid "Also look up games whose launcher supplies artwork of its own"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:52
+msgid "Prefer Animated Images"
+msgstr "움직이는 그림 우선"
+
+#: cartridges/ui/preferences.blp:53
+msgid ""
+"Take a moving cover where one exists. These often run to tens of megabytes "
+"each."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:58 cartridges/ui/window.blp:131
+msgid "Sources"
+msgstr "공급원"
+
+#: cartridges/ui/preferences.blp:59
+msgid ""
+"Where games are imported from. Changes apply the next time Cartridges starts."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:64
+msgid "Danger Zone"
+msgstr "위험 영역"
+
+#: cartridges/ui/preferences.blp:68
+msgid "Remove All Games"
+msgstr "모든 게임 제거"
+
+#: cartridges/ui/preferences.blp:77
+#, fuzzy
+msgid "Reset Cartridges"
+msgstr "카트리지"
+
+#: cartridges/ui/preferences.py:102
+#, fuzzy
+msgid "No games to remove"
+msgstr "모든 게임을 제거했습니다"
+
+#: cartridges/ui/preferences.py:106
+msgid "All games removed"
+msgstr "모든 게임을 제거했습니다"
+
+#: cartridges/ui/preferences.py:107 cartridges/ui/window.py:254
+msgid "Undo"
+msgstr "실행 취소"
+
+#: cartridges/ui/preferences.py:126
+#, fuzzy
+msgid "Reset Cartridges?"
+msgstr "카트리지"
+
+#: cartridges/ui/preferences.py:128
+msgid ""
+"Every game, cover, collection and setting stored by this app will be "
+"deleted, and the app will close. This cannot be undone."
+msgstr ""
+
+#: cartridges/ui/preferences.py:133
+#, python-brace-format
+msgid "Type “{}” to confirm"
+msgstr ""
+
+#: cartridges/ui/preferences.py:139
+msgid "Reset"
+msgstr ""
+
+#: cartridges/ui/preferences.py:225
+#, fuzzy
+msgid "Reset Location"
+msgstr "위치 설정"
+
+#: cartridges/ui/preferences.py:233
+#, fuzzy
+msgid "Choose Location"
+msgstr "캐시 위치"
+
+#. `.property` is what makes the path the thing being read and the
+#. label the caption above it, rather than the other way around.
+#: cartridges/ui/preferences.py:241
+#, fuzzy
+msgid "Location"
+msgstr "위치 설정"
+
+#. The override even when it has gone missing: the user set it, and
+#. showing them where the source is reading instead would be a lie --
+#. `resolve()` deliberately does not fall back.
+#: cartridges/ui/preferences.py:256
+msgid "Not installed"
+msgstr ""
+
+#: cartridges/ui/preferences.py:260
+#, fuzzy
+msgid "Select Location"
+msgstr "위치 설정"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:6
+#: cartridges/ui/shortcuts-dialog.blp:6
+msgid "General"
+msgstr "일반"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:9
+#: cartridges/ui/shortcuts-dialog.blp:9
+msgid "Search"
+msgstr "검색"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:14
+#: cartridges/ui/shortcuts-dialog.blp:14 cartridges/ui/window.blp:114
+#: cartridges/ui/window.blp:221
+msgid "Toggle Sidebar"
+msgstr "가장 자리 창 표시 전환"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:19
+#: cartridges/ui/shortcuts-dialog.blp:19 cartridges/ui/window.blp:234
+msgid "Main Menu"
+msgstr "메인 메뉴"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:24
+#: cartridges/ui/shortcuts-dialog.blp:24 cartridges/ui/window.blp:240
+msgid "Keyboard Shortcuts"
+msgstr "키보드 바로 가기 키"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:29
+#: cartridges/ui/shortcuts-dialog.blp:29
+msgid "Quit"
+msgstr "끝내기"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:35
+#: cartridges/ui/shortcuts-dialog.blp:35
+msgid "Games"
+msgstr "게임"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:43
+#: cartridges/ui/shortcuts-dialog.blp:48 cartridges/ui/window.blp:209
+msgid "Show Hidden Games"
+msgstr "숨긴 게임 표시"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:48
+#: cartridges/ui/shortcuts-dialog.blp:53
+msgid "Remove Game"
+msgstr "게임 제거"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:57
+#: cartridges/ui/shortcuts-dialog.blp:62
+msgid "Add Collection"
+msgstr ""
+
+#: cartridges/ui/shortcuts-dialog.blp:38 cartridges/ui/window.blp:238
+msgid "Refresh"
+msgstr ""
+
+#: cartridges/ui/window.blp:35 data/co.tduarte.Cartridges.desktop.in:2
+#: data/co.tduarte.Cartridges.metainfo.xml.in:11
+msgid "Cartridges"
+msgstr "카트리지"
+
+#: cartridges/ui/window.blp:126
+msgid "All Games"
+msgstr "모든 게임"
+
+#: cartridges/ui/window.blp:170
+msgid "Sort & Filter"
+msgstr ""
+
+#: cartridges/ui/window.blp:175
+msgid "Sort"
+msgstr "정렬"
+
+#: cartridges/ui/window.blp:178
+msgid "Last Played"
+msgstr "최근 플레이"
+
+#: cartridges/ui/window.blp:184
+msgid "A-Z"
+msgstr "오름차순"
+
+#: cartridges/ui/window.blp:190
+msgid "Z-A"
+msgstr "내림차순"
+
+#: cartridges/ui/window.blp:196
+msgid "Newest"
+msgstr "최신순"
+
+#: cartridges/ui/window.blp:202
+msgid "Oldest"
+msgstr "과거순"
+
+#: cartridges/ui/window.blp:239
+msgid "Preferences"
+msgstr "기본 설정"
+
+#: cartridges/ui/window.blp:241
+msgid "About Cartridges"
+msgstr "카트리지 정보"
+
+#: cartridges/ui/window.blp:338
+msgid "No Games Found"
+msgstr "게임 없음"
+
+#: cartridges/ui/window.blp:339
+msgid "Try a different search"
+msgstr "다른 단어로 검색해보십시오"
+
+#: cartridges/ui/window.blp:348
+msgid "No Hidden Games"
+msgstr "숨긴 게임 없음"
+
+#: cartridges/ui/window.blp:349
+msgid "Games you hide will appear here"
+msgstr "숨긴 게임은 이곳에 나타납니다"
+
+#: cartridges/ui/window.blp:358
+#, fuzzy
+msgid "No Games in {}"
+msgstr "게임 없음"
+
+#: cartridges/ui/window.blp:367
+msgid "No Games"
+msgstr "게임 없음"
+
+#: cartridges/ui/window.blp:368
+msgid "Use the + button to add games"
+msgstr "게임을 추가하려면 + 단추를 사용하십시오"
+
+#: cartridges/ui/window.py:278
+msgid "Close"
+msgstr ""
+
+#: data/co.tduarte.Cartridges.desktop.in:3
+msgid "Game Launcher"
+msgstr "게임 런처"
+
+#: data/co.tduarte.Cartridges.desktop.in:4
+#: data/co.tduarte.Cartridges.metainfo.xml.in:12
+msgid "Launch all your games"
+msgstr "모든 게임을 실행합니다"
+
+#. Translators: Leave "cartridges" untranslated here.
+#: data/co.tduarte.Cartridges.desktop.in:11
+#, fuzzy
+msgid "gaming;games;play;cartridges;launch;launcher;steam;lutris;heroic;epic;bottles;itch;legendary;retroarch;"
+msgstr ""
+"gaming;게임;게이밍;launcher;실행기;실행프로그램;steam;스팀;lutris;루트리"
+"스;heroic;히어로익;bottles;보틀즈;itch;잇치;flatpak;플랫팩;legendary;레젠더"
+"리;retroarch;레트로아키;"
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:14
+msgid "Cartridges is a simple game launcher for all of your games."
+msgstr ""
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:15
+msgid ""
+"Cartridges was created by kramo and its contributors, and the rewrite this "
+"fork continues was written by Jamie, Laura and Zoey. This fork carries the "
+"project on after the original was archived."
+msgstr ""
+
+#~ msgid ""
+#~ "Cartridges is a simple game launcher for all of your games. It has "
+#~ "support for importing games from Steam, Lutris, Heroic and more with no "
+#~ "login necessary. You can sort and hide games or download cover art from "
+#~ "SteamGridDB."
+#~ msgstr ""
+#~ "카트리지는 간단한 게임 실행 프로그램입니다. 스팀, 루트리스, 히어로익 등의 "
+#~ "사이트에서 로그인을 하지 않고 게임을 가져올 수 있습니다. 게임을 정리하고 "
+#~ "숨기거나, SteamGridDB에서 표지를 다운로드할 수 있습니다."
+
+#~ msgid "Edit Game Details"
+#~ msgstr "게임 세부 정보 편집"
+
+#~ msgid "Delete Cover"
+#~ msgstr "표지 삭제"
+
+#~ msgid "Select File"
+#~ msgstr "파일 선택"
+
+#~ msgid "High Quality Images"
+#~ msgstr "고화질 그림"
+
+#~ msgid "Save game covers losslessly at the cost of storage"
+#~ msgstr "게임 표지를 화질 손실 없도록 저장소를 충분히 할애하여 저장"
+
+#~ msgid "Install Location"
+#~ msgstr "설치 위치"
+
+#~ msgid "Import Steam Games"
+#~ msgstr "스팀 게임 가져오기"
+
+#~ msgid "Import Flatpak Games"
+#~ msgstr "플랫팩 게임 가져오기"
+
+#~ msgid "Import Epic Games"
+#~ msgstr "에픽 게임 가져오기"
+
+#~ msgid "Import GOG Games"
+#~ msgstr "GOG 게임 가져오기"
+
+#~ msgid "Import Amazon Games"
+#~ msgstr "아마존 게임 가져오기"
+
+#~ msgid "Import Sideloaded Games"
+#~ msgstr "사이드로디드 게임 가져오기"
+
+#~ msgid "Flatpak"
+#~ msgstr "플랫팩"
+
+#~ msgid "System Location"
+#~ msgstr "시스템 위치"
+
+#~ msgid "User Location"
+#~ msgstr "사용자 위치"
+
+#~ msgid "Import Game Launchers"
+#~ msgstr "게임 실행 프로그램 가져오기"
+
+#~ msgid "Authentication"
+#~ msgstr "인증"
+
+#~ msgid "Use SteamGridDB"
+#~ msgstr "SteamGridDB 활용"
+
+#~ msgid "Download images when adding or importing games"
+#~ msgstr "게임을 추가하거나 가져올 때 표지 그림 다운로드"
+
+#~ msgid "Update Covers"
+#~ msgstr "표지 그림 업데이트"
+
+#~ msgid "Fetch covers for games already in your library"
+#~ msgstr "라이브러리에 이미 있는 게임 표지 그림 가져오기"
+
+#~ msgid "Update"
+#~ msgstr "업데이트"
+
+#~ msgid "Imported"
+#~ msgstr "가져옴"
+
+#~ msgid "Hidden Games"
+#~ msgstr "숨긴 게임"
+
+#~ msgid "Game Title"
+#~ msgstr "게임 제목"
+
+#~ msgid "Show Hidden"
+#~ msgstr "숨긴 게임 표시"
+
+#~ msgid "{} launched"
+#~ msgstr "{} 실행함"
+
+#~ msgid "Add New Game"
+#~ msgstr "새 게임 추가"
+
+#~ msgid "Executables"
+#~ msgstr "실행 파일"
+
+#~ msgid "Game title cannot be empty."
+#~ msgstr "게임 제목은 비워둘 수 없습니다."
+
+#~ msgid "Executable cannot be empty."
+#~ msgstr "실행 파일을 비워둘 수 없습니다."
+
+#~ msgid "Couldn't Apply Preferences"
+#~ msgstr "기본 설정을 적용할 수 없습니다"
+
+#~ msgid ""
+#~ "An API key is required to use SteamGridDB. You can generate one {}here{}."
+#~ msgstr ""
+#~ "SteamGridDB를 활용하려면 API 키가 필요합니다. {}여기{}에서 만들 수 있습니"
+#~ "다."
+
+#~ msgid "Covers updated"
+#~ msgstr "표지 그림을 업데이트했습니다"
+
+#~ msgid "Installation Not Found"
+#~ msgstr "설치한 항목이 없습니다"
+
+#~ msgid "Select a valid directory"
+#~ msgstr "올바른 디렉터리를 선택하십시오"
+
+#~ msgid "Warning"
+#~ msgstr "경고"
+
+#~ msgid "Invalid Directory"
+#~ msgstr "부적절한 디렉터리"
+
+#~ msgid "Dismiss"
+#~ msgstr "버리기"
+
+#~ msgid "Importing Games…"
+#~ msgstr "게임 가져오는 중…"
+
+#~ msgid "The following errors occured during import:"
+#~ msgstr "가져오는 동안 다음 오류가 나타났습니다:"
+
+#~ msgid "Select the {} cache directory."
+#~ msgstr "{} 캐시 디렉터리를 선택하십시오."
+
+#~ msgid "Select the {} configuration directory."
+#~ msgstr "{} 설정 디렉터리를 선택하십시오."
+
+#~ msgid "Select the {} data directory."
+#~ msgstr "{} 데이터 디렉터리를 선택하십시오."
+
+#~ msgid "Couldn't Authenticate SteamGridDB"
+#~ msgstr "SteamGridDB를 인증할 수 없습니다"
+
+#~ msgid "Verify your API key in preferences"
+#~ msgstr "기본 설정에서 API 키를 검증하십시오"
+
+#, fuzzy
+#~ msgid "1 game imported"
+#~ msgid_plural "{} games imported"
+#~ msgstr[0] "게임 {}건을 가져왔습니다"
+
+#, fuzzy
+#~ msgid "1 removed"
+#~ msgid_plural "{} removed"
+#~ msgstr[0] "{}건을 제거했습니다"
+
+#~ msgid "Library"
+#~ msgstr "라이브러리"
+
+#, fuzzy
+#~| msgid "No Games"
+#~ msgid "Import games"
+#~ msgstr "게임이 없습니다"
+
+#~ msgid "Back"
+#~ msgstr "뒤로"
+
+#, fuzzy
+#~| msgid "Launch your games"
+#~ msgid "Search games"
+#~ msgstr "게임을 실행합니다"

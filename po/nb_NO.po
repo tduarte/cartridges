@@ -1,0 +1,1043 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cartridges package.
+# kramo <contact@kramo.hu>, 2023.
+# Allan Nordhøy <epost@anotheragency.no>, 2023.
+# sunniva <weblate@turtle.garden>, 2024.
+# Sunniva Løvstad <weblate@turtle.garden>, 2025.
+msgid ""
+msgstr ""
+"Project-Id-Version: cartridges\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-11 18:26-0700\n"
+"PO-Revision-Date: 2025-08-10 00:15+0000\n"
+"Last-Translator: Sunniva Løvstad <weblate@turtle.garden>\n"
+"Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/"
+"cartridges/cartridges/nb_NO/>\n"
+"Language: nb_NO\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.13-dev\n"
+
+#: cartridges/application.py:31
+msgid "Play a game and exit"
+msgstr ""
+
+#: cartridges/application.py:32
+msgid "GAME_ID"
+msgstr ""
+
+#: cartridges/application.py:38
+msgid "Open the library with a search already entered"
+msgstr ""
+
+#: cartridges/application.py:39
+msgid "TERMS"
+msgstr ""
+
+#. Translators: Replace "translator-credits" with your name/username,
+#. and optionally a URL or an email in <user@example.org> format.
+#: cartridges/application.py:143
+msgid "translator-credits"
+msgstr ""
+"Allan Nordhøy <epost@anotheragency.no>\n"
+"Sunniva Løvstad <cartridges@turtle.garden>"
+
+#: cartridges/sgdb.py:305
+msgid "SteamGridDB refused the API key"
+msgstr ""
+
+#: cartridges/sgdb.py:307
+msgid ""
+"Cover art will not be downloaded. Check the key in Preferences, then refresh "
+"the library."
+msgstr ""
+
+#: cartridges/sources/bottles.py:21
+msgid "Bottles"
+msgstr "Bottles"
+
+#: cartridges/sources/desktop.py:21
+#, fuzzy
+msgid "Desktop"
+msgstr "Skrivebordsoppføringer"
+
+#: cartridges/sources/heroic.py:20
+msgid "Heroic"
+msgstr "Heroic"
+
+#: cartridges/sources/imported.py:15
+msgid "Added"
+msgstr "Tillagte"
+
+#: cartridges/sources/itch.py:16
+msgid "itch"
+msgstr "itch"
+
+#: cartridges/sources/legendary.py:16
+msgid "Legendary"
+msgstr "Legendary"
+
+#: cartridges/sources/lutris.py:16 cartridges/ui/game-details.blp:336
+msgid "Lutris"
+msgstr "Lutris"
+
+#: cartridges/sources/retroarch.py:18
+msgid "RetroArch"
+msgstr "RetroArch"
+
+#: cartridges/sources/retroarch.py:96
+msgid "No RetroArch Core Selected"
+msgstr "Ingen RetroArch-kjerne valgt"
+
+#: cartridges/sources/retroarch.py:97
+#, fuzzy
+msgid "These playlists have no default core:"
+msgstr "De følgende spillelister har ingen standardkjerne:"
+
+#: cartridges/sources/retroarch.py:101
+#, fuzzy
+msgid "Games with no core selected were not imported."
+msgstr "Spill med ingen kjerne valgt har ikke blitt importert"
+
+#: cartridges/sources/steam.py:24
+msgid "Steam"
+msgstr "Steam"
+
+#: cartridges/sources/waydroid.py:34
+msgid "Waydroid"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:22 cartridges/ui/game-details.blp:241
+#: cartridges/ui/game-item.blp:59 cartridges/ui/window.blp:27
+#, fuzzy
+msgid "New Collection"
+msgstr "Angi lagringssted"
+
+#: cartridges/ui/collection-details.blp:44 cartridges/ui/game-details.blp:439
+#: cartridges/ui/preferences.py:138
+msgid "Cancel"
+msgstr "Avbryt"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Apply"
+msgstr "Bruk"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Add"
+msgstr "Legg til"
+
+#: cartridges/ui/collection-details.blp:62
+msgid "Name"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:87 cartridges/ui/game-details.blp:306
+#: cartridges/ui/game-item.blp:55 cartridges/ui/window.blp:139
+msgid "Remove"
+msgstr "Fjern"
+
+#: cartridges/ui/collections.py:235 cartridges/ui/games.py:259
+#, python-brace-format
+msgid "{} removed"
+msgstr "{} fjernet"
+
+#: cartridges/ui/game-details.blp:29 cartridges/ui/shortcuts-dialog-mac.blp:38
+#: cartridges/ui/shortcuts-dialog.blp:43 cartridges/ui/window.blp:227
+msgid "Add Game"
+msgstr "Legg til spill"
+
+#: cartridges/ui/game-details.blp:118 cartridges/ui/game_details.py:156
+#, fuzzy
+msgid "Set Cover"
+msgstr "Nytt omslag"
+
+#: cartridges/ui/game-details.blp:130
+#, fuzzy
+msgid "Remove Cover"
+msgstr "Fjern spill"
+
+#: cartridges/ui/game-details.blp:186
+msgid "Last played: {}"
+msgstr "Sist spilt: {}"
+
+#: cartridges/ui/game-details.blp:195
+msgid "Added: {}"
+msgstr "Tillagt: {}"
+
+#: cartridges/ui/game-details.blp:208 cartridges/ui/game-item.blp:104
+msgid "Play"
+msgstr "Spill"
+
+#: cartridges/ui/game-details.blp:225 cartridges/ui/game-item.blp:41
+#: cartridges/ui/window.blp:138
+msgid "Edit"
+msgstr "Rediger"
+
+#: cartridges/ui/game-details.blp:235 cartridges/ui/game-details.blp:256
+#: cartridges/ui/game-item.blp:75 cartridges/ui/shortcuts-dialog-mac.blp:54
+#: cartridges/ui/shortcuts-dialog.blp:59 cartridges/ui/window.blp:135
+msgid "Collections"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:283 cartridges/ui/game-item.blp:44
+msgid "Hide"
+msgstr "Skjul"
+
+#: cartridges/ui/game-details.blp:295 cartridges/ui/game-item.blp:50
+msgid "Unhide"
+msgstr "Vis"
+
+#: cartridges/ui/game-details.blp:316 cartridges/ui/game-details.blp:321
+#, fuzzy
+msgid "Search On"
+msgstr "Søk"
+
+#: cartridges/ui/game-details.blp:324
+msgid "HowLongToBeat"
+msgstr "HowLongToBeat"
+
+#: cartridges/ui/game-details.blp:330
+msgid "IGDB"
+msgstr "IGDB"
+
+#: cartridges/ui/game-details.blp:342
+msgid "PCGamingWiki"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:348
+msgid "ProtonDB"
+msgstr "ProtonDB"
+
+#: cartridges/ui/game-details.blp:354 cartridges/ui/preferences.blp:34
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: cartridges/ui/game-details.blp:381
+msgid "Title"
+msgstr "Navn"
+
+#: cartridges/ui/game-details.blp:387
+msgid "Developer (optional)"
+msgstr "Utvikler (valgfritt)"
+
+#: cartridges/ui/game-details.blp:395
+msgid "Executable"
+msgstr "Kjørbar"
+
+#: cartridges/ui/game-details.blp:402
+msgid "More Info"
+msgstr "Mer informasjon"
+
+#: cartridges/ui/game-details.blp:409
+msgid ""
+"To launch the executable \"{}\", use the command:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"To open the file \"{}\" with the default application, use:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"If the path contains spaces, make sure to wrap it in double quotes!"
+msgstr ""
+"Start den kjørbare «{}»-filen med denne kommandoen:\n"
+"\n"
+"<tt>«{}»</tt>\n"
+"\n"
+"For å åpne filen «{}» med forvalgt program bruker du:\n"
+"\n"
+"<tt>{} «{}»</tt>\n"
+"\n"
+"Hvis stien inneholder mellomrom, må du pakke den inn i doble engelske "
+"sitattegn."
+
+#: cartridges/ui/game-item.blp:30
+msgid "Options"
+msgstr ""
+
+#: cartridges/ui/game-item.blp:104
+msgid "Details"
+msgstr "Detaljer"
+
+#: cartridges/ui/game_details.py:145
+msgid "Images"
+msgstr "Bilder"
+
+#: cartridges/ui/game_details.py:149
+#, fuzzy
+msgid "All Files"
+msgstr "Alle spill"
+
+#: cartridges/ui/game_details.py:168 cartridges/ui/game_details.py:186
+#, fuzzy
+msgid "Couldn't open the image"
+msgstr "Kunne ikke importere spill"
+
+#: cartridges/ui/game_details.py:225
+msgid "Never"
+msgstr "Aldri"
+
+#: cartridges/ui/game_details.py:227
+msgid "Today"
+msgstr "I dag"
+
+#: cartridges/ui/game_details.py:229
+msgid "Yesterday"
+msgstr "I går"
+
+#: cartridges/ui/game_details.py:233
+msgid "Last Week"
+msgstr "Forrige uke"
+
+#: cartridges/ui/game_details.py:235
+msgid "This Month"
+msgstr "Denne måneden"
+
+#: cartridges/ui/game_details.py:237
+msgid "Last Month"
+msgstr "Forrige måned"
+
+#: cartridges/ui/game_details.py:241
+msgid "Last Year"
+msgstr "I fjor"
+
+#: cartridges/ui/game_details.py:249
+msgid "program"
+msgstr "program"
+
+#: cartridges/ui/game_details.py:250
+msgid "file.txt"
+msgstr "fil.txt"
+
+#: cartridges/ui/game_details.py:251
+#, python-brace-format
+msgid "/path/to/{}"
+msgstr "/sti/til/{}"
+
+#: cartridges/ui/game_details.py:258
+#, python-brace-format
+msgid "C:\\path\\to\\{}"
+msgstr "C:\\sti\\til\\{}"
+
+#: cartridges/ui/games.py:230
+#, python-brace-format
+msgid "Couldn't launch {}"
+msgstr ""
+
+#: cartridges/ui/games.py:239
+#, python-brace-format
+msgid "{} hidden"
+msgstr "{} skjult"
+
+#: cartridges/ui/games.py:248
+#, python-brace-format
+msgid "{} unhidden"
+msgstr "{} synlig"
+
+#: cartridges/ui/games.py:312
+#, fuzzy, python-brace-format
+msgid "{} added, {} removed"
+msgstr ", {} fjernet"
+
+#: cartridges/ui/games.py:315
+#, fuzzy, python-brace-format
+msgid "{} game added"
+msgid_plural "{} games added"
+msgstr[0] "{} spill importert"
+msgstr[1] "{} spill importert"
+
+#: cartridges/ui/games.py:318
+#, fuzzy, python-brace-format
+msgid "{} game removed"
+msgid_plural "{} games removed"
+msgstr[0] "Alle spill fjernet"
+msgstr[1] "Alle spill fjernet"
+
+#: cartridges/ui/games.py:320
+msgid "No new games found"
+msgstr "Fant ingen nye spill"
+
+#: cartridges/ui/games.py:331
+#, fuzzy
+msgid "Couldn't store the cover"
+msgstr "Kunne ikke importere spill"
+
+#: cartridges/ui/preferences.blp:7
+msgid "Behavior"
+msgstr "Atferd"
+
+#: cartridges/ui/preferences.blp:10
+msgid "Exit After Launching Games"
+msgstr "Avslutt etter oppstart av spill"
+
+#: cartridges/ui/preferences.blp:14
+msgid "Cover Image Launches Game"
+msgstr "Omslagsbilde starter spill"
+
+#: cartridges/ui/preferences.blp:15
+msgid "Swaps the behavior of the cover image and the play button"
+msgstr "Bytter adferd for omslagsbilde og spill-knapp"
+
+#: cartridges/ui/preferences.blp:20
+msgid "Import"
+msgstr "Importer"
+
+#: cartridges/ui/preferences.blp:23
+msgid "Import Games Automatically"
+msgstr "Importer spill automatisk"
+
+#: cartridges/ui/preferences.blp:24
+msgid "Check for new games while Cartridges is open"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:28
+msgid "Remove Uninstalled Games"
+msgstr "Fjern avinstallerte spill"
+
+#: cartridges/ui/preferences.blp:29
+msgid "Games their launcher no longer has are hidden, not deleted"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:35
+msgid ""
+"Cover art for games whose launcher supplies none. Needs a free API key from "
+"steamgriddb.com."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:38
+msgid "API Key"
+msgstr "API-nøkkel"
+
+#: cartridges/ui/preferences.blp:42
+#, fuzzy
+msgid "Download Missing Covers"
+msgstr "Laster ned omslag…"
+
+#: cartridges/ui/preferences.blp:43
+msgid ""
+"Look up games with no artwork of their own, the next time the library is "
+"scanned"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:47
+msgid "Prefer Over Official Images"
+msgstr "Foretrekk fremfor offisielle bilder"
+
+#: cartridges/ui/preferences.blp:48
+msgid "Also look up games whose launcher supplies artwork of its own"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:52
+msgid "Prefer Animated Images"
+msgstr "Foretrekk animerte bilder"
+
+#: cartridges/ui/preferences.blp:53
+msgid ""
+"Take a moving cover where one exists. These often run to tens of megabytes "
+"each."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:58 cartridges/ui/window.blp:131
+msgid "Sources"
+msgstr "Kilder"
+
+#: cartridges/ui/preferences.blp:59
+msgid ""
+"Where games are imported from. Changes apply the next time Cartridges starts."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:64
+msgid "Danger Zone"
+msgstr "Faresone"
+
+#: cartridges/ui/preferences.blp:68
+msgid "Remove All Games"
+msgstr "Fjern alle spill"
+
+#: cartridges/ui/preferences.blp:77
+#, fuzzy
+msgid "Reset Cartridges"
+msgstr "Cartridges"
+
+#: cartridges/ui/preferences.py:102
+#, fuzzy
+msgid "No games to remove"
+msgstr "Alle spill fjernet"
+
+#: cartridges/ui/preferences.py:106
+msgid "All games removed"
+msgstr "Alle spill fjernet"
+
+#: cartridges/ui/preferences.py:107 cartridges/ui/window.py:254
+msgid "Undo"
+msgstr "Angre"
+
+#: cartridges/ui/preferences.py:126
+#, fuzzy
+msgid "Reset Cartridges?"
+msgstr "Cartridges"
+
+#: cartridges/ui/preferences.py:128
+msgid ""
+"Every game, cover, collection and setting stored by this app will be "
+"deleted, and the app will close. This cannot be undone."
+msgstr ""
+
+#: cartridges/ui/preferences.py:133
+#, python-brace-format
+msgid "Type “{}” to confirm"
+msgstr ""
+
+#: cartridges/ui/preferences.py:139
+#, fuzzy
+msgid "Reset"
+msgstr "Tilbakestill"
+
+#: cartridges/ui/preferences.py:225
+#, fuzzy
+msgid "Reset Location"
+msgstr "Angi lagringssted"
+
+#: cartridges/ui/preferences.py:233
+#, fuzzy
+msgid "Choose Location"
+msgstr "Posisjon for Lutris-hurtiglager"
+
+#. `.property` is what makes the path the thing being read and the
+#. label the caption above it, rather than the other way around.
+#: cartridges/ui/preferences.py:241
+#, fuzzy
+msgid "Location"
+msgstr "Angi lagringssted"
+
+#. The override even when it has gone missing: the user set it, and
+#. showing them where the source is reading instead would be a lie --
+#. `resolve()` deliberately does not fall back.
+#: cartridges/ui/preferences.py:256
+msgid "Not installed"
+msgstr ""
+
+#: cartridges/ui/preferences.py:260
+#, fuzzy
+msgid "Select Location"
+msgstr "Angi lagringssted"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:6
+#: cartridges/ui/shortcuts-dialog.blp:6
+msgid "General"
+msgstr "Generelt"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:9
+#: cartridges/ui/shortcuts-dialog.blp:9
+msgid "Search"
+msgstr "Søk"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:14
+#: cartridges/ui/shortcuts-dialog.blp:14 cartridges/ui/window.blp:114
+#: cartridges/ui/window.blp:221
+msgid "Toggle Sidebar"
+msgstr "Vis/skjul sidefelt"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:19
+#: cartridges/ui/shortcuts-dialog.blp:19 cartridges/ui/window.blp:234
+msgid "Main Menu"
+msgstr "Hovedmeny"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:24
+#: cartridges/ui/shortcuts-dialog.blp:24 cartridges/ui/window.blp:240
+msgid "Keyboard Shortcuts"
+msgstr "Tastatursnarveier"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:29
+#: cartridges/ui/shortcuts-dialog.blp:29
+msgid "Quit"
+msgstr "Avslutt"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:35
+#: cartridges/ui/shortcuts-dialog.blp:35
+msgid "Games"
+msgstr "Spill"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:43
+#: cartridges/ui/shortcuts-dialog.blp:48 cartridges/ui/window.blp:209
+msgid "Show Hidden Games"
+msgstr "Vis skjulte spill"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:48
+#: cartridges/ui/shortcuts-dialog.blp:53
+msgid "Remove Game"
+msgstr "Fjern spill"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:57
+#: cartridges/ui/shortcuts-dialog.blp:62
+msgid "Add Collection"
+msgstr ""
+
+#: cartridges/ui/shortcuts-dialog.blp:38 cartridges/ui/window.blp:238
+msgid "Refresh"
+msgstr ""
+
+#: cartridges/ui/window.blp:35 data/co.tduarte.Cartridges.desktop.in:2
+#: data/co.tduarte.Cartridges.metainfo.xml.in:11
+msgid "Cartridges"
+msgstr "Cartridges"
+
+#: cartridges/ui/window.blp:126
+msgid "All Games"
+msgstr "Alle spill"
+
+#: cartridges/ui/window.blp:170
+msgid "Sort & Filter"
+msgstr ""
+
+#: cartridges/ui/window.blp:175
+msgid "Sort"
+msgstr "Sorter"
+
+#: cartridges/ui/window.blp:178
+msgid "Last Played"
+msgstr "Sist spilt"
+
+#: cartridges/ui/window.blp:184
+msgid "A-Z"
+msgstr "A-Å"
+
+#: cartridges/ui/window.blp:190
+msgid "Z-A"
+msgstr "Å-A"
+
+#: cartridges/ui/window.blp:196
+msgid "Newest"
+msgstr "Nyeste"
+
+#: cartridges/ui/window.blp:202
+msgid "Oldest"
+msgstr "Eldste"
+
+#: cartridges/ui/window.blp:239
+msgid "Preferences"
+msgstr "Brukervalg"
+
+#: cartridges/ui/window.blp:241
+msgid "About Cartridges"
+msgstr "Om Cartridges"
+
+#: cartridges/ui/window.blp:338
+msgid "No Games Found"
+msgstr "Fant ingen spill"
+
+#: cartridges/ui/window.blp:339
+msgid "Try a different search"
+msgstr "Prøv et forskjellig søk"
+
+#: cartridges/ui/window.blp:348
+msgid "No Hidden Games"
+msgstr "Ingen skjulte spill"
+
+#: cartridges/ui/window.blp:349
+msgid "Games you hide will appear here"
+msgstr "Spill du skjuler vil vises her"
+
+#: cartridges/ui/window.blp:358
+#, fuzzy
+msgid "No Games in {}"
+msgstr "Ingen spill"
+
+#: cartridges/ui/window.blp:367
+msgid "No Games"
+msgstr "Ingen spill"
+
+#: cartridges/ui/window.blp:368
+msgid "Use the + button to add games"
+msgstr "Bruk «+»-knappen for å legge til spill"
+
+#: cartridges/ui/window.py:278
+msgid "Close"
+msgstr ""
+
+#: data/co.tduarte.Cartridges.desktop.in:3
+msgid "Game Launcher"
+msgstr "Spillutvalgstarter"
+
+#: data/co.tduarte.Cartridges.desktop.in:4
+#: data/co.tduarte.Cartridges.metainfo.xml.in:12
+msgid "Launch all your games"
+msgstr "Start alle spillene dine"
+
+#. Translators: Leave "cartridges" untranslated here.
+#: data/co.tduarte.Cartridges.desktop.in:11
+#, fuzzy
+msgid "gaming;games;play;cartridges;launch;launcher;steam;lutris;heroic;epic;bottles;itch;legendary;retroarch;"
+msgstr "gaming;lansere;spillstartere;steam;lutris;heroic;bottles;flasker;flatpak;legendary;retroarch;"
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:14
+msgid "Cartridges is a simple game launcher for all of your games."
+msgstr ""
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:15
+msgid ""
+"Cartridges was created by kramo and its contributors, and the rewrite this "
+"fork continues was written by Jamie, Laura and Zoey. This fork carries the "
+"project on after the original was archived."
+msgstr ""
+
+#~ msgid ""
+#~ "Cartridges is a simple game launcher for all of your games. It has "
+#~ "support for importing games from Steam, Lutris, Heroic and more with no "
+#~ "login necessary. You can sort and hide games or download cover art from "
+#~ "SteamGridDB."
+#~ msgstr ""
+#~ "Cartridges er en enkel spillutvalgsoppstarter for alle spillene dine. Den "
+#~ "har støtte for importering av spill fra Steam, Lutris, Heroic, og flere "
+#~ "uten innlogging. Du kan sortere og skjule spil eller laste ned "
+#~ "omslagsbilder fra SteamGridDB."
+
+#~ msgid "Game Details"
+#~ msgstr "Spilldetaljer"
+
+#~ msgid "Edit Game Details"
+#~ msgstr "Rediger spilldetaljer"
+
+#~ msgid "Delete Cover"
+#~ msgstr "Fjern omslag"
+
+#~ msgid "Select File"
+#~ msgstr "Velg fil"
+
+#~ msgid "High Quality Images"
+#~ msgstr "Høykvalitetsbilder"
+
+#~ msgid "Save game covers losslessly at the cost of storage"
+#~ msgstr "Lagre spillomslag tapsfritt på bekostning av lagringsplass"
+
+#~ msgid "Install Location"
+#~ msgstr "Installasjonssted"
+
+#~ msgid "Import Steam Games"
+#~ msgstr "Import Steam-spill"
+
+#~ msgid "Import Flatpak Games"
+#~ msgstr "Importer Flatpak-spill"
+
+#~ msgid "Import Epic Games"
+#~ msgstr "Importer Epic-spill"
+
+#~ msgid "Import GOG Games"
+#~ msgstr "Importer GOG-spill"
+
+#~ msgid "Import Amazon Games"
+#~ msgstr "Importer Amazon-spill"
+
+#~ msgid "Import Sideloaded Games"
+#~ msgstr "Importer sideinnlastede spill"
+
+#~ msgid "Flatpak"
+#~ msgstr "Flatpak"
+
+#~ msgid "System Location"
+#~ msgstr "System-lagringssted"
+
+#~ msgid "User Location"
+#~ msgstr "Bruker-lagringssted"
+
+#~ msgid "Import Game Launchers"
+#~ msgstr "Importer spillstartere"
+
+#~ msgid "Authentication"
+#~ msgstr "Identitetsbekreftelse"
+
+#~ msgid "Use SteamGridDB"
+#~ msgstr "Bruk SteamGridDB"
+
+#~ msgid "Download images when adding or importing games"
+#~ msgstr "Last ned bilder når spill legges til eller importeres"
+
+#~ msgid "Update Covers"
+#~ msgstr "Oppdater omslag"
+
+#~ msgid "Fetch covers for games already in your library"
+#~ msgstr "Hente omslag til spill som allerede finnes i biblioteket ditt"
+
+#~ msgid "Update"
+#~ msgstr "Oppdater"
+
+#~ msgid "Imported"
+#~ msgstr "Importerte"
+
+#~ msgid "Hidden Games"
+#~ msgstr "Skjulte spill"
+
+#~ msgid "Game Title"
+#~ msgstr "Spillnavn"
+
+#~ msgid "Show Hidden"
+#~ msgstr "Vis skjulte"
+
+#~ msgid "{} launched"
+#~ msgstr "{} startet"
+
+#~ msgid "Add New Game"
+#~ msgstr "Legg til nytt spill"
+
+#~ msgid "Executables"
+#~ msgstr "Kjørbare filer"
+
+#~ msgid "Couldn't Add Game"
+#~ msgstr "Kunne ikke legge til spill"
+
+#~ msgid "Game title cannot be empty."
+#~ msgstr "Spillnavnet kan ikke være tomt."
+
+#~ msgid "Executable cannot be empty."
+#~ msgstr "Kjørbar fil må angis."
+
+#~ msgid "Couldn't Apply Preferences"
+#~ msgstr "Kunne ikke ta i bruk endringer"
+
+#~ msgid ""
+#~ "An API key is required to use SteamGridDB. You can generate one {}here{}."
+#~ msgstr ""
+#~ "En API-nøkkel kreves for å bruke SteamGridDB. Du kan generere en {}her{}."
+
+#~ msgid "Covers updated"
+#~ msgstr "Omslag oppdaterte"
+
+#~ msgid "Installation Not Found"
+#~ msgstr "Fant ikke installasjon"
+
+#~ msgid "Select a valid directory"
+#~ msgstr "Velg en gyldig datamappe"
+
+#~ msgid "Warning"
+#~ msgstr "Advarsel"
+
+#~ msgid "Invalid Directory"
+#~ msgstr "Ugyldig filmappe"
+
+#~ msgid "Dismiss"
+#~ msgstr "Forkast"
+
+#~ msgid "Importing Games…"
+#~ msgstr "Importerer spill …"
+
+#~ msgid "The following errors occured during import:"
+#~ msgstr "De følgende feilene oppsto under importering:"
+
+#~ msgid "Select the {} cache directory."
+#~ msgstr "Velg {}-hurtiglagermappen."
+
+#~ msgid "Select the {} configuration directory."
+#~ msgstr "Velg {}-oppsettsmappen."
+
+#~ msgid "Select the {} data directory."
+#~ msgstr "Velg {}-datamappen."
+
+#~ msgid "Couldn't Authenticate SteamGridDB"
+#~ msgstr "Kunne ikke autentisere SteamGridDB"
+
+#~ msgid "Verify your API key in preferences"
+#~ msgstr "Verifiser API-nøkkelen din i Brukervalg"
+
+#~ msgid "1 game imported"
+#~ msgid_plural "{} games imported"
+#~ msgstr[0] "{} spill importert"
+#~ msgstr[1] "{} spill importert"
+
+#~ msgid "1 removed"
+#~ msgid_plural "{} removed"
+#~ msgstr[0] "{} spill fjernet"
+#~ msgstr[1] "{} spill fjernet"
+
+#~ msgid "Library"
+#~ msgstr "Bibliotek"
+
+#~ msgid "Show preferences"
+#~ msgstr "Vis innstillinger"
+
+#~ msgid "Shortcuts"
+#~ msgstr "Snarveier"
+
+#~ msgid "Open menu"
+#~ msgstr "Åpne meny"
+
+#~ msgid "Add new game"
+#~ msgstr "Legg til nytt spill"
+
+#~ msgid "Import games"
+#~ msgstr "Importer spill"
+
+#~ msgid "Back"
+#~ msgstr "Tilbake"
+
+#, fuzzy
+#~ msgid "Search games"
+#~ msgstr "Søk"
+
+#, fuzzy
+#~| msgid "Show hidden games"
+#~ msgid "Search hidden games"
+#~ msgstr "Vis skjulte spill"
+
+#~ msgid "The title of the game"
+#~ msgstr "Navnet på spillet"
+
+#~ msgid "Developer"
+#~ msgstr "Utvikler"
+
+#~ msgid "File to open or command to run when launching the game"
+#~ msgstr "Fil å åpne eller kommando å kjøre ved oppstart av spillet"
+
+#~ msgid "Confirm"
+#~ msgstr "Bekreft"
+
+#, fuzzy
+#~ msgid "Directory not Valid"
+#~ msgstr "Kunne ikke finne Steam-mappen."
+
+#, fuzzy
+#~ msgid "Configuration"
+#~ msgstr "Bekreft"
+
+#~ msgid "Steam Install Location"
+#~ msgstr "Installasjonssted for Steam"
+
+#~ msgid "Lutris Install Location"
+#~ msgstr "Installasjonssted for Lutris"
+
+#~ msgid "Heroic Install Location"
+#~ msgstr "Installasjonssted for Heroic"
+
+#~ msgid "Bottles Install Location"
+#~ msgstr "Installasjonssted for Bottles"
+
+#, fuzzy
+#~ msgid "Cache Not Found"
+#~ msgstr "Fant ikke hurtiglager"
+
+#, fuzzy
+#~ msgid "Select the Lutris cache directory."
+#~ msgstr "Velg {name}-datamappen."
+
+#~ msgid "Directory to use when importing games"
+#~ msgstr "Mappe å bruke ved import av spill"
+
+#~ msgid "Extra Steam Libraries"
+#~ msgstr "Ekstra Steam-bibliotek"
+
+#, fuzzy
+#~ msgid "Select other directories where you have Steam games installed"
+#~ msgstr "Velg andre mapper der du har Steam-spill installert"
+
+#~ msgid "Clear"
+#~ msgstr "Tøm"
+
+#, fuzzy
+#~ msgid "Directory to use when importing game covers"
+#~ msgstr "Mappe å bruke ved import av spillomslag"
+
+#~ msgid "No new games were found on your system."
+#~ msgstr "Fant ingen nye spill på systemet ditt."
+
+#~ msgid "Successfully imported 1 game."
+#~ msgstr "Importerte ett spill."
+
+#, fuzzy
+#~ msgid "Successfully imported {} games."
+#~ msgstr "Importerte {} spill."
+
+#, fuzzy
+#~ msgid ""
+#~ "Looks like you have multiple Steam libraries. Would you like to add them "
+#~ "in preferences?"
+#~ msgstr ""
+#~ "Du har flere Steam-bibliotek. Vil du legge dem til i innstillingene?"
+
+#~ msgid "Launch your games"
+#~ msgstr "Start spillene dine"
+
+#, python-brace-format
+#~ msgid "Last played: {last_played_date}"
+#~ msgstr "Sist spilt: {last_played_date}"
+
+#, python-brace-format
+#~ msgid "Successfully imported {games_no} games."
+#~ msgstr "Importerte {games_no} spill."
+
+#, python-brace-format
+#~ msgid "C:\\path\\to\\{file_name}"
+#~ msgstr "C:\\sti\\til\\{file_name}"
+
+#, python-brace-format
+#~ msgid "/path/to/{file_name}"
+#~ msgstr "/sti/til/{file_name}"
+
+#, fuzzy
+#~ msgctxt "shortcuts window"
+#~ msgid "General"
+#~ msgstr "Generelt"
+
+#, fuzzy
+#~ msgctxt "shortcuts window"
+#~ msgid "Search"
+#~ msgstr "Søk"
+
+#, fuzzy
+#~ msgctxt "shortcuts window"
+#~ msgid "Undo"
+#~ msgstr "Angre"
+
+#~ msgid "First stable release"
+#~ msgstr "Første ordentlige utgave"
+
+#~ msgctxt "shortcut window"
+#~ msgid "General"
+#~ msgstr "Generelt"
+
+#~ msgctxt "shortcut window"
+#~ msgid "Search"
+#~ msgstr "Søk"
+
+#~ msgctxt "shortcut window"
+#~ msgid "Undo"
+#~ msgstr "Angre"
+
+#~ msgid "The Bottles directory cannot be found."
+#~ msgstr "Finner ikke Bottles-mappen."
+
+#~ msgid "Set Bottles Location"
+#~ msgstr "Sett mappe for Bottles"
+
+#~ msgid "No new games were found in the Bottles library."
+#~ msgstr "Fant ingen nye spill i Bottles-biblioteket."
+
+#~ msgid "Bottles Games Imported"
+#~ msgstr "Bottles-spill importert"
+
+#~ msgid "The Heroic directory cannot be found."
+#~ msgstr "Finner ikke Heroic-spillmappen."
+
+#~ msgid "Heroic Games Imported"
+#~ msgstr "Heroic-spill importert"
+
+#~ msgid "No new games were found in the Steam library."
+#~ msgstr "Fant ingen nye spill i Steam-biblioteket."
+
+#, fuzzy
+#~ msgid "Talking to Steam"
+#~ msgstr "Snakker med Steam"
+
+#, fuzzy
+#~ msgid "Successfully imported {str(len(bottles_games))} games."
+#~ msgstr "Importerte ett spill."
+
+#, fuzzy
+#~ msgid "Successfully imported {str(len(heroic_games))} games."
+#~ msgstr "Importerte ett spill."
+
+#~ msgid "Successfully imported"
+#~ msgstr "Importert"
+
+#~ msgid "games."
+#~ msgstr "spill."

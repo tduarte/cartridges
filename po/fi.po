@@ -1,0 +1,1033 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cartridges package.
+# LINUX-SAUNA <linuxsauna@protonmail.com>, 2023.
+# Kimmo Kujansuu <mrkujansuu@gmail.com>, 2023.
+# Kopimi <tatuus@tutanota.com>, 2023.
+# Jiri Grönroos <jiri.gronroos@iki.fi>, 2023.
+# kramo <contact@kramo.hu>, 2023.
+# Scott Anecito <scott.anecito@linux.com>, 2024.
+# Ricky Tigg <ricky.tigg@gmail.com>, 2024, 2025.
+msgid ""
+msgstr ""
+"Project-Id-Version: cartridges\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-11 18:26-0700\n"
+"PO-Revision-Date: 2025-11-07 13:51+0000\n"
+"Last-Translator: Ricky Tigg <ricky.tigg@gmail.com>\n"
+"Language-Team: Finnish <https://hosted.weblate.org/projects/cartridges/"
+"cartridges/fi/>\n"
+"Language: fi\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.15-dev\n"
+
+#: cartridges/application.py:31
+msgid "Play a game and exit"
+msgstr ""
+
+#: cartridges/application.py:32
+msgid "GAME_ID"
+msgstr ""
+
+#: cartridges/application.py:38
+msgid "Open the library with a search already entered"
+msgstr ""
+
+#: cartridges/application.py:39
+msgid "TERMS"
+msgstr ""
+
+#. Translators: Replace "translator-credits" with your name/username,
+#. and optionally a URL or an email in <user@example.org> format.
+#: cartridges/application.py:143
+msgid "translator-credits"
+msgstr "Linux Sauna"
+
+#: cartridges/sgdb.py:305
+msgid "SteamGridDB refused the API key"
+msgstr ""
+
+#: cartridges/sgdb.py:307
+msgid ""
+"Cover art will not be downloaded. Check the key in Preferences, then refresh "
+"the library."
+msgstr ""
+
+#: cartridges/sources/bottles.py:21
+msgid "Bottles"
+msgstr "Pullot"
+
+#: cartridges/sources/desktop.py:21
+#, fuzzy
+msgid "Desktop"
+msgstr "Työpöytätietueet"
+
+#: cartridges/sources/heroic.py:20
+msgid "Heroic"
+msgstr "Heroic"
+
+#: cartridges/sources/imported.py:15
+msgid "Added"
+msgstr "Lisätty"
+
+#: cartridges/sources/itch.py:16
+msgid "itch"
+msgstr "kutittaa"
+
+#: cartridges/sources/legendary.py:16
+msgid "Legendary"
+msgstr "Legendaarinen"
+
+#: cartridges/sources/lutris.py:16 cartridges/ui/game-details.blp:336
+msgid "Lutris"
+msgstr "Lutris"
+
+#: cartridges/sources/retroarch.py:18
+msgid "RetroArch"
+msgstr "RetroArch"
+
+#: cartridges/sources/retroarch.py:96
+msgid "No RetroArch Core Selected"
+msgstr "RetroArch-ydintä ei ole valittu"
+
+#: cartridges/sources/retroarch.py:97
+#, fuzzy
+msgid "These playlists have no default core:"
+msgstr "Seuraavilla soittolistoilla ei ole oletusydintä:"
+
+#: cartridges/sources/retroarch.py:101
+#, fuzzy
+msgid "Games with no core selected were not imported."
+msgstr "Pelejä, joihin ei ole valittu ydintä, ei tuotu"
+
+#: cartridges/sources/steam.py:24
+msgid "Steam"
+msgstr "Steam"
+
+#: cartridges/sources/waydroid.py:34
+msgid "Waydroid"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:22 cartridges/ui/game-details.blp:241
+#: cartridges/ui/game-item.blp:59 cartridges/ui/window.blp:27
+#, fuzzy
+msgid "New Collection"
+msgstr "Aseta sijainti"
+
+#: cartridges/ui/collection-details.blp:44 cartridges/ui/game-details.blp:439
+#: cartridges/ui/preferences.py:138
+msgid "Cancel"
+msgstr "Peru"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Apply"
+msgstr "Käytä"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Add"
+msgstr "Lisää"
+
+#: cartridges/ui/collection-details.blp:62
+msgid "Name"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:87 cartridges/ui/game-details.blp:306
+#: cartridges/ui/game-item.blp:55 cartridges/ui/window.blp:139
+msgid "Remove"
+msgstr "Poista"
+
+#: cartridges/ui/collections.py:235 cartridges/ui/games.py:259
+#, python-brace-format
+msgid "{} removed"
+msgstr "{} poistettu"
+
+#: cartridges/ui/game-details.blp:29 cartridges/ui/shortcuts-dialog-mac.blp:38
+#: cartridges/ui/shortcuts-dialog.blp:43 cartridges/ui/window.blp:227
+msgid "Add Game"
+msgstr "Lisää peli"
+
+#: cartridges/ui/game-details.blp:118 cartridges/ui/game_details.py:156
+#, fuzzy
+msgid "Set Cover"
+msgstr "Uusi kansi"
+
+#: cartridges/ui/game-details.blp:130
+#, fuzzy
+msgid "Remove Cover"
+msgstr "Poista peli"
+
+#: cartridges/ui/game-details.blp:186
+msgid "Last played: {}"
+msgstr "Viimeksi pelattu: {}"
+
+#: cartridges/ui/game-details.blp:195
+msgid "Added: {}"
+msgstr "Lisätty: {}"
+
+#: cartridges/ui/game-details.blp:208 cartridges/ui/game-item.blp:104
+msgid "Play"
+msgstr "Pelaa"
+
+#: cartridges/ui/game-details.blp:225 cartridges/ui/game-item.blp:41
+#: cartridges/ui/window.blp:138
+msgid "Edit"
+msgstr "Muokkaa"
+
+#: cartridges/ui/game-details.blp:235 cartridges/ui/game-details.blp:256
+#: cartridges/ui/game-item.blp:75 cartridges/ui/shortcuts-dialog-mac.blp:54
+#: cartridges/ui/shortcuts-dialog.blp:59 cartridges/ui/window.blp:135
+msgid "Collections"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:283 cartridges/ui/game-item.blp:44
+msgid "Hide"
+msgstr "Piilota"
+
+#: cartridges/ui/game-details.blp:295 cartridges/ui/game-item.blp:50
+msgid "Unhide"
+msgstr "Näytä"
+
+#: cartridges/ui/game-details.blp:316 cartridges/ui/game-details.blp:321
+#, fuzzy
+msgid "Search On"
+msgstr "Etsi"
+
+#: cartridges/ui/game-details.blp:324
+msgid "HowLongToBeat"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:330
+msgid "IGDB"
+msgstr "IGDB"
+
+#: cartridges/ui/game-details.blp:342
+msgid "PCGamingWiki"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:348
+msgid "ProtonDB"
+msgstr "ProtonDB"
+
+#: cartridges/ui/game-details.blp:354 cartridges/ui/preferences.blp:34
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: cartridges/ui/game-details.blp:381
+msgid "Title"
+msgstr "Nimi"
+
+#: cartridges/ui/game-details.blp:387
+msgid "Developer (optional)"
+msgstr "Kehittäjä (valinnainen)"
+
+#: cartridges/ui/game-details.blp:395
+msgid "Executable"
+msgstr "Suoritettava"
+
+#: cartridges/ui/game-details.blp:402
+msgid "More Info"
+msgstr "Lisätietoja"
+
+#: cartridges/ui/game-details.blp:409
+msgid ""
+"To launch the executable \"{}\", use the command:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"To open the file \"{}\" with the default application, use:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"If the path contains spaces, make sure to wrap it in double quotes!"
+msgstr ""
+"Käynnistääksesi suoritettavan ohjelman \"{}\", käytä komentoa:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"Jos haluat avata tiedoston \"{}\" oletussovelluksella, käytä komentoa:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"Jos polku sisältää välilyöntejä, varmista, että se on suljettu "
+"kaksinkertaisiin lainausmerkkeihin!"
+
+#: cartridges/ui/game-item.blp:30
+msgid "Options"
+msgstr ""
+
+#: cartridges/ui/game-item.blp:104
+msgid "Details"
+msgstr "Tiedot"
+
+#: cartridges/ui/game_details.py:145
+msgid "Images"
+msgstr "Kuvat"
+
+#: cartridges/ui/game_details.py:149
+#, fuzzy
+msgid "All Files"
+msgstr "Kaikki pelit"
+
+#: cartridges/ui/game_details.py:168 cartridges/ui/game_details.py:186
+#, fuzzy
+msgid "Couldn't open the image"
+msgstr "Pelejä ei voitu tuoda"
+
+#: cartridges/ui/game_details.py:225
+msgid "Never"
+msgstr "Ei koskaan"
+
+#: cartridges/ui/game_details.py:227
+msgid "Today"
+msgstr "Tänään"
+
+#: cartridges/ui/game_details.py:229
+msgid "Yesterday"
+msgstr "Eilen"
+
+#: cartridges/ui/game_details.py:233
+msgid "Last Week"
+msgstr "Viime viikko"
+
+#: cartridges/ui/game_details.py:235
+msgid "This Month"
+msgstr "Tämä kuukausi"
+
+#: cartridges/ui/game_details.py:237
+msgid "Last Month"
+msgstr "Viime kuukausi"
+
+#: cartridges/ui/game_details.py:241
+msgid "Last Year"
+msgstr "Viime vuosi"
+
+#: cartridges/ui/game_details.py:249
+msgid "program"
+msgstr "ohjelma"
+
+#: cartridges/ui/game_details.py:250
+msgid "file.txt"
+msgstr "file.txt"
+
+#: cartridges/ui/game_details.py:251
+#, python-brace-format
+msgid "/path/to/{}"
+msgstr "/polku/kansioon/{}"
+
+#: cartridges/ui/game_details.py:258
+#, python-brace-format
+msgid "C:\\path\\to\\{}"
+msgstr "C:\\polku\\kansioon\\{}"
+
+#: cartridges/ui/games.py:230
+#, python-brace-format
+msgid "Couldn't launch {}"
+msgstr ""
+
+#: cartridges/ui/games.py:239
+#, python-brace-format
+msgid "{} hidden"
+msgstr "{} piilotettu"
+
+#: cartridges/ui/games.py:248
+#, python-brace-format
+msgid "{} unhidden"
+msgstr "{} palautettu näkyviin"
+
+#: cartridges/ui/games.py:312
+#, fuzzy, python-brace-format
+msgid "{} added, {} removed"
+msgstr ", {} poistettu"
+
+#: cartridges/ui/games.py:315
+#, fuzzy, python-brace-format
+msgid "{} game added"
+msgid_plural "{} games added"
+msgstr[0] "{} peli tuotu"
+msgstr[1] "{} peliä tuotu"
+
+#: cartridges/ui/games.py:318
+#, fuzzy, python-brace-format
+msgid "{} game removed"
+msgid_plural "{} games removed"
+msgstr[0] "Kaikki pelit poistettu"
+msgstr[1] "Kaikki pelit poistettu"
+
+#: cartridges/ui/games.py:320
+msgid "No new games found"
+msgstr "Uusia pelejä ei löytynyt"
+
+#: cartridges/ui/games.py:331
+#, fuzzy
+msgid "Couldn't store the cover"
+msgstr "Pelejä ei voitu tuoda"
+
+#: cartridges/ui/preferences.blp:7
+msgid "Behavior"
+msgstr "Käyttäytyminen"
+
+#: cartridges/ui/preferences.blp:10
+msgid "Exit After Launching Games"
+msgstr "Poistuminen pelin käynnistämisen jälkeen"
+
+#: cartridges/ui/preferences.blp:14
+msgid "Cover Image Launches Game"
+msgstr "Kansikuva käynnistää pelin"
+
+#: cartridges/ui/preferences.blp:15
+msgid "Swaps the behavior of the cover image and the play button"
+msgstr "Vaihtaa kansikuvan ja toistonäppäimen käyttäytymistä"
+
+#: cartridges/ui/preferences.blp:20
+msgid "Import"
+msgstr "Tuo"
+
+#: cartridges/ui/preferences.blp:23
+msgid "Import Games Automatically"
+msgstr "Tuo pelit automaattisesti"
+
+#: cartridges/ui/preferences.blp:24
+msgid "Check for new games while Cartridges is open"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:28
+msgid "Remove Uninstalled Games"
+msgstr "Poista kaikki pelit, joiden asennus on poistettu"
+
+#: cartridges/ui/preferences.blp:29
+msgid "Games their launcher no longer has are hidden, not deleted"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:35
+msgid ""
+"Cover art for games whose launcher supplies none. Needs a free API key from "
+"steamgriddb.com."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:38
+msgid "API Key"
+msgstr "API-avain"
+
+#: cartridges/ui/preferences.blp:42
+#, fuzzy
+msgid "Download Missing Covers"
+msgstr "Ladataan kansikuvia…"
+
+#: cartridges/ui/preferences.blp:43
+msgid ""
+"Look up games with no artwork of their own, the next time the library is "
+"scanned"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:47
+msgid "Prefer Over Official Images"
+msgstr "Mieluummin kuin virallisia kuvia"
+
+#: cartridges/ui/preferences.blp:48
+msgid "Also look up games whose launcher supplies artwork of its own"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:52
+msgid "Prefer Animated Images"
+msgstr "Mieluummin animoituja kuvia"
+
+#: cartridges/ui/preferences.blp:53
+msgid ""
+"Take a moving cover where one exists. These often run to tens of megabytes "
+"each."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:58 cartridges/ui/window.blp:131
+msgid "Sources"
+msgstr "Lähteet"
+
+#: cartridges/ui/preferences.blp:59
+msgid ""
+"Where games are imported from. Changes apply the next time Cartridges starts."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:64
+msgid "Danger Zone"
+msgstr "Vaaravyöhyke"
+
+#: cartridges/ui/preferences.blp:68
+msgid "Remove All Games"
+msgstr "Poista kaikki pelit"
+
+#: cartridges/ui/preferences.blp:77
+#, fuzzy
+msgid "Reset Cartridges"
+msgstr "Cartridges"
+
+#: cartridges/ui/preferences.py:102
+#, fuzzy
+msgid "No games to remove"
+msgstr "Kaikki pelit poistettu"
+
+#: cartridges/ui/preferences.py:106
+msgid "All games removed"
+msgstr "Kaikki pelit poistettu"
+
+#: cartridges/ui/preferences.py:107 cartridges/ui/window.py:254
+msgid "Undo"
+msgstr "Kumoa"
+
+#: cartridges/ui/preferences.py:126
+#, fuzzy
+msgid "Reset Cartridges?"
+msgstr "Cartridges"
+
+#: cartridges/ui/preferences.py:128
+msgid ""
+"Every game, cover, collection and setting stored by this app will be "
+"deleted, and the app will close. This cannot be undone."
+msgstr ""
+
+#: cartridges/ui/preferences.py:133
+#, python-brace-format
+msgid "Type “{}” to confirm"
+msgstr ""
+
+#: cartridges/ui/preferences.py:139
+msgid "Reset"
+msgstr ""
+
+#: cartridges/ui/preferences.py:225
+#, fuzzy
+msgid "Reset Location"
+msgstr "Aseta sijainti"
+
+#: cartridges/ui/preferences.py:233
+#, fuzzy
+msgid "Choose Location"
+msgstr "Välimuistin sijainti"
+
+#. `.property` is what makes the path the thing being read and the
+#. label the caption above it, rather than the other way around.
+#: cartridges/ui/preferences.py:241
+#, fuzzy
+msgid "Location"
+msgstr "Aseta sijainti"
+
+#. The override even when it has gone missing: the user set it, and
+#. showing them where the source is reading instead would be a lie --
+#. `resolve()` deliberately does not fall back.
+#: cartridges/ui/preferences.py:256
+msgid "Not installed"
+msgstr ""
+
+#: cartridges/ui/preferences.py:260
+#, fuzzy
+msgid "Select Location"
+msgstr "Aseta sijainti"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:6
+#: cartridges/ui/shortcuts-dialog.blp:6
+msgid "General"
+msgstr "Yleistä"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:9
+#: cartridges/ui/shortcuts-dialog.blp:9
+msgid "Search"
+msgstr "Etsi"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:14
+#: cartridges/ui/shortcuts-dialog.blp:14 cartridges/ui/window.blp:114
+#: cartridges/ui/window.blp:221
+msgid "Toggle Sidebar"
+msgstr "Sivupalkki päälle/pois"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:19
+#: cartridges/ui/shortcuts-dialog.blp:19 cartridges/ui/window.blp:234
+msgid "Main Menu"
+msgstr "Päävalikko"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:24
+#: cartridges/ui/shortcuts-dialog.blp:24 cartridges/ui/window.blp:240
+msgid "Keyboard Shortcuts"
+msgstr "Pikanäppäimet"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:29
+#: cartridges/ui/shortcuts-dialog.blp:29
+msgid "Quit"
+msgstr "Lopeta"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:35
+#: cartridges/ui/shortcuts-dialog.blp:35
+msgid "Games"
+msgstr "Pelit"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:43
+#: cartridges/ui/shortcuts-dialog.blp:48 cartridges/ui/window.blp:209
+msgid "Show Hidden Games"
+msgstr "Näytä piilotetut pelit"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:48
+#: cartridges/ui/shortcuts-dialog.blp:53
+msgid "Remove Game"
+msgstr "Poista peli"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:57
+#: cartridges/ui/shortcuts-dialog.blp:62
+msgid "Add Collection"
+msgstr ""
+
+#: cartridges/ui/shortcuts-dialog.blp:38 cartridges/ui/window.blp:238
+msgid "Refresh"
+msgstr ""
+
+#: cartridges/ui/window.blp:35 data/co.tduarte.Cartridges.desktop.in:2
+#: data/co.tduarte.Cartridges.metainfo.xml.in:11
+msgid "Cartridges"
+msgstr "Cartridges"
+
+#: cartridges/ui/window.blp:126
+msgid "All Games"
+msgstr "Kaikki pelit"
+
+#: cartridges/ui/window.blp:170
+msgid "Sort & Filter"
+msgstr ""
+
+#: cartridges/ui/window.blp:175
+msgid "Sort"
+msgstr "Lajittele"
+
+#: cartridges/ui/window.blp:178
+msgid "Last Played"
+msgstr "Viimeksi pelattu"
+
+#: cartridges/ui/window.blp:184
+msgid "A-Z"
+msgstr "A-Z"
+
+#: cartridges/ui/window.blp:190
+msgid "Z-A"
+msgstr "Z-A"
+
+#: cartridges/ui/window.blp:196
+msgid "Newest"
+msgstr "Uusin"
+
+#: cartridges/ui/window.blp:202
+msgid "Oldest"
+msgstr "Vanhin"
+
+#: cartridges/ui/window.blp:239
+msgid "Preferences"
+msgstr "Asetukset"
+
+#: cartridges/ui/window.blp:241
+msgid "About Cartridges"
+msgstr "Tietoja - Cartridges"
+
+#: cartridges/ui/window.blp:338
+msgid "No Games Found"
+msgstr "Pelejä ei löydetty"
+
+#: cartridges/ui/window.blp:339
+msgid "Try a different search"
+msgstr "Kokeile eri hakua"
+
+#: cartridges/ui/window.blp:348
+msgid "No Hidden Games"
+msgstr "Ei piilotettuja pelejä"
+
+#: cartridges/ui/window.blp:349
+msgid "Games you hide will appear here"
+msgstr "Piilotetut pelit näkyvät täällä"
+
+#: cartridges/ui/window.blp:358
+#, fuzzy
+msgid "No Games in {}"
+msgstr "Ei pelejä"
+
+#: cartridges/ui/window.blp:367
+msgid "No Games"
+msgstr "Ei pelejä"
+
+#: cartridges/ui/window.blp:368
+msgid "Use the + button to add games"
+msgstr "Käytä + lisätäksesi pelejä"
+
+#: cartridges/ui/window.py:278
+msgid "Close"
+msgstr ""
+
+#: data/co.tduarte.Cartridges.desktop.in:3
+msgid "Game Launcher"
+msgstr "Pelin käynnistin"
+
+#: data/co.tduarte.Cartridges.desktop.in:4
+#: data/co.tduarte.Cartridges.metainfo.xml.in:12
+msgid "Launch all your games"
+msgstr "Käynnistä kaikki pelisi"
+
+#. Translators: Leave "cartridges" untranslated here.
+#: data/co.tduarte.Cartridges.desktop.in:11
+#, fuzzy
+msgid "gaming;games;play;cartridges;launch;launcher;steam;lutris;heroic;epic;bottles;itch;legendary;retroarch;"
+msgstr "gaming;launcher;steam;lutris;heroic;bottles;itch;flatpak;legendary;retroarch;peli;pelaaminen;pullot;"
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:14
+msgid "Cartridges is a simple game launcher for all of your games."
+msgstr ""
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:15
+msgid ""
+"Cartridges was created by kramo and its contributors, and the rewrite this "
+"fork continues was written by Jamie, Laura and Zoey. This fork carries the "
+"project on after the original was archived."
+msgstr ""
+
+#~ msgid ""
+#~ "Cartridges is a simple game launcher for all of your games. It has "
+#~ "support for importing games from Steam, Lutris, Heroic and more with no "
+#~ "login necessary. You can sort and hide games or download cover art from "
+#~ "SteamGridDB."
+#~ msgstr ""
+#~ "Cartridges on yksinkertainen pelien käynnistysohjelma kaikille "
+#~ "peleillesi. Se tukee pelien tuontia Steamista, Lutriksesta, Heroicista ja "
+#~ "muista ilman kirjautumista. Voit lajitella ja piilottaa pelejä tai ladata "
+#~ "kansikuvia SteamGridDB:stä."
+
+#~ msgid "Game Details"
+#~ msgstr "Pelin tiedot"
+
+#~ msgid "Edit Game Details"
+#~ msgstr "Muokkaa pelin tietoja"
+
+#~ msgid "Delete Cover"
+#~ msgstr "Poista kansi"
+
+#~ msgid "Select File"
+#~ msgstr "Valitse tiedosto"
+
+#~ msgid "High Quality Images"
+#~ msgstr "Korkealaatuiset kuvat"
+
+#~ msgid "Save game covers losslessly at the cost of storage"
+#~ msgstr "Tallenna pelin kannet häviöttömästi tallennustilan kustannuksella"
+
+#~ msgid "Install Location"
+#~ msgstr "Asennuspaikka"
+
+#~ msgid "Import Steam Games"
+#~ msgstr "Tuo Steam-pelejä"
+
+#~ msgid "Import Flatpak Games"
+#~ msgstr "Tuo Flatpak-pelejä"
+
+#~ msgid "Import Epic Games"
+#~ msgstr "Tuo Epic-pelejä"
+
+#~ msgid "Import GOG Games"
+#~ msgstr "Tuo GOG-pelejä"
+
+#~ msgid "Import Amazon Games"
+#~ msgstr "Tuo Amazon-pelejä"
+
+#~ msgid "Import Sideloaded Games"
+#~ msgstr "Tuo Sideload-pelejä"
+
+#~ msgid "Flatpak"
+#~ msgstr "Flatpak"
+
+#~ msgid "System Location"
+#~ msgstr "Järjestelmän sijainti"
+
+#~ msgid "User Location"
+#~ msgstr "Käyttäjän sijainti"
+
+#~ msgid "Import Game Launchers"
+#~ msgstr "Tuo pelin käynnistimet"
+
+#~ msgid "Authentication"
+#~ msgstr "Todennus"
+
+#~ msgid "Use SteamGridDB"
+#~ msgstr "Käytä SteamGridDB:tä"
+
+#~ msgid "Download images when adding or importing games"
+#~ msgstr "Lataa kuvia, kun lisäät tai tuot pelejä"
+
+#~ msgid "Update Covers"
+#~ msgstr "Päivitä kannet"
+
+#~ msgid "Fetch covers for games already in your library"
+#~ msgstr "Nouda kuoret jo kirjastossa oleville peleille"
+
+#~ msgid "Update"
+#~ msgstr "Päivitä"
+
+#~ msgid "Imported"
+#~ msgstr "Tuotu"
+
+#~ msgid "Hidden Games"
+#~ msgstr "Piilotetut pelit"
+
+#~ msgid "Game Title"
+#~ msgstr "Pelin nimi"
+
+#~ msgid "Show Hidden"
+#~ msgstr "Näytä piilotetut"
+
+#~ msgid "{} launched"
+#~ msgstr "{} käynnistetty"
+
+#~ msgid "Add New Game"
+#~ msgstr "Lisää uusi peli"
+
+#~ msgid "Executables"
+#~ msgstr "Suoritettava"
+
+#~ msgid "Couldn't Add Game"
+#~ msgstr "Peliä ei voitu lisätä"
+
+#~ msgid "Game title cannot be empty."
+#~ msgstr "Pelin nimi ei voi olla tyhjä."
+
+#~ msgid "Executable cannot be empty."
+#~ msgstr "Suoritettava ei voi olla tyhjä."
+
+#~ msgid "Couldn't Apply Preferences"
+#~ msgstr "Asetuksia ei voitu ottaa käyttöön"
+
+#~ msgid ""
+#~ "An API key is required to use SteamGridDB. You can generate one {}here{}."
+#~ msgstr ""
+#~ "SteamGridDB:n käyttäminen edellyttää API-avainta. Voit luoda sellaisen {}"
+#~ "täältä{}."
+
+#~ msgid "Covers updated"
+#~ msgstr "Kannet päivitetty"
+
+#~ msgid "Installation Not Found"
+#~ msgstr "Asennusta ei löydy"
+
+#~ msgid "Select a valid directory"
+#~ msgstr "Valitse kelvollinen kansio"
+
+#~ msgid "Warning"
+#~ msgstr "Varoitus"
+
+#~ msgid "Invalid Directory"
+#~ msgstr "Virheellinen kansio"
+
+#~ msgid "Dismiss"
+#~ msgstr "Hylkää"
+
+#~ msgid "Importing Games…"
+#~ msgstr "Tuodaan pelejä…"
+
+#~ msgid "The following errors occured during import:"
+#~ msgstr "Seuraavat virheet tapahtuivat tuonnin aikana:"
+
+#~ msgid "Select the {} cache directory."
+#~ msgstr "Valitse {}-välimuistihakemisto."
+
+#~ msgid "Select the {} configuration directory."
+#~ msgstr "Valitse {}-kokoonpanohakemisto."
+
+#~ msgid "Select the {} data directory."
+#~ msgstr "Valitse {}-tietohakemisto."
+
+#~ msgid "Couldn't Authenticate SteamGridDB"
+#~ msgstr "Ei voitu kirjautua SteamGridDB:hen"
+
+#~ msgid "Verify your API key in preferences"
+#~ msgstr "Vahvista API-avaimesi asetuksissa"
+
+#, fuzzy
+#~ msgid "1 game imported"
+#~ msgid_plural "{} games imported"
+#~ msgstr[0] "1 peli tuotu"
+#~ msgstr[1] "{} peliä tuotu"
+
+#, fuzzy
+#~ msgid "1 removed"
+#~ msgid_plural "{} removed"
+#~ msgstr[0] "1 poistettu"
+#~ msgstr[1] "{} poistettu"
+
+#~ msgid "Library"
+#~ msgstr "Kirjasto"
+
+#~ msgid "Show preferences"
+#~ msgstr "Näytä asetukset"
+
+#~ msgid "Shortcuts"
+#~ msgstr "Pikanäppäimet"
+
+#~ msgid "Open menu"
+#~ msgstr "Avaa valikko"
+
+#~ msgid "Add new game"
+#~ msgstr "Lisää uusi peli"
+
+#~ msgid "Import games"
+#~ msgstr "Tuo pelejä"
+
+#~ msgid "Back"
+#~ msgstr "Takaisin"
+
+#, fuzzy
+#~| msgid "Search"
+#~ msgid "Search games"
+#~ msgstr "Etsi"
+
+#, fuzzy
+#~| msgid "Show hidden games"
+#~ msgid "Search hidden games"
+#~ msgstr "Näytä piilotetut pelit"
+
+#~ msgid "The title of the game"
+#~ msgstr "Pelin nimi"
+
+#~ msgid "Developer"
+#~ msgstr "Kehittäjä"
+
+#~ msgid "File to open or command to run when launching the game"
+#~ msgstr ""
+#~ "Tiedosto, joka avataan tai komento, joka ajetaan pelin käynnistämisen "
+#~ "yhteydessä"
+
+#~ msgid "Confirm"
+#~ msgstr "Vahvista"
+
+#, fuzzy
+#~| msgid "The Steam directory cannot be found."
+#~ msgid "Directory not Valid"
+#~ msgstr "Steam-hakemistoa ei löydy."
+
+#, fuzzy
+#~| msgid "Confirm"
+#~ msgid "Configuration"
+#~ msgstr "Vahvista"
+
+#~ msgid "Steam Install Location"
+#~ msgstr "Steam-asennuksen sijainti"
+
+#~ msgid "Lutris Install Location"
+#~ msgstr "Lutris-asennuksen sijainti"
+
+#~ msgid "Heroic Install Location"
+#~ msgstr "Heroic-asennuksen sijainti"
+
+#~ msgid "Bottles Install Location"
+#~ msgstr "Bottles-asennuksen sijainti"
+
+#~ msgid "Cache Not Found"
+#~ msgstr "Välimuistia ei löydy"
+
+#~ msgid "Directory to use when importing games"
+#~ msgstr "Hakemisto, jota käytetään pelejä tuotaessa"
+
+#~ msgid "Extra Steam Libraries"
+#~ msgstr "Steam-lisäkirjastot"
+
+#~ msgid "Select other directories where you have Steam games installed"
+#~ msgstr "Valitse muut hakemistot, joihin Steam-pelit on asennettu"
+
+#~ msgid "Clear"
+#~ msgstr "Tyhjennä"
+
+#, fuzzy
+#~| msgid "Directory to use when importing games"
+#~ msgid "Directory to use when importing game covers"
+#~ msgstr "Hakemisto, jota käytetään pelejä tuotaessa"
+
+#~ msgid "No new games were found on your system."
+#~ msgstr "Järjestelmästä ei löytynyt uusia pelejä."
+
+#~ msgid "Successfully imported 1 game."
+#~ msgstr "Onnistuneesti tuotu 1 peli."
+
+#~ msgid "Successfully imported {} games."
+#~ msgstr "{} peliä tuotu."
+
+#~ msgid ""
+#~ "Looks like you have multiple Steam libraries. Would you like to add them "
+#~ "in preferences?"
+#~ msgstr ""
+#~ "Vaikuttaa siltä, että sinulla on useita Steam-kirjastoja. Haluatko lisätä "
+#~ "ne asetuksissa?"
+
+#~ msgid "Launch your games"
+#~ msgstr "Käynnistä pelit"
+
+#, python-brace-format
+#~ msgid "Last played: {last_played_date}"
+#~ msgstr "Pelattu: {last_played_date}"
+
+#, python-brace-format
+#~ msgid "Successfully imported {games_no} games."
+#~ msgstr "Onnistuneesti tuotu {games_no} peliä."
+
+#, python-brace-format
+#~ msgid "C:\\path\\to\\{file_name}"
+#~ msgstr "C:\\polku\\kansioon\\{file_name}"
+
+#, python-brace-format
+#~ msgid "/path/to/{file_name}"
+#~ msgstr "/polku/kansioon/{file_name}"
+
+#, fuzzy
+#~| msgid "General"
+#~ msgctxt "shortcuts window"
+#~ msgid "General"
+#~ msgstr "Yleistä"
+
+#, fuzzy
+#~| msgid "Search"
+#~ msgctxt "shortcuts window"
+#~ msgid "Search"
+#~ msgstr "Etsi"
+
+#, fuzzy
+#~| msgid "Undo"
+#~ msgctxt "shortcuts window"
+#~ msgid "Undo"
+#~ msgstr "Kumoa"
+
+#~ msgid "First stable release"
+#~ msgstr "Ensimmäinen vakaa julkaisu"
+
+#~ msgctxt "shortcut window"
+#~ msgid "General"
+#~ msgstr "Yleistä"
+
+#~ msgctxt "shortcut window"
+#~ msgid "Search"
+#~ msgstr "Etsi"
+
+#~ msgctxt "shortcut window"
+#~ msgid "Undo"
+#~ msgstr "Kumoa"
+
+#~ msgid "The Bottles directory cannot be found."
+#~ msgstr "Bottles-hakemistoa ei löydy."
+
+#~ msgid "Set Bottles Location"
+#~ msgstr "Aseta Bottlesin sijainti"
+
+#~ msgid "No new games were found in the Bottles library."
+#~ msgstr "Bottles-kirjastosta ei löytynyt uusia pelejä."
+
+#~ msgid "Bottles Games Imported"
+#~ msgstr "Bottles-pelit on tuotu"
+
+#~ msgid "The Heroic directory cannot be found."
+#~ msgstr "Heroic-hakemistoa ei löytynyt."
+
+#~ msgid "Heroic Games Imported"
+#~ msgstr "Heroic-pelit tuotu"
+
+#~ msgid "No new games were found in the Steam library."
+#~ msgstr "Steam-kirjastosta ei löytynyt uusia pelejä."
+
+#~ msgid "Talking to Steam"
+#~ msgstr "Yhdistetään Steam-kirjastoon"

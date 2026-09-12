@@ -1,0 +1,850 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR kramo
+# This file is distributed under the same license as the Cartridges package.
+# Yahor <k1llo2810@gmail.com>, 2023.
+# Yahor <g_egor98@tut.by>, 2023.
+# Yahor <k1llo2810@protonmail.com>, 2023, 2025.
+msgid ""
+msgstr ""
+"Project-Id-Version: Cartridges\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-11 18:26-0700\n"
+"PO-Revision-Date: 2025-08-16 12:02+0000\n"
+"Last-Translator: Yahor <k1llo2810@protonmail.com>\n"
+"Language-Team: Belarusian <https://hosted.weblate.org/projects/cartridges/"
+"cartridges/be/>\n"
+"Language: be\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: Weblate 5.13\n"
+
+#: cartridges/application.py:31
+msgid "Play a game and exit"
+msgstr ""
+
+#: cartridges/application.py:32
+msgid "GAME_ID"
+msgstr ""
+
+#: cartridges/application.py:38
+msgid "Open the library with a search already entered"
+msgstr ""
+
+#: cartridges/application.py:39
+msgid "TERMS"
+msgstr ""
+
+#. Translators: Replace "translator-credits" with your name/username,
+#. and optionally a URL or an email in <user@example.org> format.
+#: cartridges/application.py:143
+msgid "translator-credits"
+msgstr "Yahor Haurylenka https://github.com/k1llo"
+
+#: cartridges/sgdb.py:305
+msgid "SteamGridDB refused the API key"
+msgstr ""
+
+#: cartridges/sgdb.py:307
+msgid ""
+"Cover art will not be downloaded. Check the key in Preferences, then refresh "
+"the library."
+msgstr ""
+
+#: cartridges/sources/bottles.py:21
+msgid "Bottles"
+msgstr "Bottles"
+
+#: cartridges/sources/desktop.py:21
+#, fuzzy
+msgid "Desktop"
+msgstr "Запісы працоўнага стала"
+
+#: cartridges/sources/heroic.py:20
+msgid "Heroic"
+msgstr "Heroic"
+
+#: cartridges/sources/imported.py:15
+msgid "Added"
+msgstr "Дададзена"
+
+#: cartridges/sources/itch.py:16
+msgid "itch"
+msgstr "itch"
+
+#: cartridges/sources/legendary.py:16
+msgid "Legendary"
+msgstr "Legendary"
+
+#: cartridges/sources/lutris.py:16 cartridges/ui/game-details.blp:336
+msgid "Lutris"
+msgstr "Lutris"
+
+#: cartridges/sources/retroarch.py:18
+msgid "RetroArch"
+msgstr "RetroArch"
+
+#: cartridges/sources/retroarch.py:96
+msgid "No RetroArch Core Selected"
+msgstr "Ядро RetroArch не выбрана"
+
+#: cartridges/sources/retroarch.py:97
+#, fuzzy
+msgid "These playlists have no default core:"
+msgstr "Наступныя плэйлісты не маюць ядра па змаўчанні:"
+
+#: cartridges/sources/retroarch.py:101
+#, fuzzy
+msgid "Games with no core selected were not imported."
+msgstr "Гульні без выбранага ядра не былі імпартаваныя"
+
+#: cartridges/sources/steam.py:24
+msgid "Steam"
+msgstr "Steam"
+
+#: cartridges/sources/waydroid.py:34
+msgid "Waydroid"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:22 cartridges/ui/game-details.blp:241
+#: cartridges/ui/game-item.blp:59 cartridges/ui/window.blp:27
+#, fuzzy
+msgid "New Collection"
+msgstr "Задаць размяшчэнне"
+
+#: cartridges/ui/collection-details.blp:44 cartridges/ui/game-details.blp:439
+#: cartridges/ui/preferences.py:138
+msgid "Cancel"
+msgstr "Скасаваць"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Apply"
+msgstr "Ужыць"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Add"
+msgstr "Дадаць"
+
+#: cartridges/ui/collection-details.blp:62
+msgid "Name"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:87 cartridges/ui/game-details.blp:306
+#: cartridges/ui/game-item.blp:55 cartridges/ui/window.blp:139
+msgid "Remove"
+msgstr "Выдаліць"
+
+#: cartridges/ui/collections.py:235 cartridges/ui/games.py:259
+#, python-brace-format
+msgid "{} removed"
+msgstr "{} выдалена"
+
+#: cartridges/ui/game-details.blp:29 cartridges/ui/shortcuts-dialog-mac.blp:38
+#: cartridges/ui/shortcuts-dialog.blp:43 cartridges/ui/window.blp:227
+msgid "Add Game"
+msgstr "Дадаць гульню"
+
+#: cartridges/ui/game-details.blp:118 cartridges/ui/game_details.py:156
+#, fuzzy
+msgid "Set Cover"
+msgstr "Новая вокладка"
+
+#: cartridges/ui/game-details.blp:130
+#, fuzzy
+msgid "Remove Cover"
+msgstr "Выдаліць гульню"
+
+#: cartridges/ui/game-details.blp:186
+msgid "Last played: {}"
+msgstr "Гулялі апошні раз: {}"
+
+#: cartridges/ui/game-details.blp:195
+msgid "Added: {}"
+msgstr "Дададзена: {}"
+
+#: cartridges/ui/game-details.blp:208 cartridges/ui/game-item.blp:104
+msgid "Play"
+msgstr "Гуляць"
+
+#: cartridges/ui/game-details.blp:225 cartridges/ui/game-item.blp:41
+#: cartridges/ui/window.blp:138
+msgid "Edit"
+msgstr "Рэдагаваць"
+
+#: cartridges/ui/game-details.blp:235 cartridges/ui/game-details.blp:256
+#: cartridges/ui/game-item.blp:75 cartridges/ui/shortcuts-dialog-mac.blp:54
+#: cartridges/ui/shortcuts-dialog.blp:59 cartridges/ui/window.blp:135
+msgid "Collections"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:283 cartridges/ui/game-item.blp:44
+msgid "Hide"
+msgstr "Схаваць"
+
+#: cartridges/ui/game-details.blp:295 cartridges/ui/game-item.blp:50
+msgid "Unhide"
+msgstr "Паказаць"
+
+#: cartridges/ui/game-details.blp:316 cartridges/ui/game-details.blp:321
+#, fuzzy
+msgid "Search On"
+msgstr "Пошук"
+
+#: cartridges/ui/game-details.blp:324
+msgid "HowLongToBeat"
+msgstr "HowLongToBeat"
+
+#: cartridges/ui/game-details.blp:330
+msgid "IGDB"
+msgstr "IGDB"
+
+#: cartridges/ui/game-details.blp:342
+msgid "PCGamingWiki"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:348
+msgid "ProtonDB"
+msgstr "ProtonDB"
+
+#: cartridges/ui/game-details.blp:354 cartridges/ui/preferences.blp:34
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: cartridges/ui/game-details.blp:381
+msgid "Title"
+msgstr "Назва"
+
+#: cartridges/ui/game-details.blp:387
+msgid "Developer (optional)"
+msgstr "Распрацоўшчык (неабавязкова)"
+
+#: cartridges/ui/game-details.blp:395
+msgid "Executable"
+msgstr "Выконваны"
+
+#: cartridges/ui/game-details.blp:402
+msgid "More Info"
+msgstr "Больш інфармацыі"
+
+#: cartridges/ui/game-details.blp:409
+msgid ""
+"To launch the executable \"{}\", use the command:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"To open the file \"{}\" with the default application, use:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"If the path contains spaces, make sure to wrap it in double quotes!"
+msgstr ""
+"Каб запусціць выкананы файл \"{}\", выканайце каманду:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"Каб адкрыць файл \"{}\" з дапамогай праграмы па змаўчанні, выкарыстоўвайце:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"Калі шлях змяшчае прабелы, абавязкова заключыце яго ў падвойныя двукоссі!"
+
+#: cartridges/ui/game-item.blp:30
+msgid "Options"
+msgstr ""
+
+#: cartridges/ui/game-item.blp:104
+#, fuzzy
+msgid "Details"
+msgstr "Падрабязнасці аб гульні"
+
+#: cartridges/ui/game_details.py:145
+msgid "Images"
+msgstr "Відарысы"
+
+#: cartridges/ui/game_details.py:149
+#, fuzzy
+msgid "All Files"
+msgstr "Усе гульні"
+
+#: cartridges/ui/game_details.py:168 cartridges/ui/game_details.py:186
+#, fuzzy
+msgid "Couldn't open the image"
+msgstr "Не ўдалося дадаць гульню"
+
+#: cartridges/ui/game_details.py:225
+msgid "Never"
+msgstr "Ніколі"
+
+#: cartridges/ui/game_details.py:227
+msgid "Today"
+msgstr "Сёння"
+
+#: cartridges/ui/game_details.py:229
+msgid "Yesterday"
+msgstr "Учора"
+
+#: cartridges/ui/game_details.py:233
+msgid "Last Week"
+msgstr "На мінулым тыдні"
+
+#: cartridges/ui/game_details.py:235
+msgid "This Month"
+msgstr "У гэтым месяцы"
+
+#: cartridges/ui/game_details.py:237
+msgid "Last Month"
+msgstr "У мінулым месяцы"
+
+#: cartridges/ui/game_details.py:241
+msgid "Last Year"
+msgstr "У мінулым годзе"
+
+#: cartridges/ui/game_details.py:249
+msgid "program"
+msgstr "праграма"
+
+#: cartridges/ui/game_details.py:250
+msgid "file.txt"
+msgstr "file.txt"
+
+#: cartridges/ui/game_details.py:251
+#, python-brace-format
+msgid "/path/to/{}"
+msgstr "/шлях/да/{}"
+
+#: cartridges/ui/game_details.py:258
+#, python-brace-format
+msgid "C:\\path\\to\\{}"
+msgstr "C:\\шлях\\да\\{}"
+
+#: cartridges/ui/games.py:230
+#, python-brace-format
+msgid "Couldn't launch {}"
+msgstr ""
+
+#: cartridges/ui/games.py:239
+#, python-brace-format
+msgid "{} hidden"
+msgstr "{} схаваная"
+
+#: cartridges/ui/games.py:248
+#, python-brace-format
+msgid "{} unhidden"
+msgstr "{} непрыхавана"
+
+#: cartridges/ui/games.py:312
+#, fuzzy, python-brace-format
+msgid "{} added, {} removed"
+msgstr "{} выдалена"
+
+#: cartridges/ui/games.py:315
+#, fuzzy, python-brace-format
+msgid "{} game added"
+msgid_plural "{} games added"
+msgstr[0] "{} гульня імпартавана"
+msgstr[1] "{} гульні імпартавана"
+msgstr[2] "{} гульняў імпартавана"
+
+#: cartridges/ui/games.py:318
+#, fuzzy, python-brace-format
+msgid "{} game removed"
+msgid_plural "{} games removed"
+msgstr[0] "Усе гульні выдалены"
+msgstr[1] "Усе гульні выдалены"
+msgstr[2] "Усе гульні выдалены"
+
+#: cartridges/ui/games.py:320
+msgid "No new games found"
+msgstr "Новыя гульні не знойдзены"
+
+#: cartridges/ui/games.py:331
+msgid "Couldn't store the cover"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:7
+msgid "Behavior"
+msgstr "Паводзіны"
+
+#: cartridges/ui/preferences.blp:10
+msgid "Exit After Launching Games"
+msgstr "Выхад пасля запуску гульняў"
+
+#: cartridges/ui/preferences.blp:14
+msgid "Cover Image Launches Game"
+msgstr "Выява вокладкі запускае гульню"
+
+#: cartridges/ui/preferences.blp:15
+msgid "Swaps the behavior of the cover image and the play button"
+msgstr "Мяняе паводзіны вокладкі і кнопкі запуску"
+
+#: cartridges/ui/preferences.blp:20
+msgid "Import"
+msgstr "Імпарт"
+
+#: cartridges/ui/preferences.blp:23
+msgid "Import Games Automatically"
+msgstr "Імпартаваць гульні аўтаматычна"
+
+#: cartridges/ui/preferences.blp:24
+msgid "Check for new games while Cartridges is open"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:28
+msgid "Remove Uninstalled Games"
+msgstr "Выдаляць дэінсталяваныя гульні"
+
+#: cartridges/ui/preferences.blp:29
+msgid "Games their launcher no longer has are hidden, not deleted"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:35
+msgid ""
+"Cover art for games whose launcher supplies none. Needs a free API key from "
+"steamgriddb.com."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:38
+msgid "API Key"
+msgstr "Ключ API"
+
+#: cartridges/ui/preferences.blp:42
+#, fuzzy
+msgid "Download Missing Covers"
+msgstr "Спампоўка вокладак…"
+
+#: cartridges/ui/preferences.blp:43
+msgid ""
+"Look up games with no artwork of their own, the next time the library is "
+"scanned"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:47
+msgid "Prefer Over Official Images"
+msgstr "Аддавайце перавагу афіцыйным відарысам"
+
+#: cartridges/ui/preferences.blp:48
+msgid "Also look up games whose launcher supplies artwork of its own"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:52
+msgid "Prefer Animated Images"
+msgstr "Аддавайце перавагу аніміраваным відарысам"
+
+#: cartridges/ui/preferences.blp:53
+msgid ""
+"Take a moving cover where one exists. These often run to tens of megabytes "
+"each."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:58 cartridges/ui/window.blp:131
+msgid "Sources"
+msgstr "Крыніцы"
+
+#: cartridges/ui/preferences.blp:59
+msgid ""
+"Where games are imported from. Changes apply the next time Cartridges starts."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:64
+msgid "Danger Zone"
+msgstr "Небяспечная зона"
+
+#: cartridges/ui/preferences.blp:68
+msgid "Remove All Games"
+msgstr "Выдаліць усе гульні"
+
+#: cartridges/ui/preferences.blp:77
+#, fuzzy
+msgid "Reset Cartridges"
+msgstr "Картрыджы"
+
+#: cartridges/ui/preferences.py:102
+#, fuzzy
+msgid "No games to remove"
+msgstr "Усе гульні выдалены"
+
+#: cartridges/ui/preferences.py:106
+msgid "All games removed"
+msgstr "Усе гульні выдалены"
+
+#: cartridges/ui/preferences.py:107 cartridges/ui/window.py:254
+msgid "Undo"
+msgstr "Адмяніць"
+
+#: cartridges/ui/preferences.py:126
+#, fuzzy
+msgid "Reset Cartridges?"
+msgstr "Картрыджы"
+
+#: cartridges/ui/preferences.py:128
+msgid ""
+"Every game, cover, collection and setting stored by this app will be "
+"deleted, and the app will close. This cannot be undone."
+msgstr ""
+
+#: cartridges/ui/preferences.py:133
+#, python-brace-format
+msgid "Type “{}” to confirm"
+msgstr ""
+
+#: cartridges/ui/preferences.py:139
+msgid "Reset"
+msgstr ""
+
+#: cartridges/ui/preferences.py:225
+#, fuzzy
+msgid "Reset Location"
+msgstr "Задаць размяшчэнне"
+
+#: cartridges/ui/preferences.py:233
+#, fuzzy
+msgid "Choose Location"
+msgstr "Размяшчэнне кэша"
+
+#. `.property` is what makes the path the thing being read and the
+#. label the caption above it, rather than the other way around.
+#: cartridges/ui/preferences.py:241
+#, fuzzy
+msgid "Location"
+msgstr "Задаць размяшчэнне"
+
+#. The override even when it has gone missing: the user set it, and
+#. showing them where the source is reading instead would be a lie --
+#. `resolve()` deliberately does not fall back.
+#: cartridges/ui/preferences.py:256
+msgid "Not installed"
+msgstr ""
+
+#: cartridges/ui/preferences.py:260
+#, fuzzy
+msgid "Select Location"
+msgstr "Задаць размяшчэнне"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:6
+#: cartridges/ui/shortcuts-dialog.blp:6
+msgid "General"
+msgstr "Агульнае"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:9
+#: cartridges/ui/shortcuts-dialog.blp:9
+msgid "Search"
+msgstr "Пошук"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:14
+#: cartridges/ui/shortcuts-dialog.blp:14 cartridges/ui/window.blp:114
+#: cartridges/ui/window.blp:221
+msgid "Toggle Sidebar"
+msgstr "Пераключыць бакавую панэль"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:19
+#: cartridges/ui/shortcuts-dialog.blp:19 cartridges/ui/window.blp:234
+msgid "Main Menu"
+msgstr "Галоўнае меню"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:24
+#: cartridges/ui/shortcuts-dialog.blp:24 cartridges/ui/window.blp:240
+msgid "Keyboard Shortcuts"
+msgstr "Спалучэнні клавіш"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:29
+#: cartridges/ui/shortcuts-dialog.blp:29
+msgid "Quit"
+msgstr "Выйсці"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:35
+#: cartridges/ui/shortcuts-dialog.blp:35
+msgid "Games"
+msgstr "Гульні"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:43
+#: cartridges/ui/shortcuts-dialog.blp:48 cartridges/ui/window.blp:209
+msgid "Show Hidden Games"
+msgstr "Паказаць схаваныя гульні"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:48
+#: cartridges/ui/shortcuts-dialog.blp:53
+msgid "Remove Game"
+msgstr "Выдаліць гульню"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:57
+#: cartridges/ui/shortcuts-dialog.blp:62
+msgid "Add Collection"
+msgstr ""
+
+#: cartridges/ui/shortcuts-dialog.blp:38 cartridges/ui/window.blp:238
+msgid "Refresh"
+msgstr ""
+
+#: cartridges/ui/window.blp:35 data/co.tduarte.Cartridges.desktop.in:2
+#: data/co.tduarte.Cartridges.metainfo.xml.in:11
+msgid "Cartridges"
+msgstr "Картрыджы"
+
+#: cartridges/ui/window.blp:126
+msgid "All Games"
+msgstr "Усе гульні"
+
+#: cartridges/ui/window.blp:170
+msgid "Sort & Filter"
+msgstr ""
+
+#: cartridges/ui/window.blp:175
+msgid "Sort"
+msgstr "Сартаваць"
+
+#: cartridges/ui/window.blp:178
+msgid "Last Played"
+msgstr "Апошняя гульня"
+
+#: cartridges/ui/window.blp:184
+msgid "A-Z"
+msgstr "А-Я"
+
+#: cartridges/ui/window.blp:190
+msgid "Z-A"
+msgstr "Я-А"
+
+#: cartridges/ui/window.blp:196
+msgid "Newest"
+msgstr "Найноўшыя"
+
+#: cartridges/ui/window.blp:202
+msgid "Oldest"
+msgstr "Старэйшыя"
+
+#: cartridges/ui/window.blp:239
+msgid "Preferences"
+msgstr "Параметры"
+
+#: cartridges/ui/window.blp:241
+msgid "About Cartridges"
+msgstr "Аб картрыджах"
+
+#: cartridges/ui/window.blp:338
+msgid "No Games Found"
+msgstr "Гульні не знойдзены"
+
+#: cartridges/ui/window.blp:339
+msgid "Try a different search"
+msgstr "Паспрабуйце іншы пошук"
+
+#: cartridges/ui/window.blp:348
+msgid "No Hidden Games"
+msgstr "Няма схаваных гульняў"
+
+#: cartridges/ui/window.blp:349
+msgid "Games you hide will appear here"
+msgstr "Гульні, якія вы схаваеце, з'явяцца тут"
+
+#: cartridges/ui/window.blp:358
+#, fuzzy
+msgid "No Games in {}"
+msgstr "Няма гульняў"
+
+#: cartridges/ui/window.blp:367
+msgid "No Games"
+msgstr "Няма гульняў"
+
+#: cartridges/ui/window.blp:368
+msgid "Use the + button to add games"
+msgstr "Выкарыстоўвайце кнопку +, каб дадаць гульні"
+
+#: cartridges/ui/window.py:278
+msgid "Close"
+msgstr ""
+
+#: data/co.tduarte.Cartridges.desktop.in:3
+msgid "Game Launcher"
+msgstr "Праграма запуску гульняў"
+
+#: data/co.tduarte.Cartridges.desktop.in:4
+#: data/co.tduarte.Cartridges.metainfo.xml.in:12
+msgid "Launch all your games"
+msgstr "Запускайце ўсе свае гульні"
+
+#. Translators: Leave "cartridges" untranslated here.
+#: data/co.tduarte.Cartridges.desktop.in:11
+#, fuzzy
+msgid "gaming;games;play;cartridges;launch;launcher;steam;lutris;heroic;epic;bottles;itch;legendary;retroarch;"
+msgstr ""
+"гульні;праграма "
+"запуску;steam;lutris;heroic;bottles;itch;flatpak;legendary;retroarch;"
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:14
+msgid "Cartridges is a simple game launcher for all of your games."
+msgstr ""
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:15
+msgid ""
+"Cartridges was created by kramo and its contributors, and the rewrite this "
+"fork continues was written by Jamie, Laura and Zoey. This fork carries the "
+"project on after the original was archived."
+msgstr ""
+
+#~ msgid ""
+#~ "Cartridges is a simple game launcher for all of your games. It has "
+#~ "support for importing games from Steam, Lutris, Heroic and more with no "
+#~ "login necessary. You can sort and hide games or download cover art from "
+#~ "SteamGridDB."
+#~ msgstr ""
+#~ "Картрыджы - гэта простая праграма для запуску ўсіх вашых гульняў. Яна "
+#~ "падтрымлівае імпарт гульняў з Steam, Lutris, Heroic і іншых без "
+#~ "неабходнасці ўваходу ў сістэму. Вы можаце сартаваць і хаваць гульні або "
+#~ "спампоўваць вокладку з SteamGridDB."
+
+#~ msgid "Edit Game Details"
+#~ msgstr "Рэдагаваць падрабязнасці аб гульні"
+
+#~ msgid "Delete Cover"
+#~ msgstr "Выдалиць вокладку"
+
+#~ msgid "Select File"
+#~ msgstr "Выбраць файл"
+
+#~ msgid "High Quality Images"
+#~ msgstr "Відарысы высокай якасці"
+
+#~ msgid "Save game covers losslessly at the cost of storage"
+#~ msgstr "Захаванне вокладак гульняў без страт за кошт сховішча"
+
+#~ msgid "Install Location"
+#~ msgstr "Месца ўсталёўкі"
+
+#~ msgid "Import Steam Games"
+#~ msgstr "Імпарт гульняў Steam"
+
+#~ msgid "Import Flatpak Games"
+#~ msgstr "Імпарт гульняў Flatpak"
+
+#~ msgid "Import Epic Games"
+#~ msgstr "Імпарт Epic Games"
+
+#~ msgid "Import GOG Games"
+#~ msgstr "Імпарт гульняў GOG"
+
+#~ msgid "Import Amazon Games"
+#~ msgstr "Імпарт гульняў Amazon"
+
+#~ msgid "Import Sideloaded Games"
+#~ msgstr "Імпарт іншых гульняў"
+
+#~ msgid "Flatpak"
+#~ msgstr "Flatpak"
+
+#~ msgid "System Location"
+#~ msgstr "Сістэмнае размяшчэнне"
+
+#~ msgid "User Location"
+#~ msgstr "Карыстальніцкае размяшчэнне"
+
+#~ msgid "Import Game Launchers"
+#~ msgstr "Імпарт сродкаў запуску гульняў"
+
+#~ msgid "Authentication"
+#~ msgstr "Аўтэнтыфікацыя"
+
+#~ msgid "Use SteamGridDB"
+#~ msgstr "Выкарыстоўвайць SteamGridDB"
+
+#~ msgid "Download images when adding or importing games"
+#~ msgstr "Спампоўка відарысаў пры даданні ці імпарце гульняў"
+
+#~ msgid "Update Covers"
+#~ msgstr "Абнавіць вокладкі"
+
+#~ msgid "Fetch covers for games already in your library"
+#~ msgstr "Атрымаць вокладкі для гульняў, якія ўжо ёсць у вашай бібліятэцы"
+
+#~ msgid "Update"
+#~ msgstr "Абнавіць"
+
+#~ msgid "Imported"
+#~ msgstr "Імпартавана"
+
+#~ msgid "Hidden Games"
+#~ msgstr "Схаваныя гульні"
+
+#~ msgid "Game Title"
+#~ msgstr "Назва гульні"
+
+#~ msgid "Show Hidden"
+#~ msgstr "Паказаць схаваныя"
+
+#~ msgid "{} launched"
+#~ msgstr "{} запушчана"
+
+#~ msgid "Add New Game"
+#~ msgstr "Дадаць новую гульню"
+
+#~ msgid "Executables"
+#~ msgstr "Выконваныя"
+
+#~ msgid "Game title cannot be empty."
+#~ msgstr "Назва гульні не можа быць пустой."
+
+#~ msgid "Executable cannot be empty."
+#~ msgstr "Выканальны файл не можа быць пустым."
+
+#~ msgid "Couldn't Apply Preferences"
+#~ msgstr "Не ўдалося прымяніць параметры"
+
+#~ msgid ""
+#~ "An API key is required to use SteamGridDB. You can generate one {}here{}."
+#~ msgstr ""
+#~ "Для выкарыстання SteamGridDB патрабуецца ключ API. Вы можаце стварыць яго "
+#~ "{}тут{}."
+
+#~ msgid "Covers updated"
+#~ msgstr "Вокладкі абноўлены"
+
+#~ msgid "Installation Not Found"
+#~ msgstr "Усталяванне не знойдзена"
+
+#~ msgid "Select a valid directory"
+#~ msgstr "Выберыце сапраўдны каталог"
+
+#~ msgid "Warning"
+#~ msgstr "Увага"
+
+#~ msgid "Invalid Directory"
+#~ msgstr "Няправільны каталог"
+
+#~ msgid "Dismiss"
+#~ msgstr "Адхіліць"
+
+#~ msgid "Importing Games…"
+#~ msgstr "Імпарт гульняў…"
+
+#~ msgid "The following errors occured during import:"
+#~ msgstr "Падчас імпарту адбыліся наступныя памылкі:"
+
+#~ msgid "Select the {} cache directory."
+#~ msgstr "Выберыце каталог кэша {}."
+
+#~ msgid "Select the {} configuration directory."
+#~ msgstr "Выберыце каталог канфігурацыі {}."
+
+#~ msgid "Select the {} data directory."
+#~ msgstr "Выберыце каталог даных {}."
+
+#~ msgid "Couldn't Authenticate SteamGridDB"
+#~ msgstr "Немагчыма аўтэнтыфікаваць SteamGridDB"
+
+#~ msgid "Verify your API key in preferences"
+#~ msgstr "Праверце свой ключ API ў наладах"
+
+#, fuzzy
+#~ msgid "1 game imported"
+#~ msgid_plural "{} games imported"
+#~ msgstr[0] "Імпартавана 1 гульня"
+#~ msgstr[1] "Імпартавана {} гульня"
+#~ msgstr[2] "Імпартавана {} гульня"
+
+#, fuzzy
+#~ msgid "1 removed"
+#~ msgid_plural "{} removed"
+#~ msgstr[0] "1 выдалена"
+#~ msgstr[1] "{} выдалена"
+#~ msgstr[2] "{} выдалена"

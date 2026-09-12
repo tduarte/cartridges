@@ -1,0 +1,869 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR kramo
+# This file is distributed under the same license as the Cartridges package.
+# سید حسین موسوی فرد <shmf1385@protonmail.com>, 2023.
+# Danial Behzadi <dani.behzi@ubuntu.com>, 2023, 2024.
+# آوید <avds+git@disroot.org>, 2024.
+msgid ""
+msgstr ""
+"Project-Id-Version: Cartridges\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-11 18:26-0700\n"
+"PO-Revision-Date: 2024-11-06 19:00+0000\n"
+"Last-Translator: Danial Behzadi <dani.behzi@ubuntu.com>\n"
+"Language-Team: Persian <https://hosted.weblate.org/projects/cartridges/"
+"cartridges/fa/>\n"
+"Language: fa\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n > 1;\n"
+"X-Generator: Weblate 5.8.2\n"
+
+#: cartridges/application.py:31
+msgid "Play a game and exit"
+msgstr ""
+
+#: cartridges/application.py:32
+msgid "GAME_ID"
+msgstr ""
+
+#: cartridges/application.py:38
+msgid "Open the library with a search already entered"
+msgstr ""
+
+#: cartridges/application.py:39
+msgid "TERMS"
+msgstr ""
+
+#. Translators: Replace "translator-credits" with your name/username,
+#. and optionally a URL or an email in <user@example.org> format.
+#: cartridges/application.py:143
+msgid "translator-credits"
+msgstr "دانیال بهزادی <dani.behzi@ubuntu.com>"
+
+#: cartridges/sgdb.py:305
+msgid "SteamGridDB refused the API key"
+msgstr ""
+
+#: cartridges/sgdb.py:307
+msgid ""
+"Cover art will not be downloaded. Check the key in Preferences, then refresh "
+"the library."
+msgstr ""
+
+#: cartridges/sources/bottles.py:21
+msgid "Bottles"
+msgstr "بطری‌ها"
+
+#: cartridges/sources/desktop.py:21
+#, fuzzy
+msgid "Desktop"
+msgstr "ورودی‌های میزکار"
+
+#: cartridges/sources/heroic.py:20
+msgid "Heroic"
+msgstr "هروییک"
+
+#: cartridges/sources/imported.py:15
+msgid "Added"
+msgstr "افزوده"
+
+#: cartridges/sources/itch.py:16
+msgid "itch"
+msgstr "ایچ"
+
+#: cartridges/sources/legendary.py:16
+msgid "Legendary"
+msgstr "لجندری"
+
+#: cartridges/sources/lutris.py:16 cartridges/ui/game-details.blp:336
+msgid "Lutris"
+msgstr "لوتریس"
+
+#: cartridges/sources/retroarch.py:18
+msgid "RetroArch"
+msgstr "رتروآرچ"
+
+#: cartridges/sources/retroarch.py:96
+msgid "No RetroArch Core Selected"
+msgstr "هیچ هستهٔ رتروآرچی گزیده نشده"
+
+#: cartridges/sources/retroarch.py:97
+#, fuzzy
+msgid "These playlists have no default core:"
+msgstr "سیاهه‌های بازی کردن زیر هیچ هستهٔ پیش‌گزیده‌ای ندارند:"
+
+#: cartridges/sources/retroarch.py:101
+#, fuzzy
+msgid "Games with no core selected were not imported."
+msgstr "بازی‌های بدون هسته درون‌ریزی نشدند"
+
+#: cartridges/sources/steam.py:24
+msgid "Steam"
+msgstr "استیم"
+
+#: cartridges/sources/waydroid.py:34
+msgid "Waydroid"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:22 cartridges/ui/game-details.blp:241
+#: cartridges/ui/game-item.blp:59 cartridges/ui/window.blp:27
+#, fuzzy
+msgid "New Collection"
+msgstr "تنظیم مکان"
+
+#: cartridges/ui/collection-details.blp:44 cartridges/ui/game-details.blp:439
+#: cartridges/ui/preferences.py:138
+msgid "Cancel"
+msgstr "لغو"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Apply"
+msgstr "اعمال"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Add"
+msgstr "افزودن"
+
+#: cartridges/ui/collection-details.blp:62
+msgid "Name"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:87 cartridges/ui/game-details.blp:306
+#: cartridges/ui/game-item.blp:55 cartridges/ui/window.blp:139
+msgid "Remove"
+msgstr "برداشتن"
+
+#: cartridges/ui/collections.py:235 cartridges/ui/games.py:259
+#, python-brace-format
+msgid "{} removed"
+msgstr "{} برداشته شد"
+
+#: cartridges/ui/game-details.blp:29 cartridges/ui/shortcuts-dialog-mac.blp:38
+#: cartridges/ui/shortcuts-dialog.blp:43 cartridges/ui/window.blp:227
+msgid "Add Game"
+msgstr "افزودن بازی"
+
+#: cartridges/ui/game-details.blp:118 cartridges/ui/game_details.py:156
+#, fuzzy
+msgid "Set Cover"
+msgstr "طرح جلد جدید"
+
+#: cartridges/ui/game-details.blp:130
+#, fuzzy
+msgid "Remove Cover"
+msgstr "برداشتن بازی"
+
+#: cartridges/ui/game-details.blp:186
+msgid "Last played: {}"
+msgstr "آخرین بازی‌شده: {}"
+
+#: cartridges/ui/game-details.blp:195
+msgid "Added: {}"
+msgstr "افزوده: {}"
+
+#: cartridges/ui/game-details.blp:208 cartridges/ui/game-item.blp:104
+msgid "Play"
+msgstr "بازی کردن"
+
+#: cartridges/ui/game-details.blp:225 cartridges/ui/game-item.blp:41
+#: cartridges/ui/window.blp:138
+msgid "Edit"
+msgstr "ویرایش"
+
+#: cartridges/ui/game-details.blp:235 cartridges/ui/game-details.blp:256
+#: cartridges/ui/game-item.blp:75 cartridges/ui/shortcuts-dialog-mac.blp:54
+#: cartridges/ui/shortcuts-dialog.blp:59 cartridges/ui/window.blp:135
+msgid "Collections"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:283 cartridges/ui/game-item.blp:44
+msgid "Hide"
+msgstr "نهفتن"
+
+#: cartridges/ui/game-details.blp:295 cartridges/ui/game-item.blp:50
+msgid "Unhide"
+msgstr "نانهفتن"
+
+#: cartridges/ui/game-details.blp:316 cartridges/ui/game-details.blp:321
+#, fuzzy
+msgid "Search On"
+msgstr "جست‌وجو"
+
+#: cartridges/ui/game-details.blp:324
+msgid "HowLongToBeat"
+msgstr "HowLongToBeat"
+
+#: cartridges/ui/game-details.blp:330
+msgid "IGDB"
+msgstr "IGDB"
+
+#: cartridges/ui/game-details.blp:342
+msgid "PCGamingWiki"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:348
+msgid "ProtonDB"
+msgstr "ProtonDB"
+
+#: cartridges/ui/game-details.blp:354 cartridges/ui/preferences.blp:34
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: cartridges/ui/game-details.blp:381
+msgid "Title"
+msgstr "عنوان"
+
+#: cartridges/ui/game-details.blp:387
+msgid "Developer (optional)"
+msgstr "توسعه‌دهنده (اختیاری)"
+
+#: cartridges/ui/game-details.blp:395
+msgid "Executable"
+msgstr "اجرایی"
+
+#: cartridges/ui/game-details.blp:402
+msgid "More Info"
+msgstr "اطلاعات بیشتر"
+
+#: cartridges/ui/game-details.blp:409
+msgid ""
+"To launch the executable \"{}\", use the command:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"To open the file \"{}\" with the default application, use:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"If the path contains spaces, make sure to wrap it in double quotes!"
+msgstr ""
+"استفاده از این دستور برای اجرای پروندهٔ اجرایی {}:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"برای گشودن پروندهٔ {}‌ با برنامهٔ پیش‌گزیده:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"اگر مسیر فاصله داشت، مطمئن شوید در نقل‌قول گذاشته‌ایدش!"
+
+#: cartridges/ui/game-item.blp:30
+msgid "Options"
+msgstr ""
+
+#: cartridges/ui/game-item.blp:104
+#, fuzzy
+msgid "Details"
+msgstr "جزییات بازی"
+
+#: cartridges/ui/game_details.py:145
+msgid "Images"
+msgstr "عکس‌ها"
+
+#: cartridges/ui/game_details.py:149
+#, fuzzy
+msgid "All Files"
+msgstr "همهٔ بازی‌ها"
+
+#: cartridges/ui/game_details.py:168 cartridges/ui/game_details.py:186
+#, fuzzy
+msgid "Couldn't open the image"
+msgstr "نتوانست بازی بیفزاید"
+
+#: cartridges/ui/game_details.py:225
+msgid "Never"
+msgstr "هرگز"
+
+#: cartridges/ui/game_details.py:227
+msgid "Today"
+msgstr "امروز"
+
+#: cartridges/ui/game_details.py:229
+msgid "Yesterday"
+msgstr "دیروز"
+
+#: cartridges/ui/game_details.py:233
+msgid "Last Week"
+msgstr "هفتهٔ گذشته"
+
+#: cartridges/ui/game_details.py:235
+msgid "This Month"
+msgstr "این ماه"
+
+#: cartridges/ui/game_details.py:237
+msgid "Last Month"
+msgstr "ماه گذشته"
+
+#: cartridges/ui/game_details.py:241
+msgid "Last Year"
+msgstr "پارسال"
+
+#: cartridges/ui/game_details.py:249
+msgid "program"
+msgstr "برنامه"
+
+#: cartridges/ui/game_details.py:250
+msgid "file.txt"
+msgstr "پرونده.txt"
+
+#: cartridges/ui/game_details.py:251
+#, python-brace-format
+msgid "/path/to/{}"
+msgstr "/path/to/{}"
+
+#: cartridges/ui/game_details.py:258
+#, python-brace-format
+msgid "C:\\path\\to\\{}"
+msgstr "C:\\Path\\to\\{}"
+
+#: cartridges/ui/games.py:230
+#, python-brace-format
+msgid "Couldn't launch {}"
+msgstr ""
+
+#: cartridges/ui/games.py:239
+#, python-brace-format
+msgid "{} hidden"
+msgstr "{}‌ نهفته"
+
+#: cartridges/ui/games.py:248
+#, python-brace-format
+msgid "{} unhidden"
+msgstr "{} نانهفته"
+
+#: cartridges/ui/games.py:312
+#, fuzzy, python-brace-format
+msgid "{} added, {} removed"
+msgstr "، {} بازی برداشته شد"
+
+#: cartridges/ui/games.py:315
+#, fuzzy, python-brace-format
+msgid "{} game added"
+msgid_plural "{} games added"
+msgstr[0] "{} بازی درون‌ریزی شد"
+msgstr[1] "{} بازی درون‌ریزی شدند"
+
+#: cartridges/ui/games.py:318
+#, fuzzy, python-brace-format
+msgid "{} game removed"
+msgid_plural "{} games removed"
+msgstr[0] "همهٔ بازی‌ها برداشته شدند"
+msgstr[1] "همهٔ بازی‌ها برداشته شدند"
+
+#: cartridges/ui/games.py:320
+msgid "No new games found"
+msgstr "هیچ بازی جدیدی پیدا نشد"
+
+#: cartridges/ui/games.py:331
+msgid "Couldn't store the cover"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:7
+msgid "Behavior"
+msgstr "رفتار"
+
+#: cartridges/ui/preferences.blp:10
+msgid "Exit After Launching Games"
+msgstr "خروج پس از اجرا کردن بازی"
+
+#: cartridges/ui/preferences.blp:14
+msgid "Cover Image Launches Game"
+msgstr "طرح جلد بازی را اجرا می‌کند"
+
+#: cartridges/ui/preferences.blp:15
+msgid "Swaps the behavior of the cover image and the play button"
+msgstr "تغییر رفتار تصویر جلد و دکمهٔ بازی کردن"
+
+#: cartridges/ui/preferences.blp:20
+msgid "Import"
+msgstr "درون‌ریزی"
+
+#: cartridges/ui/preferences.blp:23
+msgid "Import Games Automatically"
+msgstr "درون‌ریزی خودکار بازی‌ها"
+
+#: cartridges/ui/preferences.blp:24
+msgid "Check for new games while Cartridges is open"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:28
+msgid "Remove Uninstalled Games"
+msgstr "برداشتن بازی‌های نصب‌نشده"
+
+#: cartridges/ui/preferences.blp:29
+msgid "Games their launcher no longer has are hidden, not deleted"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:35
+msgid ""
+"Cover art for games whose launcher supplies none. Needs a free API key from "
+"steamgriddb.com."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:38
+msgid "API Key"
+msgstr "کلید API"
+
+#: cartridges/ui/preferences.blp:42
+#, fuzzy
+msgid "Download Missing Covers"
+msgstr "در حال دریافت طرح‌های جلد…"
+
+#: cartridges/ui/preferences.blp:43
+msgid ""
+"Look up games with no artwork of their own, the next time the library is "
+"scanned"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:47
+msgid "Prefer Over Official Images"
+msgstr "ترجیح به تصویرهای رسمی"
+
+#: cartridges/ui/preferences.blp:48
+msgid "Also look up games whose launcher supplies artwork of its own"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:52
+msgid "Prefer Animated Images"
+msgstr "ترجیح تصویرهای پویا"
+
+#: cartridges/ui/preferences.blp:53
+msgid ""
+"Take a moving cover where one exists. These often run to tens of megabytes "
+"each."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:58 cartridges/ui/window.blp:131
+msgid "Sources"
+msgstr "منبع‌ها"
+
+#: cartridges/ui/preferences.blp:59
+msgid ""
+"Where games are imported from. Changes apply the next time Cartridges starts."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:64
+msgid "Danger Zone"
+msgstr "منطقهٔ خطر"
+
+#: cartridges/ui/preferences.blp:68
+msgid "Remove All Games"
+msgstr "حذف کردن همهٔ بازی‌ها"
+
+#: cartridges/ui/preferences.blp:77
+#, fuzzy
+msgid "Reset Cartridges"
+msgstr "کارتریج‌ها"
+
+#: cartridges/ui/preferences.py:102
+#, fuzzy
+msgid "No games to remove"
+msgstr "همهٔ بازی‌ها برداشته شدند"
+
+#: cartridges/ui/preferences.py:106
+msgid "All games removed"
+msgstr "همهٔ بازی‌ها برداشته شدند"
+
+#: cartridges/ui/preferences.py:107 cartridges/ui/window.py:254
+msgid "Undo"
+msgstr "برگردان"
+
+#: cartridges/ui/preferences.py:126
+#, fuzzy
+msgid "Reset Cartridges?"
+msgstr "کارتریج‌ها"
+
+#: cartridges/ui/preferences.py:128
+msgid ""
+"Every game, cover, collection and setting stored by this app will be "
+"deleted, and the app will close. This cannot be undone."
+msgstr ""
+
+#: cartridges/ui/preferences.py:133
+#, python-brace-format
+msgid "Type “{}” to confirm"
+msgstr ""
+
+#: cartridges/ui/preferences.py:139
+msgid "Reset"
+msgstr ""
+
+#: cartridges/ui/preferences.py:225
+#, fuzzy
+msgid "Reset Location"
+msgstr "تنظیم مکان"
+
+#: cartridges/ui/preferences.py:233
+#, fuzzy
+msgid "Choose Location"
+msgstr "مکان انباره"
+
+#. `.property` is what makes the path the thing being read and the
+#. label the caption above it, rather than the other way around.
+#: cartridges/ui/preferences.py:241
+#, fuzzy
+msgid "Location"
+msgstr "تنظیم مکان"
+
+#. The override even when it has gone missing: the user set it, and
+#. showing them where the source is reading instead would be a lie --
+#. `resolve()` deliberately does not fall back.
+#: cartridges/ui/preferences.py:256
+msgid "Not installed"
+msgstr ""
+
+#: cartridges/ui/preferences.py:260
+#, fuzzy
+msgid "Select Location"
+msgstr "تنظیم مکان"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:6
+#: cartridges/ui/shortcuts-dialog.blp:6
+msgid "General"
+msgstr "عمومی"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:9
+#: cartridges/ui/shortcuts-dialog.blp:9
+msgid "Search"
+msgstr "جست‌وجو"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:14
+#: cartridges/ui/shortcuts-dialog.blp:14 cartridges/ui/window.blp:114
+#: cartridges/ui/window.blp:221
+msgid "Toggle Sidebar"
+msgstr "تغییر وضعیت نوار کناری"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:19
+#: cartridges/ui/shortcuts-dialog.blp:19 cartridges/ui/window.blp:234
+msgid "Main Menu"
+msgstr "فهرست اصلی"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:24
+#: cartridges/ui/shortcuts-dialog.blp:24 cartridges/ui/window.blp:240
+msgid "Keyboard Shortcuts"
+msgstr "میان‌برهای صفحه‌کلید"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:29
+#: cartridges/ui/shortcuts-dialog.blp:29
+msgid "Quit"
+msgstr "خروج"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:35
+#: cartridges/ui/shortcuts-dialog.blp:35
+msgid "Games"
+msgstr "بازی‌ها"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:43
+#: cartridges/ui/shortcuts-dialog.blp:48 cartridges/ui/window.blp:209
+msgid "Show Hidden Games"
+msgstr "نمایش بازی‌های نهفته"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:48
+#: cartridges/ui/shortcuts-dialog.blp:53
+msgid "Remove Game"
+msgstr "برداشتن بازی"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:57
+#: cartridges/ui/shortcuts-dialog.blp:62
+msgid "Add Collection"
+msgstr ""
+
+#: cartridges/ui/shortcuts-dialog.blp:38 cartridges/ui/window.blp:238
+msgid "Refresh"
+msgstr ""
+
+#: cartridges/ui/window.blp:35 data/co.tduarte.Cartridges.desktop.in:2
+#: data/co.tduarte.Cartridges.metainfo.xml.in:11
+msgid "Cartridges"
+msgstr "کارتریج‌ها"
+
+#: cartridges/ui/window.blp:126
+msgid "All Games"
+msgstr "همهٔ بازی‌ها"
+
+#: cartridges/ui/window.blp:170
+msgid "Sort & Filter"
+msgstr ""
+
+#: cartridges/ui/window.blp:175
+msgid "Sort"
+msgstr "ترتیب"
+
+#: cartridges/ui/window.blp:178
+msgid "Last Played"
+msgstr "آخرین بازی‌شده"
+
+#: cartridges/ui/window.blp:184
+msgid "A-Z"
+msgstr "آ-ی"
+
+#: cartridges/ui/window.blp:190
+msgid "Z-A"
+msgstr "ی-آ"
+
+#: cartridges/ui/window.blp:196
+msgid "Newest"
+msgstr "جدیدترین"
+
+#: cartridges/ui/window.blp:202
+msgid "Oldest"
+msgstr "قدیمی‌ترین"
+
+#: cartridges/ui/window.blp:239
+msgid "Preferences"
+msgstr "ترجیحات"
+
+#: cartridges/ui/window.blp:241
+msgid "About Cartridges"
+msgstr "دربارهٔ کارتریج‌ها"
+
+#: cartridges/ui/window.blp:338
+msgid "No Games Found"
+msgstr "هیچ بازی‌ای پیدا نشد"
+
+#: cartridges/ui/window.blp:339
+msgid "Try a different search"
+msgstr "آزمودن جست‌وجویی دیگر"
+
+#: cartridges/ui/window.blp:348
+msgid "No Hidden Games"
+msgstr "بدون بازی نهفته"
+
+#: cartridges/ui/window.blp:349
+msgid "Games you hide will appear here"
+msgstr "بازی‌هایی که پنهان می‌کنید، این‌جا نمایان خواهند شد"
+
+#: cartridges/ui/window.blp:358
+#, fuzzy
+msgid "No Games in {}"
+msgstr "بدون بازی"
+
+#: cartridges/ui/window.blp:367
+msgid "No Games"
+msgstr "بدون بازی"
+
+#: cartridges/ui/window.blp:368
+msgid "Use the + button to add games"
+msgstr "استفاده از دکمهٔ + برای افزودن بازی‌ها"
+
+#: cartridges/ui/window.py:278
+msgid "Close"
+msgstr ""
+
+#: data/co.tduarte.Cartridges.desktop.in:3
+msgid "Game Launcher"
+msgstr "اجراگر بازی"
+
+#: data/co.tduarte.Cartridges.desktop.in:4
+#: data/co.tduarte.Cartridges.metainfo.xml.in:12
+msgid "Launch all your games"
+msgstr "اجرای همهٔ بازی‌هایتان"
+
+#. Translators: Leave "cartridges" untranslated here.
+#: data/co.tduarte.Cartridges.desktop.in:11
+#, fuzzy
+msgid "gaming;games;play;cartridges;launch;launcher;steam;lutris;heroic;epic;bottles;itch;legendary;retroarch;"
+msgstr "gaming;launcher;steam;lutris;heroic;bottles;itch;flatpak;legendary;retroarch;بازی;استیم;لوتریس;هروییک;بطری‌ها;باتلز;ایچ;فلت‌پک;لجندری;رتروآرچ;"
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:14
+msgid "Cartridges is a simple game launcher for all of your games."
+msgstr ""
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:15
+msgid ""
+"Cartridges was created by kramo and its contributors, and the rewrite this "
+"fork continues was written by Jamie, Laura and Zoey. This fork carries the "
+"project on after the original was archived."
+msgstr ""
+
+#~ msgid ""
+#~ "Cartridges is a simple game launcher for all of your games. It has "
+#~ "support for importing games from Steam, Lutris, Heroic and more with no "
+#~ "login necessary. You can sort and hide games or download cover art from "
+#~ "SteamGridDB."
+#~ msgstr ""
+#~ "کارتریج یک اجراگر سادهٔ بازی برای همهٔ بازی‌هایتان است. کارتریج می‌تواند بدون "
+#~ "نیاز به ورود، بازی‌هایتان را از استیم، لوتریس، هروییک و… وارد کند. "
+#~ "می‌توانید بازی‌هایتان را نهفته یا طرح جلدشان را از SteamGridDB بگیرید."
+
+#~ msgid "Edit Game Details"
+#~ msgstr "ویرایش جزییات بازی"
+
+#~ msgid "Delete Cover"
+#~ msgstr "حذف طرح جلد"
+
+#~ msgid "Select File"
+#~ msgstr "گزینش پرونده"
+
+#~ msgid "High Quality Images"
+#~ msgstr "عکس‌های با کیفیت بالا"
+
+#~ msgid "Save game covers losslessly at the cost of storage"
+#~ msgstr "ذخیرهٔ طرح جلدهای بدون اتلاف به قیمت ذخیره‌سازی"
+
+#~ msgid "Install Location"
+#~ msgstr "مکان نصب"
+
+#~ msgid "Import Steam Games"
+#~ msgstr "درون‌ریزی بازی‌های استیم"
+
+#~ msgid "Import Flatpak Games"
+#~ msgstr "درون‌ریزی بازی‌های فلت‌پک"
+
+#~ msgid "Import Epic Games"
+#~ msgstr "درون‌ریزی بازی‌های اپیک"
+
+#~ msgid "Import GOG Games"
+#~ msgstr "درون‌ریزی بازی‌های گوگ"
+
+#~ msgid "Import Amazon Games"
+#~ msgstr "درون‌ریزی بازی‌های آمازون"
+
+#~ msgid "Import Sideloaded Games"
+#~ msgstr "درون‌ریزی بازی‌های نصب‌شده"
+
+#~ msgid "Flatpak"
+#~ msgstr "فلت‌پک"
+
+#~ msgid "System Location"
+#~ msgstr "مکان سامانه"
+
+#~ msgid "User Location"
+#~ msgstr "مکان کاربر"
+
+#~ msgid "Import Game Launchers"
+#~ msgstr "درون‌ریزی اجراگرهای بازی"
+
+#~ msgid "Authentication"
+#~ msgstr "هویت‌سنجی"
+
+#~ msgid "Use SteamGridDB"
+#~ msgstr "استفاده از SteamGridDB"
+
+#~ msgid "Download images when adding or importing games"
+#~ msgstr "بارگیری تصویرها هنگام افزودن یا درون‌ریزی بازی‌ها"
+
+#~ msgid "Update Covers"
+#~ msgstr "به‌روزرسانی طرح جلد"
+
+#~ msgid "Fetch covers for games already in your library"
+#~ msgstr "دریافت طرح جلد بازی‌های کنونی کتاب‌خانه‌تان"
+
+#~ msgid "Update"
+#~ msgstr "به‌روزرسانی"
+
+#~ msgid "Imported"
+#~ msgstr "درون‌ریخته"
+
+#~ msgid "Hidden Games"
+#~ msgstr "بازی‌های نهفته"
+
+#~ msgid "Game Title"
+#~ msgstr "عنوان بازی"
+
+#~ msgid "Show Hidden"
+#~ msgstr "نمایش نهفته"
+
+#~ msgid "{} launched"
+#~ msgstr "{} اجرا شد"
+
+#~ msgid "Add New Game"
+#~ msgstr "افزودن بازی جدید"
+
+#~ msgid "Executables"
+#~ msgstr "اجرایی‌ها"
+
+#~ msgid "Game title cannot be empty."
+#~ msgstr "عنوان بازی نمی‌تواند خالی باشد."
+
+#~ msgid "Executable cannot be empty."
+#~ msgstr "اجرایی نمی‌تواند خالی باشد."
+
+#~ msgid "Couldn't Apply Preferences"
+#~ msgstr "نتوانست ترجیحات را اعمال کند"
+
+#~ msgid ""
+#~ "An API key is required to use SteamGridDB. You can generate one {}here{}."
+#~ msgstr ""
+#~ "برای استفاده از SteamGridDB نیاز به یک کلید API است. می‌توانید {}این‌جا{} "
+#~ "یکی بسازید."
+
+#~ msgid "Covers updated"
+#~ msgstr "طرح‌های جلد به‌روزرسانی شد"
+
+#~ msgid "Installation Not Found"
+#~ msgstr "نصب پیدا نشد"
+
+#~ msgid "Select a valid directory"
+#~ msgstr "گزینش شاخه‌ای معتبر"
+
+#~ msgid "Warning"
+#~ msgstr "هشدار"
+
+#~ msgid "Invalid Directory"
+#~ msgstr "شاخهٔ نامعتبر"
+
+#~ msgid "Dismiss"
+#~ msgstr "رد"
+
+#~ msgid "Importing Games…"
+#~ msgstr "درون‌ریزی بازی‌ها…"
+
+#~ msgid "The following errors occured during import:"
+#~ msgstr "هنگام درون‌ریزی خطاهای زیر رخ دادند:"
+
+#~ msgid "Select the {} cache directory."
+#~ msgstr "گزینش شاخهٔ انبارهٔ {}."
+
+#~ msgid "Select the {} configuration directory."
+#~ msgstr "گزینش شاخهٔ پیکربندی {}."
+
+#~ msgid "Select the {} data directory."
+#~ msgstr "گزینش شاخهٔ دادهٔ {}."
+
+#~ msgid "Couldn't Authenticate SteamGridDB"
+#~ msgstr "نتوانست در SteamGridDB هویت‌سنجی کند"
+
+#~ msgid "Verify your API key in preferences"
+#~ msgstr "کلید APIتان را در ترجیحات تأیید کنید"
+
+#, fuzzy
+#~ msgid "1 game imported"
+#~ msgid_plural "{} games imported"
+#~ msgstr[0] "یک بازی درون‌ریخته شد"
+#~ msgstr[1] "{} بازی درون‌ریخته شدند"
+
+#, fuzzy
+#~ msgid "1 removed"
+#~ msgid_plural "{} removed"
+#~ msgstr[0] "یکی برداشته شد"
+#~ msgstr[1] "{} برداشته شد"
+
+#~ msgid "Library"
+#~ msgstr "کتابخانه"
+
+#~ msgid "Show preferences"
+#~ msgstr "نمایش ترجیحات"
+
+#~ msgid "Shortcuts"
+#~ msgstr "میان‌برها"
+
+#~ msgid "Open menu"
+#~ msgstr "گشودن فهرست"
+
+#~ msgid "Add new game"
+#~ msgstr "افزودن بازی جدید"
+
+#~ msgid "Import games"
+#~ msgstr "درون‌ریزی بازی‌ها"
+
+#~ msgid "Back"
+#~ msgstr "بازگشت"
+
+#~ msgid "Search games"
+#~ msgstr "جست‌وجوی بازی‌ها"
+
+#~ msgid "Search hidden games"
+#~ msgstr "جست‌وجوی بازی‌های نهفته"

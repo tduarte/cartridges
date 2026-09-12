@@ -1,0 +1,1070 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cartridges package.
+# kramo, 2023.
+#
+# kramo <contact@kramo.hu>, 2023, 2024.
+# Balázs Meskó <meskobalazs@mailbox.org>, 2024.
+# Weblate Translation Memory <noreply-mt-weblate-translation-memory@weblate.org>, 2024.
+# kramo <contact@kramo.page>, 2024.
+msgid ""
+msgstr ""
+"Project-Id-Version: \n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-11 18:26-0700\n"
+"PO-Revision-Date: 2024-11-29 13:00+0000\n"
+"Last-Translator: kramo <contact@kramo.page>\n"
+"Language-Team: Hungarian <https://hosted.weblate.org/projects/cartridges/"
+"cartridges/hu/>\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 5.9-dev\n"
+
+#: cartridges/application.py:31
+msgid "Play a game and exit"
+msgstr ""
+
+#: cartridges/application.py:32
+msgid "GAME_ID"
+msgstr ""
+
+#: cartridges/application.py:38
+msgid "Open the library with a search already entered"
+msgstr ""
+
+#: cartridges/application.py:39
+msgid "TERMS"
+msgstr ""
+
+#. Translators: Replace "translator-credits" with your name/username,
+#. and optionally a URL or an email in <user@example.org> format.
+#: cartridges/application.py:143
+msgid "translator-credits"
+msgstr "Meskó Balázs <mesko.balazs@fsf.hu>"
+
+#: cartridges/sgdb.py:305
+msgid "SteamGridDB refused the API key"
+msgstr ""
+
+#: cartridges/sgdb.py:307
+msgid ""
+"Cover art will not be downloaded. Check the key in Preferences, then refresh "
+"the library."
+msgstr ""
+
+#: cartridges/sources/bottles.py:21
+msgid "Bottles"
+msgstr "Bottles"
+
+#: cartridges/sources/desktop.py:21
+#, fuzzy
+msgid "Desktop"
+msgstr "Asztali bejegyzések"
+
+#: cartridges/sources/heroic.py:20
+msgid "Heroic"
+msgstr "Heroic"
+
+#: cartridges/sources/imported.py:15
+msgid "Added"
+msgstr "Hozzáadva"
+
+#: cartridges/sources/itch.py:16
+msgid "itch"
+msgstr "itch"
+
+#: cartridges/sources/legendary.py:16
+msgid "Legendary"
+msgstr "Legendary"
+
+#: cartridges/sources/lutris.py:16 cartridges/ui/game-details.blp:336
+msgid "Lutris"
+msgstr "Lutris"
+
+#: cartridges/sources/retroarch.py:18
+msgid "RetroArch"
+msgstr "RetroArch"
+
+#: cartridges/sources/retroarch.py:96
+msgid "No RetroArch Core Selected"
+msgstr "Nincs RetroArch magprogram kiválasztva"
+
+#: cartridges/sources/retroarch.py:97
+#, fuzzy
+msgid "These playlists have no default core:"
+msgstr "A következő játéklistákhoz nem tartozik alapértelmezett magprogram:"
+
+#: cartridges/sources/retroarch.py:101
+#, fuzzy
+msgid "Games with no core selected were not imported."
+msgstr "A magprogrammal nem rendelkező játékok nem lettek importálva"
+
+#: cartridges/sources/steam.py:24
+msgid "Steam"
+msgstr "Steam"
+
+#: cartridges/sources/waydroid.py:34
+msgid "Waydroid"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:22 cartridges/ui/game-details.blp:241
+#: cartridges/ui/game-item.blp:59 cartridges/ui/window.blp:27
+#, fuzzy
+msgid "New Collection"
+msgstr "Hely megadása"
+
+#: cartridges/ui/collection-details.blp:44 cartridges/ui/game-details.blp:439
+#: cartridges/ui/preferences.py:138
+msgid "Cancel"
+msgstr "Mégse"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Apply"
+msgstr "Alkalmazás"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Add"
+msgstr "Hozzáadás"
+
+#: cartridges/ui/collection-details.blp:62
+msgid "Name"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:87 cartridges/ui/game-details.blp:306
+#: cartridges/ui/game-item.blp:55 cartridges/ui/window.blp:139
+msgid "Remove"
+msgstr "Eltávolítás"
+
+#: cartridges/ui/collections.py:235 cartridges/ui/games.py:259
+#, python-brace-format
+msgid "{} removed"
+msgstr "{} eltávolítva"
+
+#: cartridges/ui/game-details.blp:29 cartridges/ui/shortcuts-dialog-mac.blp:38
+#: cartridges/ui/shortcuts-dialog.blp:43 cartridges/ui/window.blp:227
+msgid "Add Game"
+msgstr "Játék hozzáadása"
+
+#: cartridges/ui/game-details.blp:118 cartridges/ui/game_details.py:156
+#, fuzzy
+msgid "Set Cover"
+msgstr "Új borító"
+
+#: cartridges/ui/game-details.blp:130
+#, fuzzy
+msgid "Remove Cover"
+msgstr "Játék eltávolítása"
+
+#: cartridges/ui/game-details.blp:186
+msgid "Last played: {}"
+msgstr "Legutóbb játszva: {}"
+
+#: cartridges/ui/game-details.blp:195
+msgid "Added: {}"
+msgstr "Hozzáadva: {}"
+
+#: cartridges/ui/game-details.blp:208 cartridges/ui/game-item.blp:104
+msgid "Play"
+msgstr "Játék"
+
+#: cartridges/ui/game-details.blp:225 cartridges/ui/game-item.blp:41
+#: cartridges/ui/window.blp:138
+msgid "Edit"
+msgstr "Szerkesztés"
+
+#: cartridges/ui/game-details.blp:235 cartridges/ui/game-details.blp:256
+#: cartridges/ui/game-item.blp:75 cartridges/ui/shortcuts-dialog-mac.blp:54
+#: cartridges/ui/shortcuts-dialog.blp:59 cartridges/ui/window.blp:135
+msgid "Collections"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:283 cartridges/ui/game-item.blp:44
+msgid "Hide"
+msgstr "Elrejtés"
+
+#: cartridges/ui/game-details.blp:295 cartridges/ui/game-item.blp:50
+msgid "Unhide"
+msgstr "Elrejtés visszavonása"
+
+#: cartridges/ui/game-details.blp:316 cartridges/ui/game-details.blp:321
+#, fuzzy
+msgid "Search On"
+msgstr "Keresés"
+
+#: cartridges/ui/game-details.blp:324
+msgid "HowLongToBeat"
+msgstr "HowLongToBeat"
+
+#: cartridges/ui/game-details.blp:330
+msgid "IGDB"
+msgstr "IGDB"
+
+#: cartridges/ui/game-details.blp:342
+msgid "PCGamingWiki"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:348
+msgid "ProtonDB"
+msgstr "ProtonDB"
+
+#: cartridges/ui/game-details.blp:354 cartridges/ui/preferences.blp:34
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: cartridges/ui/game-details.blp:381
+msgid "Title"
+msgstr "Cím"
+
+#: cartridges/ui/game-details.blp:387
+msgid "Developer (optional)"
+msgstr "Fejlesztő (nem kötelező)"
+
+#: cartridges/ui/game-details.blp:395
+msgid "Executable"
+msgstr "Program"
+
+#: cartridges/ui/game-details.blp:402
+msgid "More Info"
+msgstr "További információk"
+
+#: cartridges/ui/game-details.blp:409
+msgid ""
+"To launch the executable \"{}\", use the command:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"To open the file \"{}\" with the default application, use:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"If the path contains spaces, make sure to wrap it in double quotes!"
+msgstr ""
+"A(z) „{}” program indításához használja ezt a parancsot:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"A(z) „{}” fájl alapértelmezett programmal történő megnyitásához használja "
+"ezt:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"Ha az elérési útvonalban szóközök vannak, rakja az útvonalat idézőjelek közé!"
+
+#: cartridges/ui/game-item.blp:30
+msgid "Options"
+msgstr ""
+
+#: cartridges/ui/game-item.blp:104
+msgid "Details"
+msgstr "Tulajdonságok"
+
+#: cartridges/ui/game_details.py:145
+msgid "Images"
+msgstr "Képek"
+
+#: cartridges/ui/game_details.py:149
+#, fuzzy
+msgid "All Files"
+msgstr "Összes játék"
+
+#: cartridges/ui/game_details.py:168 cartridges/ui/game_details.py:186
+#, fuzzy
+msgid "Couldn't open the image"
+msgstr "Nem lehet importálni a játékokat"
+
+#: cartridges/ui/game_details.py:225
+msgid "Never"
+msgstr "Soha"
+
+#: cartridges/ui/game_details.py:227
+msgid "Today"
+msgstr "Ma"
+
+#: cartridges/ui/game_details.py:229
+msgid "Yesterday"
+msgstr "Tegnap"
+
+#: cartridges/ui/game_details.py:233
+msgid "Last Week"
+msgstr "Múlt héten"
+
+#: cartridges/ui/game_details.py:235
+msgid "This Month"
+msgstr "Ebben a hónapban"
+
+#: cartridges/ui/game_details.py:237
+msgid "Last Month"
+msgstr "Múlt hónapban"
+
+#: cartridges/ui/game_details.py:241
+msgid "Last Year"
+msgstr "Múlt évben"
+
+#: cartridges/ui/game_details.py:249
+msgid "program"
+msgstr "program"
+
+#: cartridges/ui/game_details.py:250
+msgid "file.txt"
+msgstr "fájl.txt"
+
+#: cartridges/ui/game_details.py:251
+#, python-brace-format
+msgid "/path/to/{}"
+msgstr "/útvonal/ide/{}"
+
+#: cartridges/ui/game_details.py:258
+#, python-brace-format
+msgid "C:\\path\\to\\{}"
+msgstr "C:\\útvonal\\ide\\{}"
+
+#: cartridges/ui/games.py:230
+#, python-brace-format
+msgid "Couldn't launch {}"
+msgstr ""
+
+#: cartridges/ui/games.py:239
+#, python-brace-format
+msgid "{} hidden"
+msgstr "{} elrejtve"
+
+#: cartridges/ui/games.py:248
+#, python-brace-format
+msgid "{} unhidden"
+msgstr "{} elrejtése visszavonva"
+
+#: cartridges/ui/games.py:312
+#, fuzzy, python-brace-format
+msgid "{} added, {} removed"
+msgstr "{} eltávolítva"
+
+#: cartridges/ui/games.py:315
+#, fuzzy, python-brace-format
+msgid "{} game added"
+msgid_plural "{} games added"
+msgstr[0] "{} játék importálva"
+msgstr[1] "{} játék importálva"
+
+#: cartridges/ui/games.py:318
+#, fuzzy, python-brace-format
+msgid "{} game removed"
+msgid_plural "{} games removed"
+msgstr[0] "Az összes játék eltávolítva"
+msgstr[1] "Az összes játék eltávolítva"
+
+#: cartridges/ui/games.py:320
+msgid "No new games found"
+msgstr "Nem találhatóak új játékok"
+
+#: cartridges/ui/games.py:331
+#, fuzzy
+msgid "Couldn't store the cover"
+msgstr "Nem lehet importálni a játékokat"
+
+#: cartridges/ui/preferences.blp:7
+msgid "Behavior"
+msgstr "Működés"
+
+#: cartridges/ui/preferences.blp:10
+msgid "Exit After Launching Games"
+msgstr "Kilépés játékok indítása után"
+
+#: cartridges/ui/preferences.blp:14
+msgid "Cover Image Launches Game"
+msgstr "A borítókép indítja el a játékot"
+
+#: cartridges/ui/preferences.blp:15
+msgid "Swaps the behavior of the cover image and the play button"
+msgstr "Felcseréli a „Játék” gomb és a borítókép funkcióját"
+
+#: cartridges/ui/preferences.blp:20
+msgid "Import"
+msgstr "Importálás"
+
+#: cartridges/ui/preferences.blp:23
+msgid "Import Games Automatically"
+msgstr "Játékok automatikus importálása"
+
+#: cartridges/ui/preferences.blp:24
+msgid "Check for new games while Cartridges is open"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:28
+msgid "Remove Uninstalled Games"
+msgstr "Nem található játékok eltávolítása"
+
+#: cartridges/ui/preferences.blp:29
+msgid "Games their launcher no longer has are hidden, not deleted"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:35
+msgid ""
+"Cover art for games whose launcher supplies none. Needs a free API key from "
+"steamgriddb.com."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:38
+msgid "API Key"
+msgstr "API-kulcs"
+
+#: cartridges/ui/preferences.blp:42
+#, fuzzy
+msgid "Download Missing Covers"
+msgstr "Borítóképek letöltése…"
+
+#: cartridges/ui/preferences.blp:43
+msgid ""
+"Look up games with no artwork of their own, the next time the library is "
+"scanned"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:47
+msgid "Prefer Over Official Images"
+msgstr "A SteamGridDB-ből származó képek előnyben részesítése"
+
+#: cartridges/ui/preferences.blp:48
+msgid "Also look up games whose launcher supplies artwork of its own"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:52
+msgid "Prefer Animated Images"
+msgstr "Animált képek előnyben részesítése"
+
+#: cartridges/ui/preferences.blp:53
+msgid ""
+"Take a moving cover where one exists. These often run to tens of megabytes "
+"each."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:58 cartridges/ui/window.blp:131
+msgid "Sources"
+msgstr "Források"
+
+#: cartridges/ui/preferences.blp:59
+msgid ""
+"Where games are imported from. Changes apply the next time Cartridges starts."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:64
+msgid "Danger Zone"
+msgstr "Veszélyzóna"
+
+#: cartridges/ui/preferences.blp:68
+msgid "Remove All Games"
+msgstr "Az összes játék eltávolítása"
+
+#: cartridges/ui/preferences.blp:77
+#, fuzzy
+msgid "Reset Cartridges"
+msgstr "Kazetták"
+
+#: cartridges/ui/preferences.py:102
+#, fuzzy
+msgid "No games to remove"
+msgstr "Az összes játék eltávolítva"
+
+#: cartridges/ui/preferences.py:106
+msgid "All games removed"
+msgstr "Az összes játék eltávolítva"
+
+#: cartridges/ui/preferences.py:107 cartridges/ui/window.py:254
+msgid "Undo"
+msgstr "Visszavonás"
+
+#: cartridges/ui/preferences.py:126
+#, fuzzy
+msgid "Reset Cartridges?"
+msgstr "Kazetták"
+
+#: cartridges/ui/preferences.py:128
+msgid ""
+"Every game, cover, collection and setting stored by this app will be "
+"deleted, and the app will close. This cannot be undone."
+msgstr ""
+
+#: cartridges/ui/preferences.py:133
+#, python-brace-format
+msgid "Type “{}” to confirm"
+msgstr ""
+
+#: cartridges/ui/preferences.py:139
+msgid "Reset"
+msgstr ""
+
+#: cartridges/ui/preferences.py:225
+#, fuzzy
+msgid "Reset Location"
+msgstr "Hely megadása"
+
+#: cartridges/ui/preferences.py:233
+#, fuzzy
+msgid "Choose Location"
+msgstr "Gyorsítótár helye"
+
+#. `.property` is what makes the path the thing being read and the
+#. label the caption above it, rather than the other way around.
+#: cartridges/ui/preferences.py:241
+#, fuzzy
+msgid "Location"
+msgstr "Hely megadása"
+
+#. The override even when it has gone missing: the user set it, and
+#. showing them where the source is reading instead would be a lie --
+#. `resolve()` deliberately does not fall back.
+#: cartridges/ui/preferences.py:256
+msgid "Not installed"
+msgstr ""
+
+#: cartridges/ui/preferences.py:260
+#, fuzzy
+msgid "Select Location"
+msgstr "Hely megadása"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:6
+#: cartridges/ui/shortcuts-dialog.blp:6
+msgid "General"
+msgstr "Általános"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:9
+#: cartridges/ui/shortcuts-dialog.blp:9
+msgid "Search"
+msgstr "Keresés"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:14
+#: cartridges/ui/shortcuts-dialog.blp:14 cartridges/ui/window.blp:114
+#: cartridges/ui/window.blp:221
+msgid "Toggle Sidebar"
+msgstr "Oldalsáv megjelenítése"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:19
+#: cartridges/ui/shortcuts-dialog.blp:19 cartridges/ui/window.blp:234
+msgid "Main Menu"
+msgstr "Főmenü"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:24
+#: cartridges/ui/shortcuts-dialog.blp:24 cartridges/ui/window.blp:240
+msgid "Keyboard Shortcuts"
+msgstr "Gyorsbillentyűk"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:29
+#: cartridges/ui/shortcuts-dialog.blp:29
+msgid "Quit"
+msgstr "Kilépés"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:35
+#: cartridges/ui/shortcuts-dialog.blp:35
+msgid "Games"
+msgstr "Játékok"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:43
+#: cartridges/ui/shortcuts-dialog.blp:48 cartridges/ui/window.blp:209
+msgid "Show Hidden Games"
+msgstr "Rejtett játékok megjelenítése"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:48
+#: cartridges/ui/shortcuts-dialog.blp:53
+msgid "Remove Game"
+msgstr "Játék eltávolítása"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:57
+#: cartridges/ui/shortcuts-dialog.blp:62
+msgid "Add Collection"
+msgstr ""
+
+#: cartridges/ui/shortcuts-dialog.blp:38 cartridges/ui/window.blp:238
+msgid "Refresh"
+msgstr ""
+
+#: cartridges/ui/window.blp:35 data/co.tduarte.Cartridges.desktop.in:2
+#: data/co.tduarte.Cartridges.metainfo.xml.in:11
+msgid "Cartridges"
+msgstr "Kazetták"
+
+#: cartridges/ui/window.blp:126
+msgid "All Games"
+msgstr "Összes játék"
+
+#: cartridges/ui/window.blp:170
+msgid "Sort & Filter"
+msgstr ""
+
+#: cartridges/ui/window.blp:175
+msgid "Sort"
+msgstr "Rendezés"
+
+#: cartridges/ui/window.blp:178
+msgid "Last Played"
+msgstr "Legutóbb játszott"
+
+#: cartridges/ui/window.blp:184
+msgid "A-Z"
+msgstr "A–Z"
+
+#: cartridges/ui/window.blp:190
+msgid "Z-A"
+msgstr "Z–A"
+
+#: cartridges/ui/window.blp:196
+msgid "Newest"
+msgstr "Legújabb"
+
+#: cartridges/ui/window.blp:202
+msgid "Oldest"
+msgstr "Legrégebbi"
+
+#: cartridges/ui/window.blp:239
+msgid "Preferences"
+msgstr "Beállítások"
+
+#: cartridges/ui/window.blp:241
+msgid "About Cartridges"
+msgstr "A Kazetták névjegye"
+
+#: cartridges/ui/window.blp:338
+msgid "No Games Found"
+msgstr "Nem találhatóak játékok"
+
+#: cartridges/ui/window.blp:339
+msgid "Try a different search"
+msgstr "Próbáljon egy másik keresést"
+
+#: cartridges/ui/window.blp:348
+msgid "No Hidden Games"
+msgstr "Nincsenek rejtett játékok"
+
+#: cartridges/ui/window.blp:349
+msgid "Games you hide will appear here"
+msgstr "A rejtett játékok itt fognak megjelenni"
+
+#: cartridges/ui/window.blp:358
+#, fuzzy
+msgid "No Games in {}"
+msgstr "Nincsenek játékok"
+
+#: cartridges/ui/window.blp:367
+msgid "No Games"
+msgstr "Nincsenek játékok"
+
+#: cartridges/ui/window.blp:368
+msgid "Use the + button to add games"
+msgstr "Használja a + gombot a játékok hozzáadásához"
+
+#: cartridges/ui/window.py:278
+msgid "Close"
+msgstr ""
+
+#: data/co.tduarte.Cartridges.desktop.in:3
+msgid "Game Launcher"
+msgstr "Játékindító"
+
+#: data/co.tduarte.Cartridges.desktop.in:4
+#: data/co.tduarte.Cartridges.metainfo.xml.in:12
+msgid "Launch all your games"
+msgstr "Indítsa el az összes játékát"
+
+#. Translators: Leave "cartridges" untranslated here.
+#: data/co.tduarte.Cartridges.desktop.in:11
+#, fuzzy
+msgid "gaming;games;play;cartridges;launch;launcher;steam;lutris;heroic;epic;bottles;itch;legendary;retroarch;"
+msgstr "játék;indító;steam;lutris;heroic;palackok;itch;flatpak;legendary;retroarch;"
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:14
+msgid "Cartridges is a simple game launcher for all of your games."
+msgstr ""
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:15
+msgid ""
+"Cartridges was created by kramo and its contributors, and the rewrite this "
+"fork continues was written by Jamie, Laura and Zoey. This fork carries the "
+"project on after the original was archived."
+msgstr ""
+
+#~ msgid ""
+#~ "Cartridges is a simple game launcher for all of your games. It has "
+#~ "support for importing games from Steam, Lutris, Heroic and more with no "
+#~ "login necessary. You can sort and hide games or download cover art from "
+#~ "SteamGridDB."
+#~ msgstr ""
+#~ "A Kazetták egy egyszerű játékindító. Importálhat játékokat a Steamből, a "
+#~ "Lutrisból, a Heroicból és több más forrásból bejelentkezés nélkül. "
+#~ "Rendezheti és elrejtheti a játékait, valamint letölthet borítóképeket a "
+#~ "SteamGridDB-ről."
+
+#~ msgid "Game Details"
+#~ msgstr "Játék tulajdonságai"
+
+#~ msgid "Edit Game Details"
+#~ msgstr "Játék szerkesztése"
+
+#~ msgid "Delete Cover"
+#~ msgstr "Borító törlése"
+
+#~ msgid "Select File"
+#~ msgstr "Fájl kiválasztása"
+
+#~ msgid "High Quality Images"
+#~ msgstr "Jó minőségű képek"
+
+#~ msgid "Save game covers losslessly at the cost of storage"
+#~ msgstr "Játékborítók veszteségmentes tárolása a tárhely költségére"
+
+#~ msgid "Install Location"
+#~ msgstr "Telepítés helye"
+
+#~ msgid "Import Steam Games"
+#~ msgstr "Steam játékok importálása"
+
+#~ msgid "Import Flatpak Games"
+#~ msgstr "Flatpak játékok importálása"
+
+#~ msgid "Import Epic Games"
+#~ msgstr "Epic Games játékok importálása"
+
+#~ msgid "Import GOG Games"
+#~ msgstr "GOG játékok importálása"
+
+#~ msgid "Import Amazon Games"
+#~ msgstr "Amazon játékok importálása"
+
+#~ msgid "Import Sideloaded Games"
+#~ msgstr "Kézileg hozzáadott játékok importálása"
+
+#~ msgid "Flatpak"
+#~ msgstr "Flatpak"
+
+#~ msgid "System Location"
+#~ msgstr "Rendszermappa helye"
+
+#~ msgid "User Location"
+#~ msgstr "Felhasználói mappa helye"
+
+#~ msgid "Import Game Launchers"
+#~ msgstr "Játékindítók importálása"
+
+#~ msgid "Authentication"
+#~ msgstr "Hitelesítés"
+
+#~ msgid "Use SteamGridDB"
+#~ msgstr "SteamGridDB használata"
+
+#~ msgid "Download images when adding or importing games"
+#~ msgstr "Képek letöltése a játékok hozzáadásakor és importálásakor"
+
+#~ msgid "Update Covers"
+#~ msgstr "Borítók frissítése"
+
+#~ msgid "Fetch covers for games already in your library"
+#~ msgstr "Borítók letöltése játékokhoz, amik már a könyvtárában vannak"
+
+#~ msgid "Update"
+#~ msgstr "Frissítés"
+
+#~ msgid "Imported"
+#~ msgstr "Importálva"
+
+#~ msgid "Hidden Games"
+#~ msgstr "Rejtett játékok"
+
+#~ msgid "Game Title"
+#~ msgstr "Cím"
+
+#~ msgid "Show Hidden"
+#~ msgstr "Rejtett játékok"
+
+#~ msgid "{} launched"
+#~ msgstr "{} elindítva"
+
+#~ msgid "Add New Game"
+#~ msgstr "Új játék hozzáadása"
+
+#~ msgid "Executables"
+#~ msgstr "Programok"
+
+#~ msgid "Couldn't Add Game"
+#~ msgstr "Nem lehet hozzáadni a játékot"
+
+#~ msgid "Game title cannot be empty."
+#~ msgstr "A cím nem lehet üres."
+
+#~ msgid "Executable cannot be empty."
+#~ msgstr "A program nem lehet üres."
+
+#~ msgid "Couldn't Apply Preferences"
+#~ msgstr "Nem lehet menteni a beállításokat"
+
+#~ msgid ""
+#~ "An API key is required to use SteamGridDB. You can generate one {}here{}."
+#~ msgstr ""
+#~ "Egy API-kulcs szükséges a SteamGridDB használatához. {}Itt{} állíthat elő "
+#~ "egyet."
+
+#~ msgid "Covers updated"
+#~ msgstr "Borítóképek frissítve"
+
+#~ msgid "Installation Not Found"
+#~ msgstr "A telepítés nem található"
+
+#~ msgid "Select a valid directory"
+#~ msgstr "Válasszon egy érvényes mappát"
+
+#~ msgid "Warning"
+#~ msgstr "Figyelmeztetés"
+
+#~ msgid "Invalid Directory"
+#~ msgstr "Érvénytelen mappa"
+
+#~ msgid "Dismiss"
+#~ msgstr "Eltüntetés"
+
+#~ msgid "Importing Games…"
+#~ msgstr "Játékok importálása…"
+
+#~ msgid "The following errors occured during import:"
+#~ msgstr "A következő hibák történtek importálás közben:"
+
+#~ msgid "Select the {} cache directory."
+#~ msgstr "Válassza ki a(z) {} gyorsítótármappáját."
+
+#~ msgid "Select the {} configuration directory."
+#~ msgstr "Válassza ki a(z) {} konfigurációs mappáját."
+
+#~ msgid "Select the {} data directory."
+#~ msgstr "Válassza ki a(z) {} adatok mappáját."
+
+#~ msgid "Couldn't Authenticate SteamGridDB"
+#~ msgstr "A SteamGridDB-hitelesítés nem sikerült"
+
+#~ msgid "Verify your API key in preferences"
+#~ msgstr "Ellenőrizze az API-kulcsát a beállításokban"
+
+#, fuzzy
+#~ msgid "1 game imported"
+#~ msgid_plural "{} games imported"
+#~ msgstr[0] "1 játék importálva"
+#~ msgstr[1] "{} játék importálva"
+
+#, fuzzy
+#~ msgid "1 removed"
+#~ msgid_plural "{} removed"
+#~ msgstr[0] "1 eltávolítva"
+#~ msgstr[1] "{} eltávolítva"
+
+#~ msgid "kramo"
+#~ msgstr "kramo"
+
+#~ msgid "Library"
+#~ msgstr "Könyvtár"
+
+#~ msgid "Show preferences"
+#~ msgstr "Beállítások megjelenítése"
+
+#~ msgid "Shortcuts"
+#~ msgstr "Gyorsbillentyűk"
+
+#~ msgid "Open menu"
+#~ msgstr "Menü megnyitása"
+
+#~ msgid "Add new game"
+#~ msgstr "Új játék hozzáadása"
+
+#~ msgid "Import games"
+#~ msgstr "Játékok importálása"
+
+#~ msgid "Back"
+#~ msgstr "Vissza"
+
+#~ msgid "Search games"
+#~ msgstr "Játékok keresése"
+
+#~ msgid "Search hidden games"
+#~ msgstr "Rejtett játékok keresése"
+
+#~ msgid "The title of the game"
+#~ msgstr "A játék címe"
+
+#~ msgid "Developer"
+#~ msgstr "Fejlesztő"
+
+#~ msgid "File to open or command to run when launching the game"
+#~ msgstr "Fájl megnyitása vagy parancs futtatása a játék indításakor"
+
+#~ msgid "Confirm"
+#~ msgstr "Megerősítés"
+
+#, fuzzy
+#~ msgid "Directory not Valid"
+#~ msgstr "A Steam mappa nem található."
+
+#~ msgid "Data"
+#~ msgstr "Adatok"
+
+#~ msgid "Cache"
+#~ msgstr "Gyorsítótár"
+
+#~ msgid "Configuration"
+#~ msgstr "Konfigurációk"
+
+#~ msgid "Invalid {} Location for {{}}"
+#~ msgstr "Érvénytelen {} mappa ennek a forrásnak: {{}}"
+
+#~ msgid "Pick a new one or disable the source in preferences"
+#~ msgstr "Válasszon egy újat, vagy kapcsolja ki a forrást a beállításokban"
+
+#~ msgid "Steam Install Location"
+#~ msgstr "Steam telepítés helye"
+
+#~ msgid "Lutris Install Location"
+#~ msgstr "Lutris telepítés helye"
+
+#~ msgid "Heroic Install Location"
+#~ msgstr "Heroic telepítés helye"
+
+#~ msgid "Bottles Install Location"
+#~ msgstr "Palackok telepítés helye"
+
+#~ msgid "Cache Not Found"
+#~ msgstr "Gyorsítótár nem található"
+
+#~ msgid "Select the Lutris cache directory."
+#~ msgstr "Válassza ki Lutris gyorsítótár mappáját."
+
+#~ msgid "Directory to use when importing games"
+#~ msgstr "Az importáláshoz használt mappa"
+
+#~ msgid "Extra Steam Libraries"
+#~ msgstr "További Steam könyvtárak"
+
+#~ msgid "Select other directories where you have Steam games installed"
+#~ msgstr "Válasszon ki egyéb mappákat, ahol vannak még Steam játékai"
+
+#~ msgid "Clear"
+#~ msgstr "Törlés"
+
+#~ msgid "Directory to use when importing game covers"
+#~ msgstr "A játékborítók importáláshoz használt mappa"
+
+#~ msgid "No new games were found on your system."
+#~ msgstr "Nem találhatóak új játékok a rendszerén."
+
+#~ msgid "Successfully imported 1 game."
+#~ msgstr "1 játék sikeresen importálva."
+
+#~ msgid "Successfully imported {} games."
+#~ msgstr "{} játék sikeresen importálva."
+
+#~ msgid ""
+#~ "Looks like you have multiple Steam libraries. Would you like to add them "
+#~ "in preferences?"
+#~ msgstr ""
+#~ "Úgy tűnik, több Steam könyvtára van. Szeretné őket hozzáadni a "
+#~ "beállításokban?"
+
+#~ msgid "Launch your games"
+#~ msgstr "Indítsa el a játékait"
+
+#, python-brace-format
+#~ msgid "Last played: {last_played_date}"
+#~ msgstr "Legutóbbi játékmenet: {last_played_date}"
+
+#, python-brace-format
+#~ msgid "Successfully imported {games_no} games."
+#~ msgstr "{games_no} játék sikeresen importálva."
+
+#, python-brace-format
+#~ msgid "C:\\path\\to\\{file_name}"
+#~ msgstr "C:\\útvonal\\a\\fájlhoz\\{file_name}"
+
+#, python-brace-format
+#~ msgid "/path/to/{file_name}"
+#~ msgstr "/útvonal/a/fájlhoz/{file_name}"
+
+#~ msgctxt "shortcuts window"
+#~ msgid "General"
+#~ msgstr "Általános"
+
+#~ msgctxt "shortcuts window"
+#~ msgid "Search"
+#~ msgstr "Keresés"
+
+#~ msgctxt "shortcuts window"
+#~ msgid "Undo"
+#~ msgstr "Visszavonás"
+
+#~ msgid "First stable release"
+#~ msgstr "Első stabil kiadás"
+
+#~ msgctxt "shortcut window"
+#~ msgid "General"
+#~ msgstr "Általános"
+
+#~ msgctxt "shortcut window"
+#~ msgid "Search"
+#~ msgstr "Keresés"
+
+#~ msgctxt "shortcut window"
+#~ msgid "Undo"
+#~ msgstr "Visszavonás"
+
+#~ msgid "The Bottles directory cannot be found."
+#~ msgstr "A Palackok mappa nem található."
+
+#~ msgid "Set Bottles Location"
+#~ msgstr "Palackok mappa kiválasztása"
+
+#~ msgid "No new games were found in the Bottles library."
+#~ msgstr "Nem találhatók új játékok a Palackok könyvtárban."
+
+#~ msgid "Bottles Games Imported"
+#~ msgstr "Játékok importálva a Palackok-ból"
+
+#~ msgid "The Heroic directory cannot be found."
+#~ msgstr "A Heroic mappa nem található."
+
+#~ msgid "Heroic Games Imported"
+#~ msgstr "Játékok importálva a Heroic-ból"
+
+#~ msgid "No new games were found in the Steam library."
+#~ msgstr "Nem találhatóak új játékok a Steam könyvtárban."
+
+#~ msgid "Talking to Steam"
+#~ msgstr "Adatok lekérése a Steam-ből"
+
+#, python-brace-format
+#~ msgid "{self.win.games[game_id].name} removed"
+#~ msgstr "{self.win.games[game_id].name} eltávolítva"
+
+#~ msgid "Added: {self.get_time(current_game.added)}"
+#~ msgstr "Hozzáadva: {self.get_time(current_game.added)}"
+
+#~ msgid "Successfully imported {str(len(bottles_games))} games."
+#~ msgstr "{str(len(bottles_games))} játék sikeresen importálva."
+
+#~ msgid "Successfully imported {str(len(heroic_games))} games."
+#~ msgstr "{str(len(heroic_games))} játék sikeresen importálva."
+
+#~ msgid "Successfully imported"
+#~ msgstr "Sikeresen importálva"
+
+#~ msgid "games."
+#~ msgstr "játék."
+
+#~ msgid "Import From Heroic"
+#~ msgstr "Importálás Heroic-ból"
+
+#~ msgid "No new games were found on your device."
+#~ msgstr "Nem találhatóak új játékok az eszközén."
+
+#~ msgid "Set Steam Location"
+#~ msgstr "Steam mappa kiválasztása"
+
+#~ msgid "Game Imported"
+#~ msgstr "Játékok importálva"
+
+#~ msgid "Games Imported"
+#~ msgstr "Játékok importálva"
+
+#~ msgid "gaming;launcher;steam;lutris;heroic;bottles;itch;"
+#~ msgstr "játék;indító;steam;lutris;heroic;palackok;itch;"

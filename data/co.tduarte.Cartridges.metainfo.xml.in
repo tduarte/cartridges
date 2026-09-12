@@ -46,7 +46,29 @@
   </branding>
 
   <releases>
-    <release version="49.0" date="2025-11-28"/>
+    <release version="49.0" date="2025-11-28">
+      <description>
+        <p>The first release of this fork, continuing the rewrite the original project left unfinished.</p>
+        <p>Your library is now kept:</p>
+        <ul>
+          <li>Games, covers and collections are saved to disk, in the format the previous version wrote, so an existing library is read as it stands</li>
+          <li>Hiding, removing and editing a game survives a restart, and every one of them can be undone</li>
+          <li>Any game can be given a cover of your own, from a file or dropped onto it</li>
+        </ul>
+        <p>More places to find games:</p>
+        <ul>
+          <li>RetroArch, Bottles and Waydroid, alongside Steam, Heroic, Lutris, itch, Legendary and desktop entries</li>
+          <li>Cover art is looked up on SteamGridDB for games whose launcher supplies none</li>
+          <li>Games can be searched and launched straight from the GNOME Shell overview</li>
+        </ul>
+        <p>And the app itself:</p>
+        <ul>
+          <li>A preferences dialog, with a row for every source it finds and somewhere to point one that lives elsewhere</li>
+          <li>The library is scanned again while the window is open, so a game installed just now turns up without a restart</li>
+          <li>Gamepad navigation, and a log file to attach to a bug report</li>
+        </ul>
+      </description>
+    </release>
   </releases>
 
 </component>

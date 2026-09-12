@@ -646,7 +646,13 @@ Verified missing or unwired — check before assuming a feature works:
   preview instead, and the picker itself is checked by hand.
 - Removing a cover from a *scanned* game clears the artwork its launcher
   supplied too, until the next startup re-reads it.
-- `po/LINGUAS` is empty — the ~40 translations on `archive/main` were not carried over.
+- Translations are the archive's, merged onto the rewrite's strings: 38
+  languages, most around 88 of 141 messages with ~23 fuzzy. The rewrite changed
+  enough wording that a lot went fuzzy or obsolete, which is expected — the
+  obsolete entries are kept as `#~` so a translator can recover them. `ia` was
+  already an empty stub upstream. `po/cartridges.pot` is generated, not
+  committed: regenerate with `ninja -C _build cartridges-pot`, and merge it into
+  the catalogues with `ninja -C _build cartridges-update-po`.
 - "Reset Cartridges" in preferences deletes `~/.local/share/cartridges`, which
   is **not** keyed by app id: the development build and a release build share
   one library, deliberately, because it is the one v2.x wrote. Resetting from a

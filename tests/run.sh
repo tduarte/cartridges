@@ -56,6 +56,25 @@ while IFS= read -r file; do
     }
 done < <(grep -rlE '(^|[^A-Za-z_])_\(' cartridges data \
     --include='*.py' --include='*.blp' --include='*.in' | sort)
+
+# And the other way: a listed file that has gone away is a hard `xgettext`
+# error, and no gate runs `xgettext` -- `cartridges-pot` is a target somebody
+# has to ask for -- so it would otherwise surface as a broken release build.
+#
+# Existence only. A listed file with nothing in it is not an error and not
+# always even true: `xgettext` extracts from the `.desktop`, gschema and
+# metainfo templates by their own rules rather than by `_()`, so a file can
+# contribute seven strings while containing no gettext call at all.
+while IFS= read -r file; do
+    [ -n "$file" ] || continue
+    case "$file" in \#*) continue ;; esac
+
+    [ -e "$file" ] || {
+        echo "POTFILES.in: $file no longer exists" >&2
+        missing=1
+    }
+done < po/POTFILES.in
+
 [ "$missing" -eq 0 ] || exit 1
 
 rm -rf "$fixtures"

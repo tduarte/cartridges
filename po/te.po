@@ -1,0 +1,837 @@
+# Telugu Translation for Cartridges.
+# Copyright (C) YEAR kramo
+# This file is distributed under the same license as the Cartridges package.
+# Aryan Karamtoth <aryankmmiv@outlook.com>, 2024.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Cartridges\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-11 18:26-0700\n"
+"PO-Revision-Date: 2024-10-08 10:06+0530\n"
+"Last-Translator: Aryan Karamtoth <aryankmmiv@outlook.com>\n"
+"Language-Team: Telugu\n"
+"Language: te\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Gtranslator 47.0\n"
+
+#: cartridges/application.py:31
+msgid "Play a game and exit"
+msgstr ""
+
+#: cartridges/application.py:32
+msgid "GAME_ID"
+msgstr ""
+
+#: cartridges/application.py:38
+msgid "Open the library with a search already entered"
+msgstr ""
+
+#: cartridges/application.py:39
+msgid "TERMS"
+msgstr ""
+
+#. Translators: Replace "translator-credits" with your name/username,
+#. and optionally a URL or an email in <user@example.org> format.
+#: cartridges/application.py:143
+msgid "translator-credits"
+msgstr "Aryan Karamtoth"
+
+#: cartridges/sgdb.py:305
+msgid "SteamGridDB refused the API key"
+msgstr ""
+
+#: cartridges/sgdb.py:307
+msgid ""
+"Cover art will not be downloaded. Check the key in Preferences, then refresh "
+"the library."
+msgstr ""
+
+#: cartridges/sources/bottles.py:21
+msgid "Bottles"
+msgstr "బాటిల్స్"
+
+#: cartridges/sources/desktop.py:21
+#, fuzzy
+msgid "Desktop"
+msgstr "డెస్క్‌టాప్ ఎంట్రీలు"
+
+#: cartridges/sources/heroic.py:20
+msgid "Heroic"
+msgstr "హిరోఇక్"
+
+#: cartridges/sources/imported.py:15
+msgid "Added"
+msgstr "చేర్చబడింది"
+
+#: cartridges/sources/itch.py:16
+msgid "itch"
+msgstr "ఇచ్చ్"
+
+#: cartridges/sources/legendary.py:16
+msgid "Legendary"
+msgstr "లెజెండరీ"
+
+#: cartridges/sources/lutris.py:16 cartridges/ui/game-details.blp:336
+msgid "Lutris"
+msgstr "లుట్రిస్"
+
+#: cartridges/sources/retroarch.py:18
+msgid "RetroArch"
+msgstr "RetroArch"
+
+#: cartridges/sources/retroarch.py:96
+msgid "No RetroArch Core Selected"
+msgstr "రెట్రోఆర్చ్ కోర్ ఎంచుకోబడలేదు"
+
+#: cartridges/sources/retroarch.py:97
+#, fuzzy
+msgid "These playlists have no default core:"
+msgstr "కింది ప్లేజాబితాలకు డిఫాల్ట్ కోర్ లేదు:"
+
+#: cartridges/sources/retroarch.py:101
+#, fuzzy
+msgid "Games with no core selected were not imported."
+msgstr "ఎంపిక చేయబడిన కోర్ లేని గేమ్‌లు దిగుమతి చేయబడలేదు"
+
+#: cartridges/sources/steam.py:24
+msgid "Steam"
+msgstr "స్టిం"
+
+#: cartridges/sources/waydroid.py:34
+msgid "Waydroid"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:22 cartridges/ui/game-details.blp:241
+#: cartridges/ui/game-item.blp:59 cartridges/ui/window.blp:27
+#, fuzzy
+msgid "New Collection"
+msgstr "స్థానాన్ని సెట్ చేయండి"
+
+#: cartridges/ui/collection-details.blp:44 cartridges/ui/game-details.blp:439
+#: cartridges/ui/preferences.py:138
+msgid "Cancel"
+msgstr "రద్దు చేయి"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Apply"
+msgstr "దరఖాస్తు చేసుకోండి"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Add"
+msgstr "జోడించు"
+
+#: cartridges/ui/collection-details.blp:62
+msgid "Name"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:87 cartridges/ui/game-details.blp:306
+#: cartridges/ui/game-item.blp:55 cartridges/ui/window.blp:139
+msgid "Remove"
+msgstr "తొలగించు"
+
+#: cartridges/ui/collections.py:235 cartridges/ui/games.py:259
+#, fuzzy, python-brace-format
+msgid "{} removed"
+msgstr "{} తీసివేయబడింది"
+
+#: cartridges/ui/game-details.blp:29 cartridges/ui/shortcuts-dialog-mac.blp:38
+#: cartridges/ui/shortcuts-dialog.blp:43 cartridges/ui/window.blp:227
+msgid "Add Game"
+msgstr "గేమ్ జోడించండి"
+
+#: cartridges/ui/game-details.blp:118 cartridges/ui/game_details.py:156
+#, fuzzy
+msgid "Set Cover"
+msgstr "కొత్త కవర్"
+
+#: cartridges/ui/game-details.blp:130
+#, fuzzy
+msgid "Remove Cover"
+msgstr "గేమ్‌ని తీసివేయండి"
+
+#: cartridges/ui/game-details.blp:186
+msgid "Last played: {}"
+msgstr "చివరిగా ఆడినది: {}"
+
+#: cartridges/ui/game-details.blp:195
+msgid "Added: {}"
+msgstr "జోడించబడింది: {}"
+
+#: cartridges/ui/game-details.blp:208 cartridges/ui/game-item.blp:104
+msgid "Play"
+msgstr "ఆడండి"
+
+#: cartridges/ui/game-details.blp:225 cartridges/ui/game-item.blp:41
+#: cartridges/ui/window.blp:138
+msgid "Edit"
+msgstr "సవరించు"
+
+#: cartridges/ui/game-details.blp:235 cartridges/ui/game-details.blp:256
+#: cartridges/ui/game-item.blp:75 cartridges/ui/shortcuts-dialog-mac.blp:54
+#: cartridges/ui/shortcuts-dialog.blp:59 cartridges/ui/window.blp:135
+msgid "Collections"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:283 cartridges/ui/game-item.blp:44
+msgid "Hide"
+msgstr "దాచు"
+
+#: cartridges/ui/game-details.blp:295 cartridges/ui/game-item.blp:50
+msgid "Unhide"
+msgstr "దాచిపెట్టు"
+
+#: cartridges/ui/game-details.blp:316 cartridges/ui/game-details.blp:321
+#, fuzzy
+msgid "Search On"
+msgstr "శోధించండి"
+
+#: cartridges/ui/game-details.blp:324
+msgid "HowLongToBeat"
+msgstr "HowLongToBeat"
+
+#: cartridges/ui/game-details.blp:330
+msgid "IGDB"
+msgstr "IGDB"
+
+#: cartridges/ui/game-details.blp:342
+msgid "PCGamingWiki"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:348
+msgid "ProtonDB"
+msgstr "ProtonDB"
+
+#: cartridges/ui/game-details.blp:354 cartridges/ui/preferences.blp:34
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: cartridges/ui/game-details.blp:381
+msgid "Title"
+msgstr "శీర్షిక"
+
+#: cartridges/ui/game-details.blp:387
+msgid "Developer (optional)"
+msgstr "డెవలపర్ (ఐచ్ఛికం)"
+
+#: cartridges/ui/game-details.blp:395
+msgid "Executable"
+msgstr "అమలు చేయదగినది"
+
+#: cartridges/ui/game-details.blp:402
+msgid "More Info"
+msgstr "మరింత సమాచారం"
+
+#: cartridges/ui/game-details.blp:409
+msgid ""
+"To launch the executable \"{}\", use the command:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"To open the file \"{}\" with the default application, use:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"If the path contains spaces, make sure to wrap it in double quotes!"
+msgstr ""
+"ఎక్జిక్యూటబుల్ \"{}\"ని ప్రారంభించడానికి, ఆదేశాన్ని ఉపయోగించండి:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"డిఫాల్ట్ అప్లికేషన్‌తో \"{}\" ఫైల్‌ని తెరవడానికి, ఉపయోగించండి:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"మార్గం ఖాళీలను కలిగి ఉన్నట్లయితే, దానిని డబుల్ కోట్‌లలో చుట్టేలా చూసుకోండి!"
+
+#: cartridges/ui/game-item.blp:30
+msgid "Options"
+msgstr ""
+
+#: cartridges/ui/game-item.blp:104
+#, fuzzy
+msgid "Details"
+msgstr "గేమ్ వివరాలు"
+
+#: cartridges/ui/game_details.py:145
+msgid "Images"
+msgstr "చిత్రాలు"
+
+#: cartridges/ui/game_details.py:149
+#, fuzzy
+msgid "All Files"
+msgstr "అన్ని ఆటలు"
+
+#: cartridges/ui/game_details.py:168 cartridges/ui/game_details.py:186
+#, fuzzy
+msgid "Couldn't open the image"
+msgstr "గేమ్‌ని జోడించడం సాధ్యపడలేదు"
+
+#: cartridges/ui/game_details.py:225
+msgid "Never"
+msgstr "ఎప్పుడూ"
+
+#: cartridges/ui/game_details.py:227
+msgid "Today"
+msgstr ""
+
+#: cartridges/ui/game_details.py:229
+msgid "Yesterday"
+msgstr ""
+
+#: cartridges/ui/game_details.py:233
+#, fuzzy
+msgid "Last Week"
+msgstr "చివరిగా ఆడినది"
+
+#: cartridges/ui/game_details.py:235
+msgid "This Month"
+msgstr ""
+
+#: cartridges/ui/game_details.py:237
+msgid "Last Month"
+msgstr ""
+
+#: cartridges/ui/game_details.py:241
+#, fuzzy
+msgid "Last Year"
+msgstr "చివరిగా ఆడినది"
+
+#: cartridges/ui/game_details.py:249
+msgid "program"
+msgstr "ప్రోగ్రామ్"
+
+#: cartridges/ui/game_details.py:250
+msgid "file.txt"
+msgstr "file.txt"
+
+#: cartridges/ui/game_details.py:251
+#, python-brace-format
+msgid "/path/to/{}"
+msgstr "/path/to/{}"
+
+#: cartridges/ui/game_details.py:258
+#, python-brace-format
+msgid "C:\\path\\to\\{}"
+msgstr "C:\\path\\to\\{}"
+
+#: cartridges/ui/games.py:230
+#, python-brace-format
+msgid "Couldn't launch {}"
+msgstr ""
+
+#: cartridges/ui/games.py:239
+#, python-brace-format
+msgid "{} hidden"
+msgstr "{} దాచబడింది"
+
+#: cartridges/ui/games.py:248
+#, python-brace-format
+msgid "{} unhidden"
+msgstr "{} దాచబడలేదు"
+
+#: cartridges/ui/games.py:312
+#, fuzzy, python-brace-format
+msgid "{} added, {} removed"
+msgstr "{} తీసివేయబడింది"
+
+#: cartridges/ui/games.py:315
+#, fuzzy, python-brace-format
+msgid "{} game added"
+msgid_plural "{} games added"
+msgstr[0] "{} గేమ్‌లు దిగుమతి చేయబడ్డాయి"
+msgstr[1] "{} గేమ్‌లు దిగుమతి చేయబడ్డాయి"
+
+#: cartridges/ui/games.py:318
+#, fuzzy, python-brace-format
+msgid "{} game removed"
+msgid_plural "{} games removed"
+msgstr[0] "అన్ని గేమ్‌లు తీసివేయబడ్డాయి"
+msgstr[1] "అన్ని గేమ్‌లు తీసివేయబడ్డాయి"
+
+#: cartridges/ui/games.py:320
+msgid "No new games found"
+msgstr "కొత్త గేమ్‌లు ఏవీ కనుగొనబడలేదు"
+
+#: cartridges/ui/games.py:331
+msgid "Couldn't store the cover"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:7
+msgid "Behavior"
+msgstr "ప్రవర్తన"
+
+#: cartridges/ui/preferences.blp:10
+msgid "Exit After Launching Games"
+msgstr "గేమ్‌లను ప్రారంభించిన తర్వాత నిష్క్రమించండి"
+
+#: cartridges/ui/preferences.blp:14
+msgid "Cover Image Launches Game"
+msgstr "కవర్ ఇమేజ్ గేమ్ లాంచ్"
+
+#: cartridges/ui/preferences.blp:15
+msgid "Swaps the behavior of the cover image and the play button"
+msgstr "కవర్ ఇమేజ్ మరియు ప్లే బటన్ యొక్క ప్రవర్తనను మారుస్తుంది"
+
+#: cartridges/ui/preferences.blp:20
+msgid "Import"
+msgstr "దిగుమతి"
+
+#: cartridges/ui/preferences.blp:23
+msgid "Import Games Automatically"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:24
+msgid "Check for new games while Cartridges is open"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:28
+msgid "Remove Uninstalled Games"
+msgstr "అన్‌ఇన్‌స్టాల్ చేసిన గేమ్‌లను తీసివేయండి"
+
+#: cartridges/ui/preferences.blp:29
+msgid "Games their launcher no longer has are hidden, not deleted"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:35
+msgid ""
+"Cover art for games whose launcher supplies none. Needs a free API key from "
+"steamgriddb.com."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:38
+msgid "API Key"
+msgstr "API కీ"
+
+#: cartridges/ui/preferences.blp:42
+#, fuzzy
+msgid "Download Missing Covers"
+msgstr "కవర్‌లను డౌన్‌లోడ్ చేస్తోంది…"
+
+#: cartridges/ui/preferences.blp:43
+msgid ""
+"Look up games with no artwork of their own, the next time the library is "
+"scanned"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:47
+msgid "Prefer Over Official Images"
+msgstr "అధికారిక చిత్రాల కంటే ప్రాధాన్యత ఇవ్వండి"
+
+#: cartridges/ui/preferences.blp:48
+msgid "Also look up games whose launcher supplies artwork of its own"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:52
+msgid "Prefer Animated Images"
+msgstr "యానిమేటెడ్ చిత్రాలకు ప్రాధాన్యత ఇవ్వండి"
+
+#: cartridges/ui/preferences.blp:53
+msgid ""
+"Take a moving cover where one exists. These often run to tens of megabytes "
+"each."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:58 cartridges/ui/window.blp:131
+msgid "Sources"
+msgstr "మూలాలు"
+
+#: cartridges/ui/preferences.blp:59
+msgid ""
+"Where games are imported from. Changes apply the next time Cartridges starts."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:64
+msgid "Danger Zone"
+msgstr "డేంజర్ జోన్"
+
+#: cartridges/ui/preferences.blp:68
+msgid "Remove All Games"
+msgstr "అన్ని ఆటలను తీసివేయండి"
+
+#: cartridges/ui/preferences.blp:77
+#, fuzzy
+msgid "Reset Cartridges"
+msgstr "కాట్రిడ్జ్‌లు"
+
+#: cartridges/ui/preferences.py:102
+#, fuzzy
+msgid "No games to remove"
+msgstr "అన్ని గేమ్‌లు తీసివేయబడ్డాయి"
+
+#: cartridges/ui/preferences.py:106
+msgid "All games removed"
+msgstr "అన్ని గేమ్‌లు తీసివేయబడ్డాయి"
+
+#: cartridges/ui/preferences.py:107 cartridges/ui/window.py:254
+msgid "Undo"
+msgstr "అన్డు"
+
+#: cartridges/ui/preferences.py:126
+#, fuzzy
+msgid "Reset Cartridges?"
+msgstr "కాట్రిడ్జ్‌లు"
+
+#: cartridges/ui/preferences.py:128
+msgid ""
+"Every game, cover, collection and setting stored by this app will be "
+"deleted, and the app will close. This cannot be undone."
+msgstr ""
+
+#: cartridges/ui/preferences.py:133
+#, python-brace-format
+msgid "Type “{}” to confirm"
+msgstr ""
+
+#: cartridges/ui/preferences.py:139
+msgid "Reset"
+msgstr ""
+
+#: cartridges/ui/preferences.py:225
+#, fuzzy
+msgid "Reset Location"
+msgstr "స్థానాన్ని సెట్ చేయండి"
+
+#: cartridges/ui/preferences.py:233
+#, fuzzy
+msgid "Choose Location"
+msgstr "వినియోగదారు స్థానం"
+
+#. `.property` is what makes the path the thing being read and the
+#. label the caption above it, rather than the other way around.
+#: cartridges/ui/preferences.py:241
+#, fuzzy
+msgid "Location"
+msgstr "స్థానాన్ని సెట్ చేయండి"
+
+#. The override even when it has gone missing: the user set it, and
+#. showing them where the source is reading instead would be a lie --
+#. `resolve()` deliberately does not fall back.
+#: cartridges/ui/preferences.py:256
+msgid "Not installed"
+msgstr ""
+
+#: cartridges/ui/preferences.py:260
+#, fuzzy
+msgid "Select Location"
+msgstr "స్థానాన్ని సెట్ చేయండి"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:6
+#: cartridges/ui/shortcuts-dialog.blp:6
+msgid "General"
+msgstr "జనరల్"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:9
+#: cartridges/ui/shortcuts-dialog.blp:9
+msgid "Search"
+msgstr "శోధించండి"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:14
+#: cartridges/ui/shortcuts-dialog.blp:14 cartridges/ui/window.blp:114
+#: cartridges/ui/window.blp:221
+msgid "Toggle Sidebar"
+msgstr "సైడ్‌బార్‌ని టోగుల్ చేయండి"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:19
+#: cartridges/ui/shortcuts-dialog.blp:19 cartridges/ui/window.blp:234
+msgid "Main Menu"
+msgstr "ప్రధాన మెనూ"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:24
+#: cartridges/ui/shortcuts-dialog.blp:24 cartridges/ui/window.blp:240
+msgid "Keyboard Shortcuts"
+msgstr "కీబోర్డ్ సత్వరమార్గాలు"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:29
+#: cartridges/ui/shortcuts-dialog.blp:29
+msgid "Quit"
+msgstr "నిష్క్రమించు"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:35
+#: cartridges/ui/shortcuts-dialog.blp:35
+msgid "Games"
+msgstr "ఆటలు"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:43
+#: cartridges/ui/shortcuts-dialog.blp:48 cartridges/ui/window.blp:209
+msgid "Show Hidden Games"
+msgstr "హిడెన్ గేమ్‌లను చూపించు"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:48
+#: cartridges/ui/shortcuts-dialog.blp:53
+msgid "Remove Game"
+msgstr "గేమ్‌ని తీసివేయండి"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:57
+#: cartridges/ui/shortcuts-dialog.blp:62
+msgid "Add Collection"
+msgstr ""
+
+#: cartridges/ui/shortcuts-dialog.blp:38 cartridges/ui/window.blp:238
+msgid "Refresh"
+msgstr ""
+
+#: cartridges/ui/window.blp:35 data/co.tduarte.Cartridges.desktop.in:2
+#: data/co.tduarte.Cartridges.metainfo.xml.in:11
+msgid "Cartridges"
+msgstr "కాట్రిడ్జ్‌లు"
+
+#: cartridges/ui/window.blp:126
+msgid "All Games"
+msgstr "అన్ని ఆటలు"
+
+#: cartridges/ui/window.blp:170
+msgid "Sort & Filter"
+msgstr ""
+
+#: cartridges/ui/window.blp:175
+msgid "Sort"
+msgstr "క్రమబద్ధీకరించు"
+
+#: cartridges/ui/window.blp:178
+msgid "Last Played"
+msgstr "చివరిగా ఆడినది"
+
+#: cartridges/ui/window.blp:184
+msgid "A-Z"
+msgstr "A-Z"
+
+#: cartridges/ui/window.blp:190
+msgid "Z-A"
+msgstr "Z-A"
+
+#: cartridges/ui/window.blp:196
+msgid "Newest"
+msgstr "సరికొత్త"
+
+#: cartridges/ui/window.blp:202
+msgid "Oldest"
+msgstr "అతి పురాతనమైనది"
+
+#: cartridges/ui/window.blp:239
+msgid "Preferences"
+msgstr "ప్రాధాన్యతలు"
+
+#: cartridges/ui/window.blp:241
+msgid "About Cartridges"
+msgstr "గుళికల గురించి"
+
+#: cartridges/ui/window.blp:338
+msgid "No Games Found"
+msgstr "గేమ్‌లు ఏవీ కనుగొనబడలేదు"
+
+#: cartridges/ui/window.blp:339
+msgid "Try a different search"
+msgstr "వేరొక శోధనను ప్రయత్నించండి"
+
+#: cartridges/ui/window.blp:348
+msgid "No Hidden Games"
+msgstr "హిడెన్ గేమ్‌లు లేవు"
+
+#: cartridges/ui/window.blp:349
+msgid "Games you hide will appear here"
+msgstr "మీరు దాచిన గేమ్‌లు ఇక్కడ కనిపిస్తాయి"
+
+#: cartridges/ui/window.blp:358
+#, fuzzy
+msgid "No Games in {}"
+msgstr "ఆటలు లేవు"
+
+#: cartridges/ui/window.blp:367
+msgid "No Games"
+msgstr "ఆటలు లేవు"
+
+#: cartridges/ui/window.blp:368
+msgid "Use the + button to add games"
+msgstr "గేమ్‌లను జోడించడానికి + బటన్‌ను ఉపయోగించండి"
+
+#: cartridges/ui/window.py:278
+msgid "Close"
+msgstr ""
+
+#: data/co.tduarte.Cartridges.desktop.in:3
+msgid "Game Launcher"
+msgstr "గేమ్ లాంచర్"
+
+#: data/co.tduarte.Cartridges.desktop.in:4
+#: data/co.tduarte.Cartridges.metainfo.xml.in:12
+msgid "Launch all your games"
+msgstr "మీ అన్ని ఆటలను ప్రారంభించండి"
+
+#. Translators: Leave "cartridges" untranslated here.
+#: data/co.tduarte.Cartridges.desktop.in:11
+#, fuzzy
+msgid "gaming;games;play;cartridges;launch;launcher;steam;lutris;heroic;epic;bottles;itch;legendary;retroarch;"
+msgstr "gaming;launcher;steam;lutris;heroic;bottles;itch;flatpak;legendary;retroarch;"
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:14
+msgid "Cartridges is a simple game launcher for all of your games."
+msgstr ""
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:15
+msgid ""
+"Cartridges was created by kramo and its contributors, and the rewrite this "
+"fork continues was written by Jamie, Laura and Zoey. This fork carries the "
+"project on after the original was archived."
+msgstr ""
+
+#~ msgid ""
+#~ "Cartridges is a simple game launcher for all of your games. It has "
+#~ "support for importing games from Steam, Lutris, Heroic and more with no "
+#~ "login necessary. You can sort and hide games or download cover art from "
+#~ "SteamGridDB."
+#~ msgstr ""
+#~ "కాట్రిడ్జ్‌లు అనేది మీ అన్ని గేమ్‌ల కోసం ఒక సాధారణ గేమ్ లాంచర్. లాగిన్ అవసరం లేకుండా స్టీమ్, లుట్రిస్, "
+#~ "హీరోయిక్ మరియు మరిన్నింటి నుండి గేమ్‌లను దిగుమతి చేసుకోవడానికి ఇది మద్దతును కలిగి ఉంది. మీరు గేమ్‌లను "
+#~ "క్రమబద్ధీకరించవచ్చు మరియు దాచవచ్చు లేదా SteamGridDB నుండి కవర్ ఆర్ట్‌ని డౌన్‌లోడ్ చేసుకోవచ్చు."
+
+#~ msgid "Edit Game Details"
+#~ msgstr "గేమ్ వివరాలను సవరించండి"
+
+#~ msgid "Delete Cover"
+#~ msgstr "కవర్‌ని తొలగించండి"
+
+#~ msgid "Select File"
+#~ msgstr "ఫైల్‌ని ఎంచుకోండి"
+
+#~ msgid "High Quality Images"
+#~ msgstr "అధిక నాణ్యత చిత్రాలు"
+
+#~ msgid "Save game covers losslessly at the cost of storage"
+#~ msgstr "నిల్వ ఖర్చుతో గేమ్ కవర్‌లను నష్టపోకుండా సేవ్ చేయండి"
+
+#~ msgid "Install Location"
+#~ msgstr "స్థానాన్ని ఇన్‌స్టాల్ చేయండి"
+
+#~ msgid "Import Steam Games"
+#~ msgstr "స్టిం గేమ్‌లను దిగుమతి చేయండి"
+
+#~ msgid "Import Flatpak Games"
+#~ msgstr "ఫ్లాట్‌పాక్ గేమ్‌లను దిగుమతి చేయండి"
+
+#~ msgid "Import Epic Games"
+#~ msgstr "ఎపిక్ గేమ్‌లను దిగుమతి చేయండి"
+
+#~ msgid "Import GOG Games"
+#~ msgstr "GOG గేమ్‌లను దిగుమతి చేయండి"
+
+#~ msgid "Import Amazon Games"
+#~ msgstr "అమెజాన్ గేమ్‌లను దిగుమతి చేయండి"
+
+#~ msgid "Import Sideloaded Games"
+#~ msgstr "సైడ్‌లోడెడ్ గేమ్‌లను దిగుమతి చేయండి"
+
+#~ msgid "Flatpak"
+#~ msgstr "ఫ్లాట్‌పాక్"
+
+#~ msgid "System Location"
+#~ msgstr "సిస్టమ్ స్థానం"
+
+#~ msgid "Import Game Launchers"
+#~ msgstr "దిగుమతి గేమ్ లాంచర్లు"
+
+#~ msgid "Authentication"
+#~ msgstr "ప్రమాణీకరణ"
+
+#~ msgid "Use SteamGridDB"
+#~ msgstr "SteamGridDBని ఉపయోగించండి"
+
+#~ msgid "Download images when adding or importing games"
+#~ msgstr "గేమ్‌లను జోడించేటప్పుడు లేదా దిగుమతి చేస్తున్నప్పుడు చిత్రాలను డౌన్‌లోడ్ చేయండి"
+
+#~ msgid "Update Covers"
+#~ msgstr "కవర్‌లను నవీకరించండి"
+
+#~ msgid "Fetch covers for games already in your library"
+#~ msgstr "ఇప్పటికే మీ లైబ్రరీలో ఉన్న గేమ్‌ల కోసం కవర్‌లను పొందండి"
+
+#~ msgid "Update"
+#~ msgstr "నవీకరించు"
+
+#~ msgid "Imported"
+#~ msgstr "దిగుమతి చేయబడింది"
+
+#~ msgid "Hidden Games"
+#~ msgstr "దాచిన ఆటలు"
+
+#~ msgid "Game Title"
+#~ msgstr "గేమ్ శీర్షిక"
+
+#~ msgid "Show Hidden"
+#~ msgstr "దాచిన చూపు"
+
+#~ msgid "{} launched"
+#~ msgstr "{} ప్రారంభించబడింది"
+
+#~ msgid "Add New Game"
+#~ msgstr "కొత్త గేమ్‌ని జోడించండి"
+
+#~ msgid "Executables"
+#~ msgstr "ఎక్జిక్యూటబుల్స్"
+
+#~ msgid "Game title cannot be empty."
+#~ msgstr "గేమ్ శీర్షిక ఖాళీగా ఉండకూడదు."
+
+#~ msgid "Executable cannot be empty."
+#~ msgstr "ఎక్జిక్యూటబుల్ ఖాళీగా ఉండకూడదు."
+
+#~ msgid "Couldn't Apply Preferences"
+#~ msgstr "ప్రాధాన్యతలను వర్తింపజేయడం సాధ్యపడలేదు"
+
+#~ msgid ""
+#~ "An API key is required to use SteamGridDB. You can generate one {}here{}."
+#~ msgstr "SteamGridDBని ఉపయోగించడానికి API కీ అవసరం. మీరు {}ఇక్కడ{} ఒకదాన్ని రూపొందించవచ్చు."
+
+#~ msgid "Covers updated"
+#~ msgstr "కవర్లు నవీకరించబడ్డాయి"
+
+#~ msgid "Installation Not Found"
+#~ msgstr "ఇన్‌స్టాలేషన్ కనుగొనబడలేదు"
+
+#~ msgid "Select a valid directory"
+#~ msgstr "చెల్లుబాటు అయ్యే డైరెక్టరీని ఎంచుకోండి"
+
+#~ msgid "Warning"
+#~ msgstr "హెచ్చరిక"
+
+#~ msgid "Invalid Directory"
+#~ msgstr "చెల్లని డైరెక్టరీ"
+
+#~ msgid "Dismiss"
+#~ msgstr "తొలగించు"
+
+#~ msgid "Importing Games…"
+#~ msgstr "గేమ్‌లను దిగుమతి చేస్తోంది..."
+
+#~ msgid "The following errors occured during import:"
+#~ msgstr "దిగుమతి సమయంలో క్రింది లోపాలు సంభవించాయి:"
+
+#~ msgid "Select the {} cache directory."
+#~ msgstr "{} కాష్ డైరెక్టరీని ఎంచుకోండి."
+
+#~ msgid "Select the {} configuration directory."
+#~ msgstr "{} కాన్ఫిగరేషన్ డైరెక్టరీని ఎంచుకోండి."
+
+#~ msgid "Select the {} data directory."
+#~ msgstr "{} డేటా డైరెక్టరీని ఎంచుకోండి."
+
+#~ msgid "Couldn't Authenticate SteamGridDB"
+#~ msgstr "SteamGridDB ని ప్రమాణీకరించడం సాధ్యపడలేదు"
+
+#~ msgid "Verify your API key in preferences"
+#~ msgstr "ప్రాధాన్యతలలో మీ API కీని ధృవీకరించండి"
+
+#, fuzzy
+#~ msgid "1 game imported"
+#~ msgid_plural "{} games imported"
+#~ msgstr[0] "1 గేమ్ దిగుమతి చేయబడింది"
+#~ msgstr[1] "{} గేమ్‌లు దిగుమతి చేయబడ్డాయి"
+
+#, fuzzy
+#~ msgid "1 removed"
+#~ msgid_plural "{} removed"
+#~ msgstr[0] "1 తీసివేయబడింది"
+#~ msgstr[1] "{} తీసివేయబడింది"

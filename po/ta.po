@@ -1,0 +1,1042 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the cartridges package.
+# K.B.Dharun Krishna <kbdharunkrishna@gmail.com>, 2023.
+# kramo <contact@kramo.hu>, 2023.
+# "K.B.Dharun Krishna" <kbdharunkrishna@gmail.com>, 2023.
+# தமிழ்நேரம் <anishprabu.t@gmail.com>, 2024, 2025.
+# தமிழ்நேரம் <tamilneram247@gmail.com>, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: Cartridges\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-11 18:26-0700\n"
+"PO-Revision-Date: 2026-06-25 15:01+0000\n"
+"Last-Translator: தமிழ்நேரம் <tamilneram247@gmail.com>\n"
+"Language-Team: Tamil <https://hosted.weblate.org/projects/cartridges/"
+"cartridges/ta/>\n"
+"Language: ta\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=n != 1;\n"
+"X-Generator: Weblate 2026.7.dev0\n"
+
+#: cartridges/application.py:31
+msgid "Play a game and exit"
+msgstr ""
+
+#: cartridges/application.py:32
+msgid "GAME_ID"
+msgstr ""
+
+#: cartridges/application.py:38
+msgid "Open the library with a search already entered"
+msgstr ""
+
+#: cartridges/application.py:39
+msgid "TERMS"
+msgstr ""
+
+#. Translators: Replace "translator-credits" with your name/username,
+#. and optionally a URL or an email in <user@example.org> format.
+#: cartridges/application.py:143
+msgid "translator-credits"
+msgstr "K.B.Dharun Krishna <kbdharunkrishna@gmail.com>"
+
+#: cartridges/sgdb.py:305
+msgid "SteamGridDB refused the API key"
+msgstr ""
+
+#: cartridges/sgdb.py:307
+msgid ""
+"Cover art will not be downloaded. Check the key in Preferences, then refresh "
+"the library."
+msgstr ""
+
+#: cartridges/sources/bottles.py:21
+msgid "Bottles"
+msgstr "பாட்டில்கள்"
+
+#: cartridges/sources/desktop.py:21
+#, fuzzy
+msgid "Desktop"
+msgstr "டெஸ்க்டாப் உள்ளீடுகள்"
+
+#: cartridges/sources/heroic.py:20
+msgid "Heroic"
+msgstr "வீர"
+
+#: cartridges/sources/imported.py:15
+msgid "Added"
+msgstr "சேர்க்கப்பட்டது"
+
+#: cartridges/sources/itch.py:16
+msgid "itch"
+msgstr "அரிப்பு"
+
+#: cartridges/sources/legendary.py:16
+msgid "Legendary"
+msgstr "புகழ்பெற்ற"
+
+#: cartridges/sources/lutris.py:16 cartridges/ui/game-details.blp:336
+msgid "Lutris"
+msgstr "லூட்டர்"
+
+#: cartridges/sources/retroarch.py:18
+msgid "RetroArch"
+msgstr "பின்னோக்கி"
+
+#: cartridges/sources/retroarch.py:96
+msgid "No RetroArch Core Selected"
+msgstr "RetroArch மையம் தேர்ந்தெடுக்கப்படவில்லை"
+
+#: cartridges/sources/retroarch.py:97
+#, fuzzy
+msgid "These playlists have no default core:"
+msgstr "பின்வரும் விளையாட்டு பட்டியல்களுக்கு இயல்புநிலை மையம் இல்லை:"
+
+#: cartridges/sources/retroarch.py:101
+#, fuzzy
+msgid "Games with no core selected were not imported."
+msgstr "தேர்வு செய்யப்பட்ட மையம் இல்லாத விளையாட்டுகள் இறக்குமதி செய்யப்படவில்லை"
+
+#: cartridges/sources/steam.py:24
+msgid "Steam"
+msgstr "நீராவி"
+
+#: cartridges/sources/waydroid.py:34
+msgid "Waydroid"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:22 cartridges/ui/game-details.blp:241
+#: cartridges/ui/game-item.blp:59 cartridges/ui/window.blp:27
+#, fuzzy
+msgid "New Collection"
+msgstr "இருப்பிடத்தை அமைக்கவும்"
+
+#: cartridges/ui/collection-details.blp:44 cartridges/ui/game-details.blp:439
+#: cartridges/ui/preferences.py:138
+msgid "Cancel"
+msgstr "ரத்துசெய்"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Apply"
+msgstr "விண்ணப்பி"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Add"
+msgstr "சேர்"
+
+#: cartridges/ui/collection-details.blp:62
+msgid "Name"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:87 cartridges/ui/game-details.blp:306
+#: cartridges/ui/game-item.blp:55 cartridges/ui/window.blp:139
+msgid "Remove"
+msgstr "அகற்று"
+
+#: cartridges/ui/collections.py:235 cartridges/ui/games.py:259
+#, python-brace-format
+msgid "{} removed"
+msgstr "{} அகற்றப்பட்டது"
+
+#: cartridges/ui/game-details.blp:29 cartridges/ui/shortcuts-dialog-mac.blp:38
+#: cartridges/ui/shortcuts-dialog.blp:43 cartridges/ui/window.blp:227
+msgid "Add Game"
+msgstr "விளையாட்டைச் சேர்க்கவும்"
+
+#: cartridges/ui/game-details.blp:118 cartridges/ui/game_details.py:156
+#, fuzzy
+msgid "Set Cover"
+msgstr "புதிய அட்டை"
+
+#: cartridges/ui/game-details.blp:130
+#, fuzzy
+msgid "Remove Cover"
+msgstr "விளையாட்டை அகற்று"
+
+#: cartridges/ui/game-details.blp:186
+msgid "Last played: {}"
+msgstr "கடைசியாக விளையாடியது: {}"
+
+#: cartridges/ui/game-details.blp:195
+msgid "Added: {}"
+msgstr "சேர்க்கப்பட்டது: {}"
+
+#: cartridges/ui/game-details.blp:208 cartridges/ui/game-item.blp:104
+msgid "Play"
+msgstr "விளையாடு"
+
+#: cartridges/ui/game-details.blp:225 cartridges/ui/game-item.blp:41
+#: cartridges/ui/window.blp:138
+msgid "Edit"
+msgstr "தொகு"
+
+#: cartridges/ui/game-details.blp:235 cartridges/ui/game-details.blp:256
+#: cartridges/ui/game-item.blp:75 cartridges/ui/shortcuts-dialog-mac.blp:54
+#: cartridges/ui/shortcuts-dialog.blp:59 cartridges/ui/window.blp:135
+msgid "Collections"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:283 cartridges/ui/game-item.blp:44
+msgid "Hide"
+msgstr "மறை"
+
+#: cartridges/ui/game-details.blp:295 cartridges/ui/game-item.blp:50
+msgid "Unhide"
+msgstr "மறை காட்டு"
+
+#: cartridges/ui/game-details.blp:316 cartridges/ui/game-details.blp:321
+#, fuzzy
+msgid "Search On"
+msgstr "தேடு"
+
+#: cartridges/ui/game-details.blp:324
+msgid "HowLongToBeat"
+msgstr "அவுலாங்க்டோபீட்"
+
+#: cartridges/ui/game-details.blp:330
+msgid "IGDB"
+msgstr "IGDB"
+
+#: cartridges/ui/game-details.blp:342
+msgid "PCGamingWiki"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:348
+msgid "ProtonDB"
+msgstr "புரோட்டொண்டிபி"
+
+#: cartridges/ui/game-details.blp:354 cartridges/ui/preferences.blp:34
+msgid "SteamGridDB"
+msgstr "STEAMEGRIDDB"
+
+#: cartridges/ui/game-details.blp:381
+msgid "Title"
+msgstr "தலைப்பு"
+
+#: cartridges/ui/game-details.blp:387
+msgid "Developer (optional)"
+msgstr "டெவலப்பர் (விரும்பினால்)"
+
+#: cartridges/ui/game-details.blp:395
+msgid "Executable"
+msgstr "செயல்படுத்தக்கூடியது"
+
+#: cartridges/ui/game-details.blp:402
+msgid "More Info"
+msgstr "மேலும் தகவல்"
+
+#: cartridges/ui/game-details.blp:409
+msgid ""
+"To launch the executable \"{}\", use the command:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"To open the file \"{}\" with the default application, use:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"If the path contains spaces, make sure to wrap it in double quotes!"
+msgstr ""
+"இயங்கக்கூடிய \"{}\" ஐத் தொடங்க, கட்டளையைப் பயன்படுத்தவும்:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"இயல்புநிலை பயன்பாட்டுடன் \"{}\" கோப்பைத் திறக்க, பயன்படுத்தவும்:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"பாதையில் இடைவெளிகள் இருந்தால், அதை இரட்டை மேற்கோள்களில் போர்த்துவதை உறுதிசெய்யவும்!"
+
+#: cartridges/ui/game-item.blp:30
+msgid "Options"
+msgstr ""
+
+#: cartridges/ui/game-item.blp:104
+msgid "Details"
+msgstr "விவரங்கள்"
+
+#: cartridges/ui/game_details.py:145
+msgid "Images"
+msgstr "படங்கள்"
+
+#: cartridges/ui/game_details.py:149
+#, fuzzy
+msgid "All Files"
+msgstr "அனைத்து விளையாட்டுகள்"
+
+#: cartridges/ui/game_details.py:168 cartridges/ui/game_details.py:186
+#, fuzzy
+msgid "Couldn't open the image"
+msgstr "கேம்களை இறக்குமதி செய்ய முடியவில்லை"
+
+#: cartridges/ui/game_details.py:225
+msgid "Never"
+msgstr "ஒருபோதும் இல்லை"
+
+#: cartridges/ui/game_details.py:227
+msgid "Today"
+msgstr "இன்று"
+
+#: cartridges/ui/game_details.py:229
+msgid "Yesterday"
+msgstr "நேற்று"
+
+#: cartridges/ui/game_details.py:233
+msgid "Last Week"
+msgstr "கடந்த வாரம்"
+
+#: cartridges/ui/game_details.py:235
+msgid "This Month"
+msgstr "இந்த மாதம்"
+
+#: cartridges/ui/game_details.py:237
+msgid "Last Month"
+msgstr "கடந்த மாதம்"
+
+#: cartridges/ui/game_details.py:241
+msgid "Last Year"
+msgstr "கடந்த ஆண்டு"
+
+#: cartridges/ui/game_details.py:249
+msgid "program"
+msgstr "திட்டம்"
+
+#: cartridges/ui/game_details.py:250
+msgid "file.txt"
+msgstr "கோப்பு.txt"
+
+#: cartridges/ui/game_details.py:251
+#, python-brace-format
+msgid "/path/to/{}"
+msgstr "/பாதை/டு/{}"
+
+#: cartridges/ui/game_details.py:258
+#, python-brace-format
+msgid "C:\\path\\to\\{}"
+msgstr "சி:\\பாதை\\{}"
+
+#: cartridges/ui/games.py:230
+#, python-brace-format
+msgid "Couldn't launch {}"
+msgstr ""
+
+#: cartridges/ui/games.py:239
+#, python-brace-format
+msgid "{} hidden"
+msgstr "{} மறைக்கப்பட்டுள்ளது"
+
+#: cartridges/ui/games.py:248
+#, python-brace-format
+msgid "{} unhidden"
+msgstr "{} மறைக்கப்படாதது"
+
+#: cartridges/ui/games.py:312
+#, fuzzy, python-brace-format
+msgid "{} added, {} removed"
+msgstr ", {} அகற்றப்பட்டது"
+
+#: cartridges/ui/games.py:315
+#, fuzzy, python-brace-format
+msgid "{} game added"
+msgid_plural "{} games added"
+msgstr[0] "{} விளையாட்டு இறக்குமதி செய்யப்பட்டது"
+msgstr[1] "இறக்குமதி செய்யப்பட்ட விளையாட்டுகள்"
+
+#: cartridges/ui/games.py:318
+#, fuzzy, python-brace-format
+msgid "{} game removed"
+msgid_plural "{} games removed"
+msgstr[0] "அனைத்து விளையாட்டுகளும் அகற்றப்பட்டன"
+msgstr[1] "அனைத்து விளையாட்டுகளும் அகற்றப்பட்டன"
+
+#: cartridges/ui/games.py:320
+msgid "No new games found"
+msgstr "புதிய விளையாட்டுகள் எதுவும் கண்டறியப்படவில்லை"
+
+#: cartridges/ui/games.py:331
+#, fuzzy
+msgid "Couldn't store the cover"
+msgstr "கேம்களை இறக்குமதி செய்ய முடியவில்லை"
+
+#: cartridges/ui/preferences.blp:7
+msgid "Behavior"
+msgstr "நடத்தை"
+
+#: cartridges/ui/preferences.blp:10
+msgid "Exit After Launching Games"
+msgstr "விளையாட்டுகளை தொடங்கிய பிறகு வெளியேறவும்"
+
+#: cartridges/ui/preferences.blp:14
+msgid "Cover Image Launches Game"
+msgstr "அட்டைப் படம் விளையாட்டை தொடங்குகிறது"
+
+#: cartridges/ui/preferences.blp:15
+msgid "Swaps the behavior of the cover image and the play button"
+msgstr "அட்டைப் படத்தின் நடத்தை மற்றும் பிளே பட்டனை மாற்றுகிறது"
+
+#: cartridges/ui/preferences.blp:20
+msgid "Import"
+msgstr "இறக்குமதி"
+
+#: cartridges/ui/preferences.blp:23
+msgid "Import Games Automatically"
+msgstr "விளையாட்டுகளை தானாக இறக்குமதி செய்யுங்கள்"
+
+#: cartridges/ui/preferences.blp:24
+msgid "Check for new games while Cartridges is open"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:28
+msgid "Remove Uninstalled Games"
+msgstr "நிறுவல் நீக்கப்பட்ட விளையாட்டுகளை அகற்று"
+
+#: cartridges/ui/preferences.blp:29
+msgid "Games their launcher no longer has are hidden, not deleted"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:35
+msgid ""
+"Cover art for games whose launcher supplies none. Needs a free API key from "
+"steamgriddb.com."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:38
+msgid "API Key"
+msgstr "API விசை"
+
+#: cartridges/ui/preferences.blp:42
+#, fuzzy
+msgid "Download Missing Covers"
+msgstr "அட்டைகளைப் பதிவிறக்குகிறது…"
+
+#: cartridges/ui/preferences.blp:43
+msgid ""
+"Look up games with no artwork of their own, the next time the library is "
+"scanned"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:47
+msgid "Prefer Over Official Images"
+msgstr "அதிகாரப்பூர்வ படங்களை விட முன்னுரிமை"
+
+#: cartridges/ui/preferences.blp:48
+msgid "Also look up games whose launcher supplies artwork of its own"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:52
+msgid "Prefer Animated Images"
+msgstr "இயங்குபடம் செய்யப்பட்ட படங்களுக்கு முன்னுரிமை கொடுங்கள்"
+
+#: cartridges/ui/preferences.blp:53
+msgid ""
+"Take a moving cover where one exists. These often run to tens of megabytes "
+"each."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:58 cartridges/ui/window.blp:131
+msgid "Sources"
+msgstr "மூலங்கள்"
+
+#: cartridges/ui/preferences.blp:59
+msgid ""
+"Where games are imported from. Changes apply the next time Cartridges starts."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:64
+msgid "Danger Zone"
+msgstr "ஆபத்து மண்டலம்"
+
+#: cartridges/ui/preferences.blp:68
+msgid "Remove All Games"
+msgstr "அனைத்து விளையாட்டுகளையும் அகற்று"
+
+#: cartridges/ui/preferences.blp:77
+#, fuzzy
+msgid "Reset Cartridges"
+msgstr "கார்ட்ரிட்ஜ்கள்"
+
+#: cartridges/ui/preferences.py:102
+#, fuzzy
+msgid "No games to remove"
+msgstr "அனைத்து விளையாட்டுகளும் அகற்றப்பட்டன"
+
+#: cartridges/ui/preferences.py:106
+msgid "All games removed"
+msgstr "அனைத்து விளையாட்டுகளும் அகற்றப்பட்டன"
+
+#: cartridges/ui/preferences.py:107 cartridges/ui/window.py:254
+msgid "Undo"
+msgstr "செயல்தவிர்"
+
+#: cartridges/ui/preferences.py:126
+#, fuzzy
+msgid "Reset Cartridges?"
+msgstr "கார்ட்ரிட்ஜ்கள்"
+
+#: cartridges/ui/preferences.py:128
+msgid ""
+"Every game, cover, collection and setting stored by this app will be "
+"deleted, and the app will close. This cannot be undone."
+msgstr ""
+
+#: cartridges/ui/preferences.py:133
+#, python-brace-format
+msgid "Type “{}” to confirm"
+msgstr ""
+
+#: cartridges/ui/preferences.py:139
+msgid "Reset"
+msgstr ""
+
+#: cartridges/ui/preferences.py:225
+#, fuzzy
+msgid "Reset Location"
+msgstr "இருப்பிடத்தை அமைக்கவும்"
+
+#: cartridges/ui/preferences.py:233
+#, fuzzy
+msgid "Choose Location"
+msgstr "தற்காலிக சேமிப்பு இடம்"
+
+#. `.property` is what makes the path the thing being read and the
+#. label the caption above it, rather than the other way around.
+#: cartridges/ui/preferences.py:241
+#, fuzzy
+msgid "Location"
+msgstr "இருப்பிடத்தை அமைக்கவும்"
+
+#. The override even when it has gone missing: the user set it, and
+#. showing them where the source is reading instead would be a lie --
+#. `resolve()` deliberately does not fall back.
+#: cartridges/ui/preferences.py:256
+msgid "Not installed"
+msgstr ""
+
+#: cartridges/ui/preferences.py:260
+#, fuzzy
+msgid "Select Location"
+msgstr "இருப்பிடத்தை அமைக்கவும்"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:6
+#: cartridges/ui/shortcuts-dialog.blp:6
+msgid "General"
+msgstr "பொது"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:9
+#: cartridges/ui/shortcuts-dialog.blp:9
+msgid "Search"
+msgstr "தேடு"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:14
+#: cartridges/ui/shortcuts-dialog.blp:14 cartridges/ui/window.blp:114
+#: cartridges/ui/window.blp:221
+msgid "Toggle Sidebar"
+msgstr "பக்கப்பட்டியை நிலைமாற்று"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:19
+#: cartridges/ui/shortcuts-dialog.blp:19 cartridges/ui/window.blp:234
+msgid "Main Menu"
+msgstr "முதன்மை பட்டியல்"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:24
+#: cartridges/ui/shortcuts-dialog.blp:24 cartridges/ui/window.blp:240
+msgid "Keyboard Shortcuts"
+msgstr "விசைப்பலகை குறுக்குவழிகள்"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:29
+#: cartridges/ui/shortcuts-dialog.blp:29
+msgid "Quit"
+msgstr "வெளியேறு"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:35
+#: cartridges/ui/shortcuts-dialog.blp:35
+msgid "Games"
+msgstr "விளையாட்டுகள்"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:43
+#: cartridges/ui/shortcuts-dialog.blp:48 cartridges/ui/window.blp:209
+msgid "Show Hidden Games"
+msgstr "மறைக்கப்பட்ட விளையாட்டுகளைக் காட்டு"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:48
+#: cartridges/ui/shortcuts-dialog.blp:53
+msgid "Remove Game"
+msgstr "விளையாட்டை அகற்று"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:57
+#: cartridges/ui/shortcuts-dialog.blp:62
+msgid "Add Collection"
+msgstr ""
+
+#: cartridges/ui/shortcuts-dialog.blp:38 cartridges/ui/window.blp:238
+msgid "Refresh"
+msgstr ""
+
+#: cartridges/ui/window.blp:35 data/co.tduarte.Cartridges.desktop.in:2
+#: data/co.tduarte.Cartridges.metainfo.xml.in:11
+msgid "Cartridges"
+msgstr "கார்ட்ரிட்ஜ்கள்"
+
+#: cartridges/ui/window.blp:126
+msgid "All Games"
+msgstr "அனைத்து விளையாட்டுகள்"
+
+#: cartridges/ui/window.blp:170
+msgid "Sort & Filter"
+msgstr ""
+
+#: cartridges/ui/window.blp:175
+msgid "Sort"
+msgstr "வகைபடுத்து"
+
+#: cartridges/ui/window.blp:178
+msgid "Last Played"
+msgstr "கடைசியாக விளையாடியது"
+
+#: cartridges/ui/window.blp:184
+msgid "A-Z"
+msgstr "A-z"
+
+#: cartridges/ui/window.blp:190
+msgid "Z-A"
+msgstr "Z-A."
+
+#: cartridges/ui/window.blp:196
+msgid "Newest"
+msgstr "புதியது"
+
+#: cartridges/ui/window.blp:202
+msgid "Oldest"
+msgstr "பழமையானது"
+
+#: cartridges/ui/window.blp:239
+msgid "Preferences"
+msgstr "விருப்பங்கள்"
+
+#: cartridges/ui/window.blp:241
+msgid "About Cartridges"
+msgstr "கார்ட்ரிட்ஜ்கள் பற்றி"
+
+#: cartridges/ui/window.blp:338
+msgid "No Games Found"
+msgstr "விளையாட்டுகள் எதுவும் இல்லை"
+
+#: cartridges/ui/window.blp:339
+msgid "Try a different search"
+msgstr "வேறு தேடலை முயற்சிக்கவும்"
+
+#: cartridges/ui/window.blp:348
+msgid "No Hidden Games"
+msgstr "மறைக்கப்பட்ட விளையாட்டுகள் இல்லை"
+
+#: cartridges/ui/window.blp:349
+msgid "Games you hide will appear here"
+msgstr "நீங்கள் மறைக்கும் விளையாட்டுகள் இங்கே தோன்றும்"
+
+#: cartridges/ui/window.blp:358
+#, fuzzy
+msgid "No Games in {}"
+msgstr "விளையாட்டுகள் இல்லை"
+
+#: cartridges/ui/window.blp:367
+msgid "No Games"
+msgstr "விளையாட்டுகள் இல்லை"
+
+#: cartridges/ui/window.blp:368
+msgid "Use the + button to add games"
+msgstr "விளையாட்டுகளைச் சேர்க்க + பொத்தானைப் பயன்படுத்தவும்"
+
+#: cartridges/ui/window.py:278
+msgid "Close"
+msgstr ""
+
+#: data/co.tduarte.Cartridges.desktop.in:3
+msgid "Game Launcher"
+msgstr "விளையாட்டு துவக்கி"
+
+#: data/co.tduarte.Cartridges.desktop.in:4
+#: data/co.tduarte.Cartridges.metainfo.xml.in:12
+msgid "Launch all your games"
+msgstr "உங்கள் எல்லா விளையாட்டுகளையும் தொடங்கவும்"
+
+#. Translators: Leave "cartridges" untranslated here.
+#: data/co.tduarte.Cartridges.desktop.in:11
+#, fuzzy
+msgid "gaming;games;play;cartridges;launch;launcher;steam;lutris;heroic;epic;bottles;itch;legendary;retroarch;"
+msgstr ""
+"விளையாட்டு; துவக்கி; "
+"steam;lutris;heroic;பாட்டில்கள்;itch;flatpak;legendary;retroarch;"
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:14
+msgid "Cartridges is a simple game launcher for all of your games."
+msgstr ""
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:15
+msgid ""
+"Cartridges was created by kramo and its contributors, and the rewrite this "
+"fork continues was written by Jamie, Laura and Zoey. This fork carries the "
+"project on after the original was archived."
+msgstr ""
+
+#~ msgid ""
+#~ "Cartridges is a simple game launcher for all of your games. It has "
+#~ "support for importing games from Steam, Lutris, Heroic and more with no "
+#~ "login necessary. You can sort and hide games or download cover art from "
+#~ "SteamGridDB."
+#~ msgstr ""
+#~ "உங்கள் எல்லா விளையாட்டுகளுக்கும் கேட்ரிட்ஜ்கள் ஒரு எளிய விளையாட்டு துவக்கி ஆகும். "
+#~ "Steam, Lutris, Heroic மற்றும் பலவற்றிலிருந்து விளையாட்டுகளை இறக்குமதி செய்வதற்கான "
+#~ "ஆதரவை இது கொண்டுள்ளது. நீங்கள் விளையாட்டுகளை வரிசைப்படுத்தலாம் மற்றும் மறைக்கலாம் "
+#~ "அல்லது SteamGridDB இலிருந்து அட்டைப்பட கலையைப் பதிவிறக்கலாம்."
+
+#~ msgid "Game Details"
+#~ msgstr "விளையாட்டு விவரங்கள்"
+
+#~ msgid "Edit Game Details"
+#~ msgstr "விளையாட்டு விவரங்களைத் திருத்து"
+
+#~ msgid "Delete Cover"
+#~ msgstr "அட்டையை நீக்கு"
+
+#~ msgid "Select File"
+#~ msgstr "கோப்பைத் தேர்ந்தெடுக்கவும்"
+
+#~ msgid "High Quality Images"
+#~ msgstr "உயர்தர படங்கள்"
+
+#~ msgid "Save game covers losslessly at the cost of storage"
+#~ msgstr "சேமிப்பக செலவில் விளையாட்டுகளை இழப்பின்றி சேமி"
+
+#~ msgid "Install Location"
+#~ msgstr "நிறுவல் இடம்"
+
+#~ msgid "Import Steam Games"
+#~ msgstr "நீராவி விளையாட்டுகளை இறக்குமதி செய்யவும்"
+
+#~ msgid "Import Flatpak Games"
+#~ msgstr "Flatpak கேம்களை இறக்குமதி செய்யவும்"
+
+#~ msgid "Import Epic Games"
+#~ msgstr "Epic விளையாட்டுகளை இறக்குமதி செய்"
+
+#~ msgid "Import GOG Games"
+#~ msgstr "GOG விளையாட்டுகளை இறக்குமதி செய்யவும்"
+
+#~ msgid "Import Amazon Games"
+#~ msgstr "அமேசான் விளையாட்டுகளை இறக்குமதி செய்யவும்"
+
+#~ msgid "Import Sideloaded Games"
+#~ msgstr "பக்க ஏற்றப்பட்ட விளையாட்டுகளை இறக்குமதி செய்யவும்"
+
+#~ msgid "Flatpak"
+#~ msgstr "பிளாட்பாக்"
+
+#~ msgid "System Location"
+#~ msgstr "கணினி இருப்பிடம்"
+
+#~ msgid "User Location"
+#~ msgstr "பயனர் இருப்பிடம்"
+
+#~ msgid "Import Game Launchers"
+#~ msgstr "விளையாட்டு துவக்கிகளை இறக்குமதி செய்"
+
+#~ msgid "Authentication"
+#~ msgstr "அங்கீகாரம்"
+
+#~ msgid "Use SteamGridDB"
+#~ msgstr "SteamGridDB ஐப் பயன்படுத்தவும்"
+
+#~ msgid "Download images when adding or importing games"
+#~ msgstr ""
+#~ "விளையாட்டுகளைச் சேர்க்கும் போது அல்லது இறக்குமதி செய்யும் போது படங்களைப் பதிவிறக்கவும்"
+
+#~ msgid "Update Covers"
+#~ msgstr "அட்டைகளை புதுப்பிக்கவும்"
+
+#~ msgid "Fetch covers for games already in your library"
+#~ msgstr "ஏற்கனவே உங்கள் நூலகத்தில் உள்ள விளையாட்டுகளுக்கான அட்டைகளைப் பெறவும்"
+
+#~ msgid "Update"
+#~ msgstr "புதுப்பிக்கவும்"
+
+#~ msgid "Imported"
+#~ msgstr "இறக்குமதி செய்யப்பட்டது"
+
+#~ msgid "Hidden Games"
+#~ msgstr "மறைக்கப்பட்ட விளையாட்டுகள்"
+
+#~ msgid "Game Title"
+#~ msgstr "விளையாட்டு தலைப்பு"
+
+#~ msgid "Show Hidden"
+#~ msgstr "மறைக்கப்பட்டதைக் காட்டு"
+
+#~ msgid "{} launched"
+#~ msgstr "{} தொடங்கப்பட்டது"
+
+#~ msgid "Add New Game"
+#~ msgstr "புதிய விளையாட்டைச் சேர்க்கவும்"
+
+#~ msgid "Executables"
+#~ msgstr "செயல்படுத்தக்கூடியவை"
+
+#~ msgid "Couldn't Add Game"
+#~ msgstr "விளையாட்டைச் சேர்க்க முடியவில்லை"
+
+#~ msgid "Game title cannot be empty."
+#~ msgstr "விளையாட்டு தலைப்பு காலியாக இருக்கக்கூடாது."
+
+#~ msgid "Executable cannot be empty."
+#~ msgstr "இயங்கக்கூடியது காலியாக இருக்க முடியாது."
+
+#~ msgid "Couldn't Apply Preferences"
+#~ msgstr "விருப்பங்களைப் பயன்படுத்த முடியவில்லை"
+
+#~ msgid ""
+#~ "An API key is required to use SteamGridDB. You can generate one {}here{}."
+#~ msgstr ""
+#~ "SteamGridDB ஐப் பயன்படுத்த API விசை தேவை. நீங்கள் ஒன்றை {}இங்கே{} உருவாக்கலாம்."
+
+#~ msgid "Covers updated"
+#~ msgstr "அட்டைகள் புதுப்பிக்கப்பட்டன"
+
+#~ msgid "Installation Not Found"
+#~ msgstr "நிறுவல் கிடைக்கவில்லை"
+
+#~ msgid "Select a valid directory"
+#~ msgstr "சரியான கோப்பகத்தைத் தேர்ந்தெடுக்கவும்"
+
+#~ msgid "Warning"
+#~ msgstr "எச்சரிக்கை"
+
+#~ msgid "Invalid Directory"
+#~ msgstr "தவறான கோப்பகம்"
+
+#~ msgid "Dismiss"
+#~ msgstr "நிராகரி"
+
+#~ msgid "Importing Games…"
+#~ msgstr "விளையாட்டுகளை இறக்குமதி செய்கிறது…"
+
+#~ msgid "The following errors occured during import:"
+#~ msgstr "இறக்குமதியின் போது பின்வரும் பிழைகள் ஏற்பட்டன:"
+
+#~ msgid "Select the {} cache directory."
+#~ msgstr "{} கேச் கோப்பகத்தைத் தேர்ந்தெடுக்கவும்."
+
+#~ msgid "Select the {} configuration directory."
+#~ msgstr "{} கட்டமைப்பு கோப்பகத்தைத் தேர்ந்தெடுக்கவும்."
+
+#~ msgid "Select the {} data directory."
+#~ msgstr "{} தரவு கோப்பகத்தைத் தேர்ந்தெடுக்கவும்."
+
+#~ msgid "Couldn't Authenticate SteamGridDB"
+#~ msgstr "SteamGridDB ஐ அங்கீகரிக்க முடியவில்லை"
+
+#~ msgid "Verify your API key in preferences"
+#~ msgstr "உங்கள் API விசையை விருப்பங்களில் சரிபார்க்கவும்"
+
+#, fuzzy
+#~ msgid "1 game imported"
+#~ msgid_plural "{} games imported"
+#~ msgstr[0] "1 விளையாட்டு இறக்குமதி செய்யப்பட்டது"
+#~ msgstr[1] "{} விளையாட்டுகள் இறக்குமதி செய்யப்பட்டன"
+
+#, fuzzy
+#~ msgid "1 removed"
+#~ msgid_plural "{} removed"
+#~ msgstr[0] "1 அகற்றப்பட்டது"
+#~ msgstr[1] "{} அகற்றப்பட்டது"
+
+#~ msgid "kramo"
+#~ msgstr "கிராமோ"
+
+#~ msgid "Library"
+#~ msgstr "நூலகம்"
+
+#~ msgid "Show preferences"
+#~ msgstr "விருப்பங்களைக் காட்டு"
+
+#~ msgid "Shortcuts"
+#~ msgstr "குறுக்குவழிகள்"
+
+#~ msgid "Open menu"
+#~ msgstr "பட்டியலை திறக்கவும்"
+
+#~ msgid "Add new game"
+#~ msgstr "புதிய விளையாட்டைச் சேர்க்கவும்"
+
+#~ msgid "Import games"
+#~ msgstr "இறக்குமதி விளையாட்டுகள்"
+
+#~ msgid "Back"
+#~ msgstr "மீண்டும்"
+
+#~ msgid "Search games"
+#~ msgstr "விளையாட்டுகளைத் தேடுங்கள்"
+
+#~ msgid "Search hidden games"
+#~ msgstr "மறைக்கப்பட்ட விளையாட்டுகளைத் தேடுங்கள்"
+
+#~ msgid "The title of the game"
+#~ msgstr "விளையாட்டின் தலைப்பு"
+
+#~ msgid "Developer"
+#~ msgstr "டெவலப்பர்"
+
+#~ msgid "File to open or command to run when launching the game"
+#~ msgstr "விளையாட்டைத் தொடங்கும் போது திறக்க கோப்பு அல்லது இயக்க கட்டளை"
+
+#~ msgid "Confirm"
+#~ msgstr "உறுதிப்படுத்தவும்"
+
+#, fuzzy
+#~ msgid "Directory not Valid"
+#~ msgstr "Steam (ஸ்டீம்) கோப்பகத்தைக் கண்டறிய முடியவில்லை."
+
+#, fuzzy
+#~ msgid "Configuration"
+#~ msgstr "உறுதிப்படுத்தவும்"
+
+#~ msgid "Steam Install Location"
+#~ msgstr "Steam (ஸ்டீம்) நிறுவல் இடம்"
+
+#~ msgid "Lutris Install Location"
+#~ msgstr "லூட்ரிஸ் நிறுவல் இடம்"
+
+#~ msgid "Heroic Install Location"
+#~ msgstr "Heroic (ஹீரோயிக்) நிறுவல் இடம்"
+
+#~ msgid "Bottles Install Location"
+#~ msgstr "Bottles (பாட்டில்கள்) நிறுவும் இடம்"
+
+#~ msgid "Cache Not Found"
+#~ msgstr "தற்காலிக சேமிப்பு கிடைக்கவில்லை"
+
+#~ msgid "Select the Lutris cache directory."
+#~ msgstr "லூட்ரிஸ் தற்காலிக சேமிப்பு கோப்பகத்தைத் தேர்ந்தெடுக்கவும்."
+
+#~ msgid "Directory to use when importing games"
+#~ msgstr "விளையாட்டுகளை இறக்குமதி செய்யும் போது பயன்படுத்த வேண்டிய அடைவு"
+
+#~ msgid "Extra Steam Libraries"
+#~ msgstr "கூடுதல் ஸ்டீம் (Steam) நூலகங்கள்"
+
+#~ msgid "Select other directories where you have Steam games installed"
+#~ msgstr "ஸ்டீம் (Steam) கேம்களை நிறுவிய பிற கோப்பகங்களைத் தேர்ந்தெடுக்கவும்"
+
+#~ msgid "Clear"
+#~ msgstr "தெளிவு"
+
+#~ msgid "Directory to use when importing game covers"
+#~ msgstr "விளையாட்டு அட்டைகளை இறக்குமதி செய்யும் போது பயன்படுத்த வேண்டிய அடைவு"
+
+#~ msgid "No new games were found on your system."
+#~ msgstr "உங்கள் கணினியில் புதிய விளையாட்டுகள் எதுவும் இல்லை."
+
+#~ msgid "Successfully imported 1 game."
+#~ msgstr "1 விளையாட்டு வெற்றிகரமாக இறக்குமதி செய்யப்பட்டது."
+
+#~ msgid "Successfully imported {} games."
+#~ msgstr "{} விளையாட்டுகள் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டன."
+
+#~ msgid ""
+#~ "Looks like you have multiple Steam libraries. Would you like to add them "
+#~ "in preferences?"
+#~ msgstr ""
+#~ "உங்களிடம் பல ஸ்டீம் (Steam) நூலகங்கள் இருப்பது போல் தெரிகிறது. அவற்றை "
+#~ "விருப்பத்தேர்வுகளில் சேர்க்க விரும்புகிறீர்களா?"
+
+#~ msgid "Launch your games"
+#~ msgstr "உங்கள் விளையாட்டுகளைத் தொடங்கவும்"
+
+#, python-brace-format
+#~ msgid "Last played: {last_played_date}"
+#~ msgstr "கடைசியாக விளையாடியது: {last_played_date}"
+
+#, python-brace-format
+#~ msgid "Successfully imported {games_no} games."
+#~ msgstr "{games_no} விளையாட்டுகள் வெற்றிகரமாக இறக்குமதி செய்யப்பட்டன."
+
+#, python-brace-format
+#~ msgid "C:\\path\\to\\{file_name}"
+#~ msgstr "C:\\பாதை\\டு \\{file_name}"
+
+#, python-brace-format
+#~ msgid "/path/to/{file_name}"
+#~ msgstr "/பாதை/டு /{file_name}"
+
+#, fuzzy
+#~ msgctxt "shortcuts window"
+#~ msgid "General"
+#~ msgstr "பொது"
+
+#, fuzzy
+#~ msgctxt "shortcuts window"
+#~ msgid "Search"
+#~ msgstr "தேடு"
+
+#, fuzzy
+#~ msgctxt "shortcuts window"
+#~ msgid "Undo"
+#~ msgstr "செயல்தவிர்"
+
+#~ msgid "First stable release"
+#~ msgstr "முதல் நிலையான வெளியீடு"
+
+#~ msgctxt "shortcut window"
+#~ msgid "General"
+#~ msgstr "பொது"
+
+#~ msgctxt "shortcut window"
+#~ msgid "Search"
+#~ msgstr "தேடு"
+
+#~ msgctxt "shortcut window"
+#~ msgid "Undo"
+#~ msgstr "செயல்தவிர்"
+
+#~ msgid "The Bottles directory cannot be found."
+#~ msgstr "பாட்டில்கள் கோப்பகத்தைக் கண்டறிய முடியவில்லை."
+
+#~ msgid "Set Bottles Location"
+#~ msgstr "பாட்டில்களின் இடத்தை அமைக்கவும்"
+
+#~ msgid "No new games were found in the Bottles library."
+#~ msgstr "பாட்டில்கள் நூலகத்தில் புதிய விளையாட்டுகள் எதுவும் இல்லை."
+
+#~ msgid "Bottles Games Imported"
+#~ msgstr "பாட்டில் விளையாட்டுகள் இறக்குமதி செய்யப்பட்டன"
+
+#~ msgid "The Heroic directory cannot be found."
+#~ msgstr "Heroic (ஹீரோயிக்) கோப்பகத்தைக் கண்டுபிடிக்க முடியவில்லை."
+
+#~ msgid "Heroic Games Imported"
+#~ msgstr "Heroic (ஹீரோயிக்) விளையாட்டுகள் இறக்குமதி செய்யப்பட்டன"
+
+#~ msgid "No new games were found in the Steam library."
+#~ msgstr "Steam (ஸ்டீம்) நூலகத்தில் புதிய விளையாட்டுகள் எதுவும் இல்லை."
+
+#~ msgid "Talking to Steam"
+#~ msgstr "ஸ்டிமுடன் (Steam) பேசுகிறேன்"
+
+#, fuzzy
+#~ msgid "Successfully imported {str(len(bottles_games))} games."
+#~ msgstr "1 விளையாட்டு வெற்றிகரமாக இறக்குமதி செய்யப்பட்டது."
+
+#, fuzzy
+#~ msgid "Successfully imported {str(len(heroic_games))} games."
+#~ msgstr "1 விளையாட்டு வெற்றிகரமாக இறக்குமதி செய்யப்பட்டது."
+
+#~ msgid "Successfully imported"
+#~ msgstr "வெற்றிகரமாக இறக்குமதி செய்யப்பட்டது"
+
+#~ msgid "games."
+#~ msgstr "விளையாட்டுகள்."
+
+#~ msgid "gaming;launcher;steam;lutris;heroic;bottles;itch;"
+#~ msgstr "விளையாட்டு; துவக்கி; steam;lutris;heroic;பாட்டில்கள்;itch;"
