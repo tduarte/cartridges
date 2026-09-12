@@ -253,6 +253,62 @@ def remove(game_id: str):
         path.unlink(missing_ok=True)
 
 
+class Downloads(GObject.Object):
+    """How many covers are on their way, for something to draw a bar with.
+
+    A module-level object rather than something the window owns, because the
+    fetches are started from the scan and the scan has no window -- the same
+    reason `sources.model` lives where it does. Both async cover paths report
+    here: `update_async` below for the artwork itch and Legendary publish, and
+    `sgdb.update_async` for a lookup.
+
+    Counting rather than pulsing: a library's worth of covers is a known
+    number, and 292 MB of animated grids is long enough that "something is
+    happening" is not an answer to "how much longer".
+    """
+
+    __gtype_name__ = __qualname__
+
+    # Whether to show anything at all. Not `fraction > 0`: the first download
+    # of a batch has a fraction of zero and is very much in progress.
+    active = GObject.Property(type=bool, default=False)
+    fraction = GObject.Property(type=float, default=0.0)
+
+    def __init__(self):
+        super().__init__()
+
+        self._done = 0
+        self._total = 0
+
+    def started(self):
+        """Count one more cover on its way. Main loop only."""
+        self._total += 1
+        self._update()
+
+    def finished(self):
+        """Count one that arrived, or gave up. Main loop only."""
+        self._done += 1
+
+        # A scan that finishes while another is still running would otherwise
+        # leave the bar part-full forever. Whoever is last resets it.
+        if self._done >= self._total:
+            self._done = self._total = 0
+
+        self._update()
+
+    def reset(self):
+        """Forget everything in flight. For tests, and for `reset()`."""
+        self._done = self._total = 0
+        self._update()
+
+    def _update(self):
+        self.fraction = self._done / self._total if self._total else 0.0
+        self.active = bool(self._total)
+
+
+downloads = Downloads()
+
+
 def update_async(game: "Game", url: str):
     """Fetch `url` off the main loop and make it `game`'s cover.
 
@@ -269,11 +325,17 @@ def update_async(game: "Game", url: str):
         _logger.debug("No application to fetch %s on", url)
         return
 
+    downloads.started()
     app.create_asyncio_task(_fetch(game, url))
 
 
 async def _fetch(game: "Game", url: str):
-    game.cover = await asyncio.to_thread(at_url, url)
+    try:
+        game.cover = await asyncio.to_thread(at_url, url)
+    finally:
+        # In a `finally` because a fetch that raises is still a fetch that
+        # stopped, and a bar that never empties is worse than no bar.
+        downloads.finished()
 
 
 def _fit(im: Image.Image) -> Image.Image:

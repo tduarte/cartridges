@@ -12,7 +12,7 @@ from typing import Any, cast
 
 from gi.repository import Adw, Gio, GLib, GObject, Gtk
 
-from cartridges import SETTINGS, STATE_SETTINGS, errors
+from cartridges import SETTINGS, STATE_SETTINGS, cover, errors
 from cartridges.collections import Collection
 from cartridges.config import PREFIX, PROFILE
 from cartridges.errors import FriendlyError
@@ -56,6 +56,7 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
     navigation_view: Adw.NavigationView = Gtk.Template.Child()
     header_bar: Adw.HeaderBar = Gtk.Template.Child()
     search_entry: Gtk.SearchEntry = Gtk.Template.Child()
+    progress_bar: Gtk.ProgressBar = Gtk.Template.Child()
     toast_overlay: Adw.ToastOverlay = Gtk.Template.Child()
     view_stack: Adw.ViewStack = Gtk.Template.Child()
     grid: Gtk.GridView = Gtk.Template.Child()
@@ -147,6 +148,17 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
         # queued for a drain that has already happened.
         errors.listen(self.send_error)
         self.connect("destroy", lambda *_: errors.unlisten(self.send_error))
+
+        # Covers are fetched from the scan, which has no window, so the count
+        # lives in `cover.py` and the bar follows it. Bound here rather than in
+        # the Blueprint because `cover.downloads` is a module-level object and
+        # a template has no name for one -- and because a plain property
+        # binding with SYNC_CREATE is live immediately, which a `bind`
+        # expression would not be.
+        for source, target in (("active", "visible"), ("fraction", "fraction")):
+            cover.downloads.bind_property(
+                source, self.progress_bar, target, GObject.BindingFlags.SYNC_CREATE
+            )
 
     def move_focus(self, direction: Gtk.DirectionType):
         """Move focus in main page."""

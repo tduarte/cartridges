@@ -135,6 +135,7 @@ def update_async(game: "Game"):
 
     # Read here rather than in the worker. GSettings belongs to the main loop,
     # and the fewer places that handle the key, the better.
+    cover.downloads.started()
     app.create_asyncio_task(
         _update(game, _key(), animated=SETTINGS.get_boolean("sgdb-animated"))
     )
@@ -189,15 +190,21 @@ def forget():
 
 
 async def _update(game: "Game", key: str, *, animated: bool):
-    async with _semaphore:
-        paintable = await asyncio.to_thread(
-            fetch, game.game_id, game.name, key, animated=animated
-        )
+    try:
+        async with _semaphore:
+            paintable = await asyncio.to_thread(
+                fetch, game.game_id, game.name, key, animated=animated
+            )
 
-    # Back on the main loop before the property is touched. Everything holding
-    # this game is a widget, and widgets are not to be notified from a thread.
-    if paintable:
-        game.cover, game.cover_is_icon = paintable, False
+        # Back on the main loop before the property is touched. Everything
+        # holding this game is a widget, and widgets are not to be notified
+        # from a thread.
+        if paintable:
+            game.cover, game.cover_is_icon = paintable, False
+    finally:
+        # Counted whatever happened. `fetch` never raises, but a cancelled task
+        # would otherwise leave the bar short by one forever.
+        cover.downloads.finished()
 
 
 def _search(name: str, key: str) -> int:
