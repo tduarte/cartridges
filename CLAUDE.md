@@ -220,8 +220,11 @@ client connects to a *filesystem* path of the same name, so they never meet:
 `-u <path>` makes the path socket but turns the HTTP server off, leaving nothing
 for a browser to load.
 
-Flatpak build (the manifest pins `runtime-version: master`, so the
-`gnome-nightly` remote is required, not just Flathub):
+Flatpak build. The manifest pins `runtime-version: 50`, which is on Flathub, so
+no extra remote is needed — that runtime ships GTK 4.22, libadwaita 1.9,
+PyGObject 3.56 and Python 3.13, which is every version this app requires and the
+same GTK/libadwaita/PyGObject the gates run against on the host. It used to pin
+`master`, which needs the `gnome-nightly` remote and moves without warning:
 
 ```bash
 flatpak-builder --user --install --force-clean _flatpak flatpak/co.tduarte.Cartridges.Devel.json
