@@ -270,6 +270,15 @@ libadwaita kick in, so several things work with **no wiring code at all**:
 If you ever change `PREFIX` or the app ID independently of each other, all three
 silently stop working.
 
+They also stop working if the app is constructed **without** an id.
+`GtkApplication` derives `resource-base-path` from `application-id`, so
+`Application()` leaves it `None`, the icon path is never added to the theme, and
+every icon this app ships falls back to the missing-image placeholder while the
+stock GTK ones keep working — which reads as "one icon is broken", not as "the
+resource path is gone". `__main__.py` and `tests/smoke_window.py` both pass
+`application_id=APP_ID`; anything else that builds an `Application` has to as
+well.
+
 Templates opt in explicitly via `@Gtk.Template(resource_path=f"{PREFIX}/window.ui")`.
 
 ### Game sources are auto-discovered plugins
