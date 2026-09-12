@@ -70,6 +70,7 @@ class _Api:
         self.still = still
         self.animated = animated
         self.requests: list[str] = []
+        self.agents: list[str | None] = []
 
     def __enter__(self) -> Self:
         """Start serving on a port the kernel picks."""
@@ -107,6 +108,7 @@ class _Api:
     def respond(self, handler: BaseHTTPRequestHandler):
         """Answer one request the way the real API would."""
         self.requests.append(handler.path)
+        self.agents.append(handler.headers.get("User-Agent"))
         route = handler.path.removeprefix("/api/v2/")
 
         if route != handler.path:
@@ -287,6 +289,29 @@ class TestFetch(_SgdbTestCase):
         self.assertTrue((fixtures.covers_dir() / "steam_440.tiff").is_file())
         self.assertEqual(len(api.searches()), 1)
         self.assertEqual(len(api.grids()), 1)
+
+    def test_every_request_says_who_is_calling(self):
+        """A request with no user agent of its own never reaches the API.
+
+        steamgriddb.com sits behind a filter that answers
+        `Python-urllib/<version>` -- what `urlopen` sends when nothing sets one
+        -- with 403, before the API is consulted at all. So the failure is not
+        a bad key and not an unknown game: it is every call, for everyone,
+        forbidden. A local server answers whatever it is sent, which is exactly
+        why this has to be asserted rather than observed.
+        """
+        api = self.api()
+
+        self.assertIsNotNone(sgdb.fetch("steam_440", "Fixture Game", _KEY))
+
+        # Search, grid, and the image download -- the last one goes through
+        # `cover.image_at_url`, which has the same filter in front of it.
+        self.assertEqual(len(api.agents), 3)
+
+        for agent in api.agents:
+            self.assertIsNotNone(agent)
+            self.assertIn("Cartridges", str(agent))
+            self.assertNotIn("Python-urllib", str(agent))
 
     def test_a_name_with_a_slash_in_it_still_reaches_the_endpoint(self):
         """A game called `Hack/Slash` must not become a different URL path."""

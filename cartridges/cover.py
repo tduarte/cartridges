@@ -8,13 +8,13 @@ from io import BytesIO
 from os import PathLike
 from pathlib import Path
 from typing import TYPE_CHECKING
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
 import PIL
 from gi.repository import Gdk, Gio, GLib, GObject
 from PIL import Image, ImageChops, ImageSequence
 
-from . import DATA_DIR
+from . import DATA_DIR, USER_AGENT
 from .games import file_stem
 
 if TYPE_CHECKING:
@@ -122,7 +122,12 @@ def image_at_url(url: str, timeout: float | None = None) -> Image.Image | None:
     image itself: `save()` takes one of those, and a `Gdk.Paintable` cannot be
     turned back into one.
     """
-    with urlopen(url, timeout=timeout) as response:  # TODO: Rate limiting?
+    # Named rather than left as `Python-urllib/<version>`, which the filter in
+    # front of steamgriddb.com's CDN answers with 403. Every host this reaches
+    # is somebody else's, so say who is calling.
+    request = Request(url, headers={"User-Agent": USER_AGENT})
+
+    with urlopen(request, timeout=timeout) as response:  # TODO: Rate limiting?
         contents = response.read()
 
     try:

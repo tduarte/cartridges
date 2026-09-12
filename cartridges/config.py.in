@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: Copyright 2025 Jamie Gravendeel
 
 APP_ID = "@APP_ID@"
+VERSION = "@VERSION@"
 PREFIX = "@PREFIX@"
 PROFILE = "@PROFILE@"
 LOCALEDIR = "@LOCALEDIR@"

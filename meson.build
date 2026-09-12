@@ -40,6 +40,7 @@ conf = configuration_data(
     {
         'PYTHON': python.full_path(),
         'APP_ID': app_id,
+        'VERSION': meson.project_version(),
         'PREFIX': prefix,
         'PROFILE': profile,
         'LOCALEDIR': localedir,

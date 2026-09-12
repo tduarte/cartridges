@@ -23,9 +23,16 @@ if sys.platform.startswith("linux"):
 
 from gi.repository import Gio, GLib
 
-from .config import APP_ID, LOCALEDIR
+from .config import APP_ID, LOCALEDIR, VERSION
 
 DATA_DIR = Path(GLib.get_user_data_dir(), "cartridges")
+
+# Sent on every request this app makes. Not decoration: steamgriddb.com sits
+# behind a filter that answers `Python-urllib/<version>` with 403 and never
+# reaches the API, so a request with no user agent of its own does not fail as
+# a bad key or a missing game -- it fails as forbidden, everywhere, always.
+# Named so an operator seeing it in a log can tell who is calling.
+USER_AGENT = f"Cartridges/{VERSION} (+https://github.com/tduarte/cartridges)"
 SETTINGS = Gio.Settings(schema_id=APP_ID)
 STATE_SETTINGS = Gio.Settings(schema_id=f"{APP_ID}.State")
 

@@ -29,7 +29,7 @@ from urllib.request import Request, urlopen
 
 from gi.repository import Gdk, Gio
 
-from . import SETTINGS, cover, errors
+from . import SETTINGS, USER_AGENT, cover, errors
 from .errors import FriendlyError
 
 if TYPE_CHECKING:
@@ -250,7 +250,15 @@ def _get(path: str, key: str) -> dict[str, Any]:
     # The key goes in a header, never in the URL. A query string is the part of
     # a request that ends up in logs and in proxies, and the line below prints
     # the path -- headers are not printed anywhere in this module.
-    request = Request(f"{BASE_URL}{path}", headers={"Authorization": f"Bearer {key}"})
+    #
+    # The user agent is not optional either. steamgriddb.com sits behind a
+    # filter that answers `Python-urllib/<version>` with 403 before the API
+    # sees the request, so without one every call fails as forbidden -- not as
+    # a bad key, not as an unknown game, just forbidden, for everyone.
+    request = Request(
+        f"{BASE_URL}{path}",
+        headers={"Authorization": f"Bearer {key}", "User-Agent": USER_AGENT},
+    )
     _logger.debug("Asking SteamGridDB for %s", path)
 
     try:

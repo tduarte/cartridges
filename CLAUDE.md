@@ -526,6 +526,16 @@ header — never a query string, which is the part of a request that reaches log
 and proxies — and is read on the main loop and passed to the worker, so
 GSettings is touched from one thread.
 
+**Every outbound request has to name itself.** `cartridges.USER_AGENT` is built
+from the project version and sent by `sgdb._get` *and* by `cover.image_at_url`.
+steamgriddb.com and its CDN sit behind a filter that answers
+`Python-urllib/<version>` — what `urlopen` sends when nothing sets one — with
+**403, before the API is consulted**. So the failure is not a bad key and not an
+unknown game: it is every call, for everyone, forbidden, and `fetch()` swallows
+it like any other error. `tests/test_sgdb.py` asserts the header because a local
+server answers whatever it is sent, so no suite can observe this — it was found
+with a real key against the real host.
+
 `errors.queue()` now delivers to a listener as well as to `do_activate`'s drain.
 `Window.__init__` registers `send_error` and unregisters it on `destroy`.
 Without that, anything raised after startup — a refresh the user asked for, a
