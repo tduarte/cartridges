@@ -246,8 +246,9 @@ class Source(GObject.Object, Gio.ListModel[Game]):
 
             # After the merge, so a cover the user chose wins over whatever the
             # launcher shipped -- for every source, not just manually added
-            # games.
-            game.cover = cover.for_game(game.game_id) or game.cover
+            # games. A real file is never a stand-in, whoever put it there.
+            if chosen := cover.for_game(game.game_id):
+                game.cover, game.cover_is_icon = chosen, False
 
             # And after that, because whether to go looking for art at all
             # depends on whether the game ended up with any. Asynchronous, and

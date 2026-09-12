@@ -507,11 +507,22 @@ ever does is write a file into `covers/`.
 
 `wanted()` decides whether to look at all, and deviates from v2.x deliberately.
 A cover already in `COVERS_DIR` is never replaced — that directory holds only
-what the user set. `sgdb-prefer` ("Prefer Over Official Images") then decides the
-one case left: a game whose *launcher* supplied artwork. v2.x reached over covers
-on disk as well, but there every cover was on disk, the launcher's included, so
-the setting could not tell a user's choice from a Steam capsule. Here it can, so
-the setting is read as exactly what its label says.
+what the user set, or what this fetched earlier.
+
+A cover the app *drew* does not count as artwork. `sources/desktop.py` and
+`sources/waydroid.py` have only a launcher icon to go on, and `cover.from_icon`
+puts it on a colour wash so the grid has something to show; both set
+`Game.cover_is_icon`, and `wanted()` treats those games as having no cover at
+all. That flag is scanned state, never stored — it says where the cover in
+memory came from, and the next scan works it out again. Clear it anywhere a real
+image replaces the stand-in (`Source._get_games` when a file wins, `sgdb._update`
+when a fetch lands), or the game keeps claiming to be a placeholder.
+
+`sgdb-prefer` ("Prefer Over Official Images") then decides the one case left: a
+game whose *launcher* supplied real artwork. v2.x reached over covers on disk as
+well, but there every cover was on disk, the launcher's included, so the setting
+could not tell a user's choice from a Steam capsule. Here it can, so the setting
+is read as exactly what its label says.
 
 A key the API refuses is latched in a module-level `set` of SHA-256 digests, not
 of keys: it is a credential, and a structure that might be repr'd in a traceback
