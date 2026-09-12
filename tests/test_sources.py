@@ -76,15 +76,26 @@ class TestWaydroid(fixtures.FixtureTestCase):
             size=(128, 128),
         )
 
-        self.assertIsNotNone(next(waydroid.get_games()).cover)
+        game = next(waydroid.get_games())
+
+        self.assertIsNotNone(game.cover)
+
+        # And it says what it is. An Android launcher icon on a colour wash is
+        # a stand-in this app drew, which is what lets `sgdb.wanted()` look the
+        # game up without reaching over artwork anybody made.
+        self.assertTrue(game.cover_is_icon)
 
     def test_a_missing_icon_is_not_fatal(self):
         """Most entries have no icon; that is not an error."""
         from cartridges.sources import waydroid
 
         _waydroid_entry("com.example.game")
+        game = next(waydroid.get_games())
 
-        self.assertIsNone(next(waydroid.get_games()).cover)
+        self.assertIsNone(game.cover)
+
+        # Nothing to stand in for, so nothing to claim is standing in.
+        self.assertFalse(game.cover_is_icon)
 
 
 class TestDesktop(fixtures.FixtureTestCase):

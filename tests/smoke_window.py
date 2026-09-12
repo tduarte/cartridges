@@ -20,7 +20,7 @@ from gi.events import GLibEventLoopPolicy
 from gi.repository import Adw, Gio, Gtk
 from PIL import Image
 
-from cartridges import SETTINGS, sources
+from cartridges import SETTINGS, cover, sources
 from cartridges.application import Application
 from cartridges.config import APP_ID
 from cartridges.games import Game
@@ -51,6 +51,7 @@ def _probe(app: Application):
         _check_library()
         _check_game_item()
         _check_cover_preview(window)
+        _check_progress_bar(window)
         _check_preferences(app)
         window.destroy()
     except Exception as error:  # noqa: BLE001
@@ -246,6 +247,50 @@ def _rows(group: Adw.PreferencesGroup) -> list[Adw.PreferencesRow]:
             child = child.get_next_sibling()
 
     return found
+
+
+def _check_progress_bar(window: Window):
+    """Check the bar that says covers are being fetched.
+
+    Hidden at rest and shown by the count in `cover.py`, which is a plain
+    property binding rather than a Blueprint expression -- so unlike an
+    expression it has to be live the moment the window is built, and this is
+    the only gate that builds one.
+    """
+    bar = window.progress_bar
+    built = bar.__gtype__.name
+
+    if built != "GtkProgressBar":
+        msg = f"the progress bar is a {built}"
+        raise RuntimeError(msg)
+
+    # `osd` is what makes it the thin line under the header bar rather than a
+    # full-height bar sitting on top of the first row of games.
+    if not bar.has_css_class("osd"):
+        msg = "the progress bar is not styled as an overlay"
+        raise RuntimeError(msg)
+
+    if bar.props.visible:
+        msg = "the progress bar was visible with nothing downloading"
+        raise RuntimeError(msg)
+
+    cover.downloads.started()
+    cover.downloads.started()
+    cover.downloads.finished()
+
+    if not bar.props.visible:
+        msg = "the progress bar stayed hidden while covers were downloading"
+        raise RuntimeError(msg)
+
+    if bar.props.fraction != 0.5:  # noqa: PLR2004
+        msg = f"the progress bar read {bar.props.fraction}, not half"
+        raise RuntimeError(msg)
+
+    cover.downloads.finished()
+
+    if bar.props.visible:
+        msg = "the progress bar stayed up after the last cover landed"
+        raise RuntimeError(msg)
 
 
 def _check_cover_preview(window: Window):

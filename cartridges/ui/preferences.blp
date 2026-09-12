@@ -40,16 +40,17 @@ template $Preferences: Adw.PreferencesDialog {
 
       Adw.SwitchRow sgdb_row {
         title: _("Download Missing Covers");
-        subtitle: _("Look up games that have no artwork, the next time the library is scanned");
+        subtitle: _("Look up games with no artwork of their own, the next time the library is scanned");
       }
 
       Adw.SwitchRow sgdb_prefer_row {
         title: _("Prefer Over Official Images");
-        subtitle: _("Look up games whose launcher supplies its own artwork too");
+        subtitle: _("Also look up games whose launcher supplies artwork of its own");
       }
 
       Adw.SwitchRow sgdb_animated_row {
         title: _("Prefer Animated Images");
+        subtitle: _("Take a moving cover where one exists. These often run to tens of megabytes each.");
       }
     }
 

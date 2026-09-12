@@ -11,6 +11,7 @@ would have proved nothing but that the mock was called. What is left for a
 human is whether steamgriddb.com still behaves like this.
 """
 
+import asyncio
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -70,6 +71,7 @@ class _Api:
         self.still = still
         self.animated = animated
         self.requests: list[str] = []
+        self.agents: list[str | None] = []
 
     def __enter__(self) -> Self:
         """Start serving on a port the kernel picks."""
@@ -107,6 +109,7 @@ class _Api:
     def respond(self, handler: BaseHTTPRequestHandler):
         """Answer one request the way the real API would."""
         self.requests.append(handler.path)
+        self.agents.append(handler.headers.get("User-Agent"))
         route = handler.path.removeprefix("/api/v2/")
 
         if route != handler.path:
@@ -274,6 +277,39 @@ class TestGuards(_SgdbTestCase):
         SETTINGS.set_boolean("sgdb-prefer", value=True)
         self.assertTrue(sgdb.wanted(official))
 
+    def test_a_launcher_icon_does_not_count_as_artwork(self):
+        """The other half of what "Download Missing Covers" has to mean.
+
+        `sources/desktop.py` and `sources/waydroid.py` have only an app icon,
+        and `cover.from_icon` puts it on a colour wash so the grid has
+        something to show. That is a stand-in this app drew, not artwork -- so
+        it is exactly the game the setting is for, and it must be looked up
+        without `sgdb-prefer` and without reaching over a real capsule.
+        """
+        self.api()
+        self.configure(**{"sgdb-prefer": False})
+
+        placeholder = cover.from_image(Image.new("RGB", _SIZE, "grey"))
+
+        self.assertTrue(sgdb.wanted(self.game(cover=placeholder, cover_is_icon=True)))
+        self.assertFalse(sgdb.wanted(self.game(cover=placeholder, cover_is_icon=False)))
+
+    def test_a_fetched_cover_stops_being_a_stand_in(self):
+        """What replaced the icon is artwork, and the flag has to say so."""
+        self.api()
+        self.configure()
+
+        game = self.game(
+            cover=cover.from_image(Image.new("RGB", _SIZE, "grey")),
+            cover_is_icon=True,
+        )
+
+        fetching = sgdb._update(game, _KEY, animated=False)  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
+        asyncio.run(fetching)
+
+        self.assertFalse(game.cover_is_icon)
+        self.assertTrue((fixtures.covers_dir() / "steam_440.tiff").is_file())
+
 
 class TestFetch(_SgdbTestCase):
     """What comes back over the wire, and what is done with it."""
@@ -287,6 +323,29 @@ class TestFetch(_SgdbTestCase):
         self.assertTrue((fixtures.covers_dir() / "steam_440.tiff").is_file())
         self.assertEqual(len(api.searches()), 1)
         self.assertEqual(len(api.grids()), 1)
+
+    def test_every_request_says_who_is_calling(self):
+        """A request with no user agent of its own never reaches the API.
+
+        steamgriddb.com sits behind a filter that answers
+        `Python-urllib/<version>` -- what `urlopen` sends when nothing sets one
+        -- with 403, before the API is consulted at all. So the failure is not
+        a bad key and not an unknown game: it is every call, for everyone,
+        forbidden. A local server answers whatever it is sent, which is exactly
+        why this has to be asserted rather than observed.
+        """
+        api = self.api()
+
+        self.assertIsNotNone(sgdb.fetch("steam_440", "Fixture Game", _KEY))
+
+        # Search, grid, and the image download -- the last one goes through
+        # `cover.image_at_url`, which has the same filter in front of it.
+        self.assertEqual(len(api.agents), 3)
+
+        for agent in api.agents:
+            self.assertIsNotNone(agent)
+            self.assertIn("Cartridges", str(agent))
+            self.assertNotIn("Python-urllib", str(agent))
 
     def test_a_name_with_a_slash_in_it_still_reaches_the_endpoint(self):
         """A game called `Hack/Slash` must not become a different URL path."""

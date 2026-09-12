@@ -29,7 +29,7 @@ from urllib.request import Request, urlopen
 
 from gi.repository import Gdk, Gio
 
-from . import SETTINGS, cover, errors
+from . import SETTINGS, USER_AGENT, cover, errors
 from .errors import FriendlyError
 
 if TYPE_CHECKING:
@@ -97,13 +97,18 @@ def wanted(game: "Game") -> bool:
     that file is either one the user chose or one this fetched earlier, and
     replacing either would be a download that undoes something.
 
+    A cover this app drew rather than one anybody made counts as no cover:
+    `sources/desktop.py` and `sources/waydroid.py` have only a launcher icon
+    to go on, and `cover.from_icon` puts it on a colour wash so the grid has
+    something to show. "Download Missing Covers" means that game, more than it
+    means any other.
+
     `sgdb-prefer` decides the only case left: a game whose launcher supplied
-    its own artwork. Off, that artwork is left alone and only games with
-    nothing at all are looked up. This is narrower than v2.x, which reached
-    for SteamGridDB over covers on disk as well -- but there *every* cover was
-    on disk, the launcher's included, so the setting could not tell a user's
-    choice from a Steam capsule. Here it can, and "Prefer Over Official
-    Images" is read as exactly what it says.
+    real artwork of its own. Off, that artwork is left alone. This is narrower
+    than v2.x, which reached for SteamGridDB over covers on disk as well -- but
+    there *every* cover was on disk, the launcher's included, so the setting
+    could not tell a user's choice from a Steam capsule. Here it can, and
+    "Prefer Over Official Images" is read as exactly what it says.
     """
     if not enabled() or game.blacklisted:
         return False
@@ -111,7 +116,10 @@ def wanted(game: "Game") -> bool:
     if cover.exists(game.game_id):
         return False
 
-    return game.cover is None or SETTINGS.get_boolean("sgdb-prefer")
+    if game.cover is None or game.cover_is_icon:
+        return True
+
+    return SETTINGS.get_boolean("sgdb-prefer")
 
 
 def update_async(game: "Game"):
@@ -127,6 +135,7 @@ def update_async(game: "Game"):
 
     # Read here rather than in the worker. GSettings belongs to the main loop,
     # and the fewer places that handle the key, the better.
+    cover.downloads.started()
     app.create_asyncio_task(
         _update(game, _key(), animated=SETTINGS.get_boolean("sgdb-animated"))
     )
@@ -181,15 +190,21 @@ def forget():
 
 
 async def _update(game: "Game", key: str, *, animated: bool):
-    async with _semaphore:
-        paintable = await asyncio.to_thread(
-            fetch, game.game_id, game.name, key, animated=animated
-        )
+    try:
+        async with _semaphore:
+            paintable = await asyncio.to_thread(
+                fetch, game.game_id, game.name, key, animated=animated
+            )
 
-    # Back on the main loop before the property is touched. Everything holding
-    # this game is a widget, and widgets are not to be notified from a thread.
-    if paintable:
-        game.cover = paintable
+        # Back on the main loop before the property is touched. Everything
+        # holding this game is a widget, and widgets are not to be notified
+        # from a thread.
+        if paintable:
+            game.cover, game.cover_is_icon = paintable, False
+    finally:
+        # Counted whatever happened. `fetch` never raises, but a cancelled task
+        # would otherwise leave the bar short by one forever.
+        cover.downloads.finished()
 
 
 def _search(name: str, key: str) -> int:
@@ -250,7 +265,15 @@ def _get(path: str, key: str) -> dict[str, Any]:
     # The key goes in a header, never in the URL. A query string is the part of
     # a request that ends up in logs and in proxies, and the line below prints
     # the path -- headers are not printed anywhere in this module.
-    request = Request(f"{BASE_URL}{path}", headers={"Authorization": f"Bearer {key}"})
+    #
+    # The user agent is not optional either. steamgriddb.com sits behind a
+    # filter that answers `Python-urllib/<version>` with 403 before the API
+    # sees the request, so without one every call fails as forbidden -- not as
+    # a bad key, not as an unknown game, just forbidden, for everyone.
+    request = Request(
+        f"{BASE_URL}{path}",
+        headers={"Authorization": f"Bearer {key}", "User-Agent": USER_AGENT},
+    )
     _logger.debug("Asking SteamGridDB for %s", path)
 
     try:

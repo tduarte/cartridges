@@ -129,12 +129,18 @@ def _game_from(path: Path) -> Game:
     except ValueError:
         real_path = path
 
+    art = _cover_from(icon)
+
     return Game(
         executable=f"gio launch {shlex.quote(str(real_path))}",
         game_id=f"{ID}_{path.stem}",
         source=ID,
         name=file.get_string("Desktop Entry", "Name"),
-        cover=_cover_from(icon),
+        cover=art,
+        # A `.desktop` entry has an icon, not cover art, so what is above is a
+        # stand-in this app drew. Saying so is what lets `sgdb.wanted()` treat
+        # the game as having no artwork without reaching over a Steam capsule.
+        cover_is_icon=art is not None,
     )
 
 

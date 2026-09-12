@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: Copyright 2025 Jamie Gravendeel
 
 APP_ID: str
+VERSION: str
 PREFIX: str
 PROFILE: str
 LOCALEDIR: str

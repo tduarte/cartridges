@@ -1,6 +1,9 @@
-# Meson build and local install prefix (see tests/run.sh)
-/_build/
-/_install/
+# Meson build and local install prefix (see tests/run.sh). Globbed because the
+# two profiles install side by side -- `-Dprofile=release` into `_build-release`
+# and `_install-release` is how the plain header bar gets looked at without
+# disturbing the development build the gates use.
+/_build*/
+/_install*/
 /_fixtures/
 
 # Flatpak

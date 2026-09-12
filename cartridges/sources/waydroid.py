@@ -52,6 +52,8 @@ def get_games() -> Generator[Game]:
         if (apk_id := executable.removeprefix(_LAUNCH_PREFIX)) in _BLACKLIST:
             continue
 
+        art = _get_cover(apk_id)
+
         yield Game(
             executable=executable,
             # `[source]_[id]` like every other module: a bare APK id would alias
@@ -59,7 +61,10 @@ def get_games() -> Generator[Game]:
             game_id=f"{ID}_{apk_id}",
             source=ID,
             name=name,
-            cover=_get_cover(apk_id),
+            cover=art,
+            # An Android launcher icon, same as `sources/desktop.py`: a
+            # stand-in rather than artwork, and said so for the same reason.
+            cover_is_icon=art is not None,
         )
 
 

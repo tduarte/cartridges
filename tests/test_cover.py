@@ -349,3 +349,56 @@ class TestFromIcon(fixtures.FixtureTestCase):
         """Read the wash at the top left, where the icon itself never reaches."""
         wash = fixtures.not_none(cover.composite_icon(path))
         return cast("tuple[int, int, int, int]", wash.getpixel((2, 2)))
+
+
+class TestDownloads(fixtures.FixtureTestCase):
+    """The count a progress bar is drawn from."""
+
+    def test_nothing_in_flight_shows_nothing(self):
+        """The bar is hidden at rest, which is most of the time."""
+        self.assertFalse(cover.downloads.active)
+        self.assertEqual(cover.downloads.fraction, 0.0)
+
+    def test_the_first_download_is_active_at_zero(self):
+        """Not `fraction > 0`: one download in flight is a full bar's worth.
+
+        A bar shown only once something had finished would stay hidden for the
+        whole of a single-cover fetch, which is the case it is most needed in.
+        """
+        cover.downloads.started()
+
+        self.assertTrue(cover.downloads.active)
+        self.assertEqual(cover.downloads.fraction, 0.0)
+
+    def test_the_bar_fills_as_they_land(self):
+        """Two out, one back, and the bar is where it should be."""
+        cover.downloads.started()
+        cover.downloads.started()
+        cover.downloads.finished()
+
+        self.assertEqual(cover.downloads.fraction, 0.5)
+        self.assertTrue(cover.downloads.active)
+
+    def test_the_last_one_back_puts_the_bar_away(self):
+        """And resets, or the next scan would start part-full."""
+        for _ in range(3):
+            cover.downloads.started()
+        for _ in range(3):
+            cover.downloads.finished()
+
+        self.assertFalse(cover.downloads.active)
+        self.assertEqual(cover.downloads.fraction, 0.0)
+
+        cover.downloads.started()
+        self.assertEqual(cover.downloads.fraction, 0.0)
+
+    def test_a_scan_starting_while_another_runs_does_not_overfill(self):
+        """`refresh()` can add to a batch that is already going."""
+        cover.downloads.started()
+        cover.downloads.finished()
+        cover.downloads.started()
+        cover.downloads.started()
+        cover.downloads.finished()
+
+        self.assertLessEqual(cover.downloads.fraction, 1.0)
+        self.assertTrue(cover.downloads.active)

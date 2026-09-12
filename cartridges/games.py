@@ -64,7 +64,11 @@ _USER_STATE = ("added", "hidden", "removed", "blacklisted", "last_played")
 # allowed to change. `cover` rides along despite never being stored, because
 # `Source._get_games` has already let a user's own cover win over whatever the
 # launcher supplied by the time one of these is handed over.
-_SCANNED = (*(prop.name for prop in PROPERTIES if prop.editable), "cover")
+_SCANNED = (
+    *(prop.name for prop in PROPERTIES if prop.editable),
+    "cover",
+    "cover_is_icon",
+)
 
 _BY_NAME = {prop.name: prop for prop in PROPERTIES}
 
@@ -105,6 +109,13 @@ class Game(Gio.SimpleActionGroup):
     version = GObject.Property(type=float, default=_SPEC_VERSION)
 
     cover = GObject.Property(type=Gdk.Paintable)
+
+    # Whether that cover is a stand-in this app drew rather than artwork
+    # somebody made. `sources/desktop.py` and `sources/waydroid.py` have only
+    # an app icon to work with, and `cover.from_icon` puts it on a colour wash
+    # so the grid has something square to show. Never stored: it says where the
+    # cover in memory came from, and the next scan works that out again.
+    cover_is_icon = GObject.Property(type=bool, default=False)
 
     @classmethod
     def from_data(cls, data: dict[str, Any]) -> Self:

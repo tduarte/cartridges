@@ -270,6 +270,15 @@ libadwaita kick in, so several things work with **no wiring code at all**:
 If you ever change `PREFIX` or the app ID independently of each other, all three
 silently stop working.
 
+They also stop working if the app is constructed **without** an id.
+`GtkApplication` derives `resource-base-path` from `application-id`, so
+`Application()` leaves it `None`, the icon path is never added to the theme, and
+every icon this app ships falls back to the missing-image placeholder while the
+stock GTK ones keep working — which reads as "one icon is broken", not as "the
+resource path is gone". `__main__.py` and `tests/smoke_window.py` both pass
+`application_id=APP_ID`; anything else that builds an `Application` has to as
+well.
+
 Templates opt in explicitly via `@Gtk.Template(resource_path=f"{PREFIX}/window.ui")`.
 
 ### Game sources are auto-discovered plugins
@@ -507,11 +516,22 @@ ever does is write a file into `covers/`.
 
 `wanted()` decides whether to look at all, and deviates from v2.x deliberately.
 A cover already in `COVERS_DIR` is never replaced — that directory holds only
-what the user set. `sgdb-prefer` ("Prefer Over Official Images") then decides the
-one case left: a game whose *launcher* supplied artwork. v2.x reached over covers
-on disk as well, but there every cover was on disk, the launcher's included, so
-the setting could not tell a user's choice from a Steam capsule. Here it can, so
-the setting is read as exactly what its label says.
+what the user set, or what this fetched earlier.
+
+A cover the app *drew* does not count as artwork. `sources/desktop.py` and
+`sources/waydroid.py` have only a launcher icon to go on, and `cover.from_icon`
+puts it on a colour wash so the grid has something to show; both set
+`Game.cover_is_icon`, and `wanted()` treats those games as having no cover at
+all. That flag is scanned state, never stored — it says where the cover in
+memory came from, and the next scan works it out again. Clear it anywhere a real
+image replaces the stand-in (`Source._get_games` when a file wins, `sgdb._update`
+when a fetch lands), or the game keeps claiming to be a placeholder.
+
+`sgdb-prefer` ("Prefer Over Official Images") then decides the one case left: a
+game whose *launcher* supplied real artwork. v2.x reached over covers on disk as
+well, but there every cover was on disk, the launcher's included, so the setting
+could not tell a user's choice from a Steam capsule. Here it can, so the setting
+is read as exactly what its label says.
 
 A key the API refuses is latched in a module-level `set` of SHA-256 digests, not
 of keys: it is a credential, and a structure that might be repr'd in a traceback
@@ -525,6 +545,16 @@ The key itself is read only in `_key()`, goes only into an `Authorization`
 header — never a query string, which is the part of a request that reaches logs
 and proxies — and is read on the main loop and passed to the worker, so
 GSettings is touched from one thread.
+
+**Every outbound request has to name itself.** `cartridges.USER_AGENT` is built
+from the project version and sent by `sgdb._get` *and* by `cover.image_at_url`.
+steamgriddb.com and its CDN sit behind a filter that answers
+`Python-urllib/<version>` — what `urlopen` sends when nothing sets one — with
+**403, before the API is consulted**. So the failure is not a bad key and not an
+unknown game: it is every call, for everyone, forbidden, and `fetch()` swallows
+it like any other error. `tests/test_sgdb.py` asserts the header because a local
+server answers whatever it is sent, so no suite can observe this — it was found
+with a real key against the real host.
 
 `errors.queue()` now delivers to a listener as well as to `do_activate`'s drain.
 `Window.__init__` registers `send_error` and unregisters it on `destroy`.
