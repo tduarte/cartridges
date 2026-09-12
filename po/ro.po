@@ -1,0 +1,860 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR kramo
+# This file is distributed under the same license as the Cartridges package.
+# Matt C <matei.gurzu@gmail.com>, 2023.
+# Remus-Gabriel Chelu <remusgabriel.chelu@disroot.org>, 2024, 2025.
+msgid ""
+msgstr ""
+"Project-Id-Version: Cartridges\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-09-11 18:26-0700\n"
+"PO-Revision-Date: 2025-02-06 08:01+0000\n"
+"Last-Translator: Remus-Gabriel Chelu <remusgabriel.chelu@disroot.org>\n"
+"Language-Team: Romanian <https://hosted.weblate.org/projects/cartridges/"
+"cartridges/ro/>\n"
+"Language: ro\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n==1 ? 0 : (n==0 || (n%100 > 0 && n%100 < "
+"20)) ? 1 : 2;\n"
+"X-Generator: Weblate 5.10-dev\n"
+
+#: cartridges/application.py:31
+msgid "Play a game and exit"
+msgstr ""
+
+#: cartridges/application.py:32
+msgid "GAME_ID"
+msgstr ""
+
+#: cartridges/application.py:38
+msgid "Open the library with a search already entered"
+msgstr ""
+
+#: cartridges/application.py:39
+msgid "TERMS"
+msgstr ""
+
+#. Translators: Replace "translator-credits" with your name/username,
+#. and optionally a URL or an email in <user@example.org> format.
+#: cartridges/application.py:143
+msgid "translator-credits"
+msgstr ""
+"Matt C <matei.gurzu@gmail.com>,\n"
+"Remus-Gabriel Chelu <remusgabriel.chelu@disroot.org>"
+
+#: cartridges/sgdb.py:305
+msgid "SteamGridDB refused the API key"
+msgstr ""
+
+#: cartridges/sgdb.py:307
+msgid ""
+"Cover art will not be downloaded. Check the key in Preferences, then refresh "
+"the library."
+msgstr ""
+
+#: cartridges/sources/bottles.py:21
+msgid "Bottles"
+msgstr "Bottles"
+
+#: cartridges/sources/desktop.py:21
+#, fuzzy
+msgid "Desktop"
+msgstr "Elemente de acces direct, pe birou"
+
+#: cartridges/sources/heroic.py:20
+msgid "Heroic"
+msgstr "Heroic"
+
+#: cartridges/sources/imported.py:15
+msgid "Added"
+msgstr "Adăugat"
+
+#: cartridges/sources/itch.py:16
+msgid "itch"
+msgstr "itch"
+
+#: cartridges/sources/legendary.py:16
+msgid "Legendary"
+msgstr "Legendary"
+
+#: cartridges/sources/lutris.py:16 cartridges/ui/game-details.blp:336
+msgid "Lutris"
+msgstr "Lutris"
+
+#: cartridges/sources/retroarch.py:18
+msgid "RetroArch"
+msgstr "RetroArch"
+
+#: cartridges/sources/retroarch.py:96
+msgid "No RetroArch Core Selected"
+msgstr "Nu este selectat niciun nucleu RetroArch"
+
+#: cartridges/sources/retroarch.py:97
+#, fuzzy
+msgid "These playlists have no default core:"
+msgstr "Următoarele liste de redare nu au un nucleu implicit:"
+
+#: cartridges/sources/retroarch.py:101
+#, fuzzy
+msgid "Games with no core selected were not imported."
+msgstr "Jocurile fără un nucleu selectat nu au fost importate"
+
+#: cartridges/sources/steam.py:24
+msgid "Steam"
+msgstr "Steam"
+
+#: cartridges/sources/waydroid.py:34
+msgid "Waydroid"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:22 cartridges/ui/game-details.blp:241
+#: cartridges/ui/game-item.blp:59 cartridges/ui/window.blp:27
+#, fuzzy
+msgid "New Collection"
+msgstr "Stabilește locația"
+
+#: cartridges/ui/collection-details.blp:44 cartridges/ui/game-details.blp:439
+#: cartridges/ui/preferences.py:138
+msgid "Cancel"
+msgstr "Anulare"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Apply"
+msgstr "Aplică"
+
+#: cartridges/ui/collection-details.blp:51 cartridges/ui/game-details.blp:448
+msgid "Add"
+msgstr "Adaugă"
+
+#: cartridges/ui/collection-details.blp:62
+msgid "Name"
+msgstr ""
+
+#: cartridges/ui/collection-details.blp:87 cartridges/ui/game-details.blp:306
+#: cartridges/ui/game-item.blp:55 cartridges/ui/window.blp:139
+msgid "Remove"
+msgstr "Elimină"
+
+#: cartridges/ui/collections.py:235 cartridges/ui/games.py:259
+#, python-brace-format
+msgid "{} removed"
+msgstr "{} eliminat"
+
+#: cartridges/ui/game-details.blp:29 cartridges/ui/shortcuts-dialog-mac.blp:38
+#: cartridges/ui/shortcuts-dialog.blp:43 cartridges/ui/window.blp:227
+msgid "Add Game"
+msgstr "Adăugați joc"
+
+#: cartridges/ui/game-details.blp:118 cartridges/ui/game_details.py:156
+#, fuzzy
+msgid "Set Cover"
+msgstr "Copertă nouă"
+
+#: cartridges/ui/game-details.blp:130
+#, fuzzy
+msgid "Remove Cover"
+msgstr "Elimină jocul"
+
+#: cartridges/ui/game-details.blp:186
+msgid "Last played: {}"
+msgstr "Jucat ultima dată {}"
+
+#: cartridges/ui/game-details.blp:195
+msgid "Added: {}"
+msgstr "Adăugat: {}"
+
+#: cartridges/ui/game-details.blp:208 cartridges/ui/game-item.blp:104
+msgid "Play"
+msgstr "Joacă"
+
+#: cartridges/ui/game-details.blp:225 cartridges/ui/game-item.blp:41
+#: cartridges/ui/window.blp:138
+msgid "Edit"
+msgstr "Editare"
+
+#: cartridges/ui/game-details.blp:235 cartridges/ui/game-details.blp:256
+#: cartridges/ui/game-item.blp:75 cartridges/ui/shortcuts-dialog-mac.blp:54
+#: cartridges/ui/shortcuts-dialog.blp:59 cartridges/ui/window.blp:135
+msgid "Collections"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:283 cartridges/ui/game-item.blp:44
+msgid "Hide"
+msgstr "Ascunde"
+
+#: cartridges/ui/game-details.blp:295 cartridges/ui/game-item.blp:50
+msgid "Unhide"
+msgstr "Afișează"
+
+#: cartridges/ui/game-details.blp:316 cartridges/ui/game-details.blp:321
+#, fuzzy
+msgid "Search On"
+msgstr "Căutare"
+
+#: cartridges/ui/game-details.blp:324
+msgid "HowLongToBeat"
+msgstr "HowLongToBeat"
+
+#: cartridges/ui/game-details.blp:330
+msgid "IGDB"
+msgstr "IGDB"
+
+#: cartridges/ui/game-details.blp:342
+msgid "PCGamingWiki"
+msgstr ""
+
+#: cartridges/ui/game-details.blp:348
+msgid "ProtonDB"
+msgstr "ProtonDB"
+
+#: cartridges/ui/game-details.blp:354 cartridges/ui/preferences.blp:34
+msgid "SteamGridDB"
+msgstr "SteamGridDB"
+
+#: cartridges/ui/game-details.blp:381
+msgid "Title"
+msgstr "Titlu"
+
+#: cartridges/ui/game-details.blp:387
+msgid "Developer (optional)"
+msgstr "Dezvoltator (opțional)"
+
+#: cartridges/ui/game-details.blp:395
+msgid "Executable"
+msgstr "Executabil"
+
+#: cartridges/ui/game-details.blp:402
+msgid "More Info"
+msgstr "Mai multe informații"
+
+#: cartridges/ui/game-details.blp:409
+msgid ""
+"To launch the executable \"{}\", use the command:\n"
+"\n"
+"<tt>\"{}\"</tt>\n"
+"\n"
+"To open the file \"{}\" with the default application, use:\n"
+"\n"
+"<tt>{} \"{}\"</tt>\n"
+"\n"
+"If the path contains spaces, make sure to wrap it in double quotes!"
+msgstr ""
+"Pentru a lansa executabilul „{}”, utilizați comanda:\n"
+"\n"
+"<tt>„{}”</tt>\n"
+"\n"
+"Pentru a deschide fișierul „{}” cu aplicația implicită, utilizați:\n"
+"\n"
+"<tt>{} „{}”</tt>\n"
+"\n"
+"Dacă ruta conține spații, asigurați-vă că o includeți între ghilimele duble!"
+
+#: cartridges/ui/game-item.blp:30
+msgid "Options"
+msgstr ""
+
+#: cartridges/ui/game-item.blp:104
+#, fuzzy
+msgid "Details"
+msgstr "Detalii joc"
+
+#: cartridges/ui/game_details.py:145
+msgid "Images"
+msgstr "Imagini"
+
+#: cartridges/ui/game_details.py:149
+#, fuzzy
+msgid "All Files"
+msgstr "Toate jocurile"
+
+#: cartridges/ui/game_details.py:168 cartridges/ui/game_details.py:186
+#, fuzzy
+msgid "Couldn't open the image"
+msgstr "Nu s-a putut adăuga jocul"
+
+#: cartridges/ui/game_details.py:225
+msgid "Never"
+msgstr "Niciodată"
+
+#: cartridges/ui/game_details.py:227
+msgid "Today"
+msgstr "Astăzi"
+
+#: cartridges/ui/game_details.py:229
+msgid "Yesterday"
+msgstr "Ieri"
+
+#: cartridges/ui/game_details.py:233
+msgid "Last Week"
+msgstr "Ultima săptămână"
+
+#: cartridges/ui/game_details.py:235
+msgid "This Month"
+msgstr "Luna aceasta"
+
+#: cartridges/ui/game_details.py:237
+msgid "Last Month"
+msgstr "Ultima lună"
+
+#: cartridges/ui/game_details.py:241
+msgid "Last Year"
+msgstr "Ultimul an"
+
+#: cartridges/ui/game_details.py:249
+msgid "program"
+msgstr "program"
+
+#: cartridges/ui/game_details.py:250
+msgid "file.txt"
+msgstr "fișier.txt"
+
+#: cartridges/ui/game_details.py:251
+#, python-brace-format
+msgid "/path/to/{}"
+msgstr "/ruta/către/{}"
+
+#: cartridges/ui/game_details.py:258
+#, python-brace-format
+msgid "C:\\path\\to\\{}"
+msgstr "C:\ruta\\către\\{}"
+
+#: cartridges/ui/games.py:230
+#, python-brace-format
+msgid "Couldn't launch {}"
+msgstr ""
+
+#: cartridges/ui/games.py:239
+#, python-brace-format
+msgid "{} hidden"
+msgstr "{} ascuns"
+
+#: cartridges/ui/games.py:248
+#, python-brace-format
+msgid "{} unhidden"
+msgstr "{} afișat"
+
+#: cartridges/ui/games.py:312
+#, fuzzy, python-brace-format
+msgid "{} added, {} removed"
+msgstr ", {} eliminat"
+
+#: cartridges/ui/games.py:315
+#, fuzzy, python-brace-format
+msgid "{} game added"
+msgid_plural "{} games added"
+msgstr[0] "{} joc importat"
+msgstr[1] "{} jocuri importate"
+msgstr[2] "{} de jocuri importate"
+
+#: cartridges/ui/games.py:318
+#, fuzzy, python-brace-format
+msgid "{} game removed"
+msgid_plural "{} games removed"
+msgstr[0] "Toate jocurile au fost eliminate"
+msgstr[1] "Toate jocurile au fost eliminate"
+msgstr[2] "Toate jocurile au fost eliminate"
+
+#: cartridges/ui/games.py:320
+msgid "No new games found"
+msgstr "Nu s-au găsit jocuri noi"
+
+#: cartridges/ui/games.py:331
+msgid "Couldn't store the cover"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:7
+msgid "Behavior"
+msgstr "Comportament"
+
+#: cartridges/ui/preferences.blp:10
+msgid "Exit After Launching Games"
+msgstr "Ieșire din program după lansarea jocurilor"
+
+#: cartridges/ui/preferences.blp:14
+msgid "Cover Image Launches Game"
+msgstr "Imaginea de copertă lansează jocul"
+
+#: cartridges/ui/preferences.blp:15
+msgid "Swaps the behavior of the cover image and the play button"
+msgstr ""
+"Interschimbă comportamentul imaginii de copertă și al butonului de redare"
+
+#: cartridges/ui/preferences.blp:20
+msgid "Import"
+msgstr "Import"
+
+#: cartridges/ui/preferences.blp:23
+msgid "Import Games Automatically"
+msgstr "Importă automat jocuri"
+
+#: cartridges/ui/preferences.blp:24
+msgid "Check for new games while Cartridges is open"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:28
+msgid "Remove Uninstalled Games"
+msgstr "Elimină jocurile dezinstalate"
+
+#: cartridges/ui/preferences.blp:29
+msgid "Games their launcher no longer has are hidden, not deleted"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:35
+msgid ""
+"Cover art for games whose launcher supplies none. Needs a free API key from "
+"steamgriddb.com."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:38
+msgid "API Key"
+msgstr "Cheie API"
+
+#: cartridges/ui/preferences.blp:42
+#, fuzzy
+msgid "Download Missing Covers"
+msgstr "Se descarcă coperțile…"
+
+#: cartridges/ui/preferences.blp:43
+msgid ""
+"Look up games with no artwork of their own, the next time the library is "
+"scanned"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:47
+msgid "Prefer Over Official Images"
+msgstr "Preferă mai mult decât imaginile oficiale"
+
+#: cartridges/ui/preferences.blp:48
+msgid "Also look up games whose launcher supplies artwork of its own"
+msgstr ""
+
+#: cartridges/ui/preferences.blp:52
+msgid "Prefer Animated Images"
+msgstr "Preferă imaginile animate"
+
+#: cartridges/ui/preferences.blp:53
+msgid ""
+"Take a moving cover where one exists. These often run to tens of megabytes "
+"each."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:58 cartridges/ui/window.blp:131
+msgid "Sources"
+msgstr "Surse"
+
+#: cartridges/ui/preferences.blp:59
+msgid ""
+"Where games are imported from. Changes apply the next time Cartridges starts."
+msgstr ""
+
+#: cartridges/ui/preferences.blp:64
+msgid "Danger Zone"
+msgstr "Zonă periculoasă"
+
+#: cartridges/ui/preferences.blp:68
+msgid "Remove All Games"
+msgstr "Elimină toate jocurile"
+
+#: cartridges/ui/preferences.blp:77
+#, fuzzy
+msgid "Reset Cartridges"
+msgstr "Cartușe"
+
+#: cartridges/ui/preferences.py:102
+#, fuzzy
+msgid "No games to remove"
+msgstr "Toate jocurile au fost eliminate"
+
+#: cartridges/ui/preferences.py:106
+msgid "All games removed"
+msgstr "Toate jocurile au fost eliminate"
+
+#: cartridges/ui/preferences.py:107 cartridges/ui/window.py:254
+msgid "Undo"
+msgstr "Anulează"
+
+#: cartridges/ui/preferences.py:126
+#, fuzzy
+msgid "Reset Cartridges?"
+msgstr "Cartușe"
+
+#: cartridges/ui/preferences.py:128
+msgid ""
+"Every game, cover, collection and setting stored by this app will be "
+"deleted, and the app will close. This cannot be undone."
+msgstr ""
+
+#: cartridges/ui/preferences.py:133
+#, python-brace-format
+msgid "Type “{}” to confirm"
+msgstr ""
+
+#: cartridges/ui/preferences.py:139
+msgid "Reset"
+msgstr ""
+
+#: cartridges/ui/preferences.py:225
+#, fuzzy
+msgid "Reset Location"
+msgstr "Stabilește locația"
+
+#: cartridges/ui/preferences.py:233
+#, fuzzy
+msgid "Choose Location"
+msgstr "Locația directorului de date specific utilizatorului"
+
+#. `.property` is what makes the path the thing being read and the
+#. label the caption above it, rather than the other way around.
+#: cartridges/ui/preferences.py:241
+#, fuzzy
+msgid "Location"
+msgstr "Stabilește locația"
+
+#. The override even when it has gone missing: the user set it, and
+#. showing them where the source is reading instead would be a lie --
+#. `resolve()` deliberately does not fall back.
+#: cartridges/ui/preferences.py:256
+msgid "Not installed"
+msgstr ""
+
+#: cartridges/ui/preferences.py:260
+#, fuzzy
+msgid "Select Location"
+msgstr "Stabilește locația"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:6
+#: cartridges/ui/shortcuts-dialog.blp:6
+msgid "General"
+msgstr "General"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:9
+#: cartridges/ui/shortcuts-dialog.blp:9
+msgid "Search"
+msgstr "Căutare"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:14
+#: cartridges/ui/shortcuts-dialog.blp:14 cartridges/ui/window.blp:114
+#: cartridges/ui/window.blp:221
+msgid "Toggle Sidebar"
+msgstr "Afișează/ascunde bara laterală"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:19
+#: cartridges/ui/shortcuts-dialog.blp:19 cartridges/ui/window.blp:234
+msgid "Main Menu"
+msgstr "Meniu principal"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:24
+#: cartridges/ui/shortcuts-dialog.blp:24 cartridges/ui/window.blp:240
+msgid "Keyboard Shortcuts"
+msgstr "Taste de comenzi rapide"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:29
+#: cartridges/ui/shortcuts-dialog.blp:29
+msgid "Quit"
+msgstr "Ieșire"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:35
+#: cartridges/ui/shortcuts-dialog.blp:35
+msgid "Games"
+msgstr "Jocuri"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:43
+#: cartridges/ui/shortcuts-dialog.blp:48 cartridges/ui/window.blp:209
+msgid "Show Hidden Games"
+msgstr "Afișează jocurile ascunse"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:48
+#: cartridges/ui/shortcuts-dialog.blp:53
+msgid "Remove Game"
+msgstr "Elimină jocul"
+
+#: cartridges/ui/shortcuts-dialog-mac.blp:57
+#: cartridges/ui/shortcuts-dialog.blp:62
+msgid "Add Collection"
+msgstr ""
+
+#: cartridges/ui/shortcuts-dialog.blp:38 cartridges/ui/window.blp:238
+msgid "Refresh"
+msgstr ""
+
+#: cartridges/ui/window.blp:35 data/co.tduarte.Cartridges.desktop.in:2
+#: data/co.tduarte.Cartridges.metainfo.xml.in:11
+msgid "Cartridges"
+msgstr "Cartușe"
+
+#: cartridges/ui/window.blp:126
+msgid "All Games"
+msgstr "Toate jocurile"
+
+#: cartridges/ui/window.blp:170
+msgid "Sort & Filter"
+msgstr ""
+
+#: cartridges/ui/window.blp:175
+msgid "Sort"
+msgstr "Sortează"
+
+#: cartridges/ui/window.blp:178
+msgid "Last Played"
+msgstr "Jucat ultima dată"
+
+#: cartridges/ui/window.blp:184
+msgid "A-Z"
+msgstr "A-Z"
+
+#: cartridges/ui/window.blp:190
+msgid "Z-A"
+msgstr "Z-A"
+
+#: cartridges/ui/window.blp:196
+msgid "Newest"
+msgstr "Cel mai noi"
+
+#: cartridges/ui/window.blp:202
+msgid "Oldest"
+msgstr "Cel mai vechi"
+
+#: cartridges/ui/window.blp:239
+msgid "Preferences"
+msgstr "Preferințe"
+
+#: cartridges/ui/window.blp:241
+msgid "About Cartridges"
+msgstr "Despre Cartușe"
+
+#: cartridges/ui/window.blp:338
+msgid "No Games Found"
+msgstr "Nu s-au găsit jocuri"
+
+#: cartridges/ui/window.blp:339
+msgid "Try a different search"
+msgstr "Încercați o altă căutare"
+
+#: cartridges/ui/window.blp:348
+msgid "No Hidden Games"
+msgstr "Fără jocuri ascunse"
+
+#: cartridges/ui/window.blp:349
+msgid "Games you hide will appear here"
+msgstr "Jocurile pe care le ascundeți vor apărea aici"
+
+#: cartridges/ui/window.blp:358
+#, fuzzy
+msgid "No Games in {}"
+msgstr "Fără jocuri"
+
+#: cartridges/ui/window.blp:367
+msgid "No Games"
+msgstr "Fără jocuri"
+
+#: cartridges/ui/window.blp:368
+msgid "Use the + button to add games"
+msgstr "Folosiți butonul + pentru a adăuga jocuri"
+
+#: cartridges/ui/window.py:278
+msgid "Close"
+msgstr ""
+
+#: data/co.tduarte.Cartridges.desktop.in:3
+msgid "Game Launcher"
+msgstr "Lansator de jocuri"
+
+#: data/co.tduarte.Cartridges.desktop.in:4
+#: data/co.tduarte.Cartridges.metainfo.xml.in:12
+msgid "Launch all your games"
+msgstr "Lansați toate jocurile dvs."
+
+#. Translators: Leave "cartridges" untranslated here.
+#: data/co.tduarte.Cartridges.desktop.in:11
+#, fuzzy
+msgid "gaming;games;play;cartridges;launch;launcher;steam;lutris;heroic;epic;bottles;itch;legendary;retroarch;"
+msgstr "jocuri;lansator;gaming;launcher;steam;lutris;heroic;bottles;itch;flatpak;legendary;retroarch;"
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:14
+msgid "Cartridges is a simple game launcher for all of your games."
+msgstr ""
+
+#: data/co.tduarte.Cartridges.metainfo.xml.in:15
+msgid ""
+"Cartridges was created by kramo and its contributors, and the rewrite this "
+"fork continues was written by Jamie, Laura and Zoey. This fork carries the "
+"project on after the original was archived."
+msgstr ""
+
+#~ msgid ""
+#~ "Cartridges is a simple game launcher for all of your games. It has "
+#~ "support for importing games from Steam, Lutris, Heroic and more with no "
+#~ "login necessary. You can sort and hide games or download cover art from "
+#~ "SteamGridDB."
+#~ msgstr ""
+#~ "Cartușe este un lansator de jocuri simplu pentru toate jocurile tale. "
+#~ "Acesta are suport pentru importul de jocuri de pe Steam, Lutris, Heroic "
+#~ "și multe altele, fără a fi necesară autentificarea. Puteți sorta și "
+#~ "ascunde jocurile sau descărca coperta jocului din SteamGridDB."
+
+#~ msgid "Edit Game Details"
+#~ msgstr "Editați detaliile jocului"
+
+#~ msgid "Delete Cover"
+#~ msgstr "Șterge coperta"
+
+#~ msgid "Select File"
+#~ msgstr "Selectare fișier"
+
+#~ msgid "High Quality Images"
+#~ msgstr "Imagini de înaltă calitate"
+
+#~ msgid "Save game covers losslessly at the cost of storage"
+#~ msgstr ""
+#~ "Salvează coperțile jocurilor fără pierderi, dar ocupă mai mult spațiu de "
+#~ "stocare"
+
+#~ msgid "Install Location"
+#~ msgstr "Locația de instalare"
+
+#~ msgid "Import Steam Games"
+#~ msgstr "Importă jocuri din Steam"
+
+#~ msgid "Import Flatpak Games"
+#~ msgstr "Importă jocuri din Flatpak"
+
+#~ msgid "Import Epic Games"
+#~ msgstr "Importă jocuri din Epic"
+
+#~ msgid "Import GOG Games"
+#~ msgstr "Importă jocuri din GOG"
+
+#~ msgid "Import Amazon Games"
+#~ msgstr "Importă jocuri din Amazon"
+
+#~ msgid "Import Sideloaded Games"
+#~ msgstr "Importă jocuri descărcate manual"
+
+#~ msgid "Flatpak"
+#~ msgstr "Flatpak"
+
+#~ msgid "System Location"
+#~ msgstr "Locația directorului de date la nivel de sistem"
+
+#~ msgid "Import Game Launchers"
+#~ msgstr "Importare lansatoare de jocuri"
+
+#~ msgid "Authentication"
+#~ msgstr "Autentificare"
+
+#~ msgid "Use SteamGridDB"
+#~ msgstr "Utilizează SteamGridDB"
+
+#~ msgid "Download images when adding or importing games"
+#~ msgstr "Descarcă imagini atunci când se adaugă sau se importă jocuri"
+
+#~ msgid "Update Covers"
+#~ msgstr "Actualizare coperți"
+
+#~ msgid "Fetch covers for games already in your library"
+#~ msgstr "Obține coperți pentru jocurile aflate deja în colecție"
+
+#~ msgid "Update"
+#~ msgstr "Actualizare"
+
+#~ msgid "Imported"
+#~ msgstr "Importat"
+
+#~ msgid "Hidden Games"
+#~ msgstr "Jocuri ascunse"
+
+#~ msgid "Game Title"
+#~ msgstr "Titlul jocului"
+
+#~ msgid "Show Hidden"
+#~ msgstr "Afișează pe cele ascunse"
+
+#~ msgid "{} launched"
+#~ msgstr "{} lansat"
+
+#~ msgid "Add New Game"
+#~ msgstr "Adaugă un joc nou"
+
+#~ msgid "Executables"
+#~ msgstr "Executabili"
+
+#~ msgid "Game title cannot be empty."
+#~ msgstr "Titlul jocului nu poate fi gol."
+
+#~ msgid "Executable cannot be empty."
+#~ msgstr "Executabilul nu poate fi gol."
+
+#~ msgid "Couldn't Apply Preferences"
+#~ msgstr "Nu s-au putut aplica preferințele"
+
+#~ msgid ""
+#~ "An API key is required to use SteamGridDB. You can generate one {}here{}."
+#~ msgstr ""
+#~ "O cheie API este necesară pentru a utiliza SteamGridDB. Puteți genera una "
+#~ "{}aici{}."
+
+#~ msgid "Covers updated"
+#~ msgstr "Coperți actualizate"
+
+#~ msgid "Installation Not Found"
+#~ msgstr "Instalarea nu a fost găsită"
+
+#~ msgid "Select a valid directory"
+#~ msgstr "Selectați un director valid"
+
+#~ msgid "Warning"
+#~ msgstr "Atenţie"
+
+#~ msgid "Invalid Directory"
+#~ msgstr "Director nevalid"
+
+#~ msgid "Dismiss"
+#~ msgstr "Revocare"
+
+#~ msgid "Importing Games…"
+#~ msgstr "Se importă jocurile…"
+
+#~ msgid "The following errors occured during import:"
+#~ msgstr "Au apărut următoarele erori în timpul importului:"
+
+#~ msgid "Select the {} cache directory."
+#~ msgstr "Selectați directorul cache {}."
+
+#~ msgid "Select the {} configuration directory."
+#~ msgstr "Selectați directorul de configurare {}."
+
+#~ msgid "Select the {} data directory."
+#~ msgstr "Selectați directorul de date {}."
+
+#~ msgid "Couldn't Authenticate SteamGridDB"
+#~ msgstr "Nu s-a putut autentifica SteamGridDB"
+
+#~ msgid "Verify your API key in preferences"
+#~ msgstr "Verificați cheia API în preferințe"
+
+#~ msgid "1 removed"
+#~ msgid_plural "{} removed"
+#~ msgstr[0] "Un joc eliminat"
+#~ msgstr[1] ""
+#~ msgstr[2] ""
+
+#~ msgid "Library"
+#~ msgstr "Bibliotecă"
+
+#~ msgid "Back"
+#~ msgstr "Înapoi"
+
+#, fuzzy
+#~| msgid "Search"
+#~ msgid "Search games"
+#~ msgstr "Căutare"
+
+#, fuzzy
+#~| msgid "No Hidden Games"
+#~ msgid "Search hidden games"
+#~ msgstr "Fără jocuri ascunse"
+
+#~ msgid "Launch your games"
+#~ msgstr "Lansați-vă jocurile"

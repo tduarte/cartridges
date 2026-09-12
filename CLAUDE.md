@@ -220,8 +220,11 @@ client connects to a *filesystem* path of the same name, so they never meet:
 `-u <path>` makes the path socket but turns the HTTP server off, leaving nothing
 for a browser to load.
 
-Flatpak build (the manifest pins `runtime-version: master`, so the
-`gnome-nightly` remote is required, not just Flathub):
+Flatpak build. The manifest pins `runtime-version: 50`, which is on Flathub, so
+no extra remote is needed — that runtime ships GTK 4.22, libadwaita 1.9,
+PyGObject 3.56 and Python 3.13, which is every version this app requires and the
+same GTK/libadwaita/PyGObject the gates run against on the host. It used to pin
+`master`, which needs the `gnome-nightly` remote and moves without warning:
 
 ```bash
 flatpak-builder --user --install --force-clean _flatpak flatpak/co.tduarte.Cartridges.Devel.json
@@ -646,7 +649,13 @@ Verified missing or unwired — check before assuming a feature works:
   preview instead, and the picker itself is checked by hand.
 - Removing a cover from a *scanned* game clears the artwork its launcher
   supplied too, until the next startup re-reads it.
-- `po/LINGUAS` is empty — the ~40 translations on `archive/main` were not carried over.
+- Translations are the archive's, merged onto the rewrite's strings: 38
+  languages, most around 88 of 141 messages with ~23 fuzzy. The rewrite changed
+  enough wording that a lot went fuzzy or obsolete, which is expected — the
+  obsolete entries are kept as `#~` so a translator can recover them. `ia` was
+  already an empty stub upstream. `po/cartridges.pot` is generated, not
+  committed: regenerate with `ninja -C _build cartridges-pot`, and merge it into
+  the catalogues with `ninja -C _build cartridges-update-po`.
 - "Reset Cartridges" in preferences deletes `~/.local/share/cartridges`, which
   is **not** keyed by app id: the development build and a release build share
   one library, deliberately, because it is the one v2.x wrote. Resetting from a
