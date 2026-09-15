@@ -335,6 +335,19 @@ because its library was a mirror on disk that stayed put when the scan did not
 run; here the sources *are* the library, so startup always scans and the setting
 only decides whether it happens again while the window is open.
 
+Both ways in go through `Window._schedule_refresh`, which puts the scan on an
+idle callback rather than running it where it was asked for. **A scan must not
+run from inside a GTK emission.** Both entry points are in one -- the menu item
+and Ctrl+R from a gesture, `auto-import` from the `notify::is-active` that GTK
+emits while it is still delivering a focus change -- and a scan reaches the
+whole model chain: every property merged onto a `Game` notifies through the
+flatten, the `watch-items` filter and the sort model, down to the grid.
+Re-entering that from inside an emission does not raise. It segfaults inside
+GTK, with no Python frame in the backtrace and nothing in the log, and not
+every time: it took a two-hour session and four auto-refreshes to land once.
+`tests/smoke_window.py` asserts the deferral itself, because nothing
+downstream of the crash survives to be asserted on.
+
 `sources/__init__.py` also owns all platform and sandbox path resolution
 (`DATA`, `CONFIG`, `CACHE`, `FLATPAK`, `APPDATA`, `APPLICATION_SUPPORT`, `OPEN`).
 Under Flatpak these resolve to `HOST_XDG_*` / `/run/host` paths. Source modules

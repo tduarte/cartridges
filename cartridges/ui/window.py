@@ -115,7 +115,7 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
         self.add_action_entries((
             ("search", lambda *_: self.search_entry.grab_focus()),
             ("undo", lambda *_: self._undo()),
-            ("refresh", lambda *_: games.refresh()),
+            ("refresh", lambda *_: self._schedule_refresh(quiet=False)),
         ))
 
         # `sources.load()` runs once, in `do_startup`, so a game installed
@@ -123,7 +123,9 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
         # to the window is when the user is most likely to have just installed
         # one.
         self._refreshed = time.monotonic()
+        self._refresh_source = 0
         self.connect("notify::is-active", lambda *_: self._auto_refresh())
+        self.connect("destroy", lambda *_: self._cancel_refresh())
 
         self.insert_action_group("game", self.game_actions)
         self.insert_action_group("collection", self.menu_collection_actions)
@@ -242,7 +244,36 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
             return
 
         self._refreshed = now
-        games.refresh(quiet=True)
+        self._schedule_refresh(quiet=True)
+
+    def _schedule_refresh(self, *, quiet: bool):
+        # Both ways in arrive from inside a GTK dispatch: the menu item and
+        # Ctrl+R from a gesture, `auto-import` from the `notify::is-active`
+        # GTK emits while it is still delivering a focus change. A scan
+        # reaches the whole model chain -- every property it merges onto a
+        # `Game` notifies through the flatten, the `watch-items` filter and
+        # the sort model, down to the grid -- and re-entering that from
+        # inside an emission does not raise. It segfaults inside GTK, with
+        # no Python frame to name and nothing in the log. So the scan waits
+        # for idle, which is after GTK has laid out and drawn.
+        #
+        # Dropped rather than queued when one is already waiting: the second
+        # scan would find whatever the first had just found, and report
+        # nothing over its toast.
+        if not self._refresh_source:
+            self._refresh_source = GLib.idle_add(self._refresh_now, quiet)
+
+    def _refresh_now(self, quiet: bool) -> bool:
+        self._refresh_source = 0
+        games.refresh(quiet=quiet)
+
+        return GLib.SOURCE_REMOVE
+
+    def _cancel_refresh(self):
+        # A scan waiting on idle outlives the window it would report into.
+        if self._refresh_source:
+            GLib.source_remove(self._refresh_source)
+            self._refresh_source = 0
 
     def send_toast(self, title: str, *, undo: _UndoFunc | None = None):
         """Notify the user with a toast.

@@ -17,7 +17,7 @@ import traceback
 from typing import cast
 
 from gi.events import GLibEventLoopPolicy
-from gi.repository import Adw, Gio, Gtk
+from gi.repository import Adw, Gio, GLib, Gtk
 from PIL import Image
 
 from cartridges import SETTINGS, cover, sources
@@ -25,6 +25,7 @@ from cartridges.application import Application
 from cartridges.config import APP_ID
 from cartridges.games import Game
 from cartridges.sources import imported
+from cartridges.ui import games
 from cartridges.ui.cover import Cover
 from cartridges.ui.game_item import GameItem
 from cartridges.ui.preferences import Preferences
@@ -52,6 +53,7 @@ def _probe(app: Application):
         _check_game_item()
         _check_cover_preview(window)
         _check_progress_bar(window)
+        _check_refresh_is_deferred(window)
         _check_preferences(app)
         window.destroy()
     except Exception as error:  # noqa: BLE001
@@ -291,6 +293,44 @@ def _check_progress_bar(window: Window):
     if bar.props.visible:
         msg = "the progress bar stayed up after the last cover landed"
         raise RuntimeError(msg)
+
+
+def _check_refresh_is_deferred(window: Window):
+    """Check that asking for a scan does not run one then and there.
+
+    Both ways in arrive from inside a GTK dispatch -- the menu item and Ctrl+R
+    from a gesture, `auto-import` from the `notify::is-active` GTK emits while
+    it is still delivering a focus change -- and a scan reaches the whole model
+    chain down to the grid. Re-entering that from inside an emission segfaults
+    rather than raising, so nothing downstream of it survives to be asserted
+    on. What is checkable is the deferral itself, and only here: the action
+    needs a real window.
+    """
+    scans: list[bool] = []
+    original = games.refresh
+
+    def record(*, quiet: bool = False):
+        scans.append(quiet)
+
+    games.refresh = record
+
+    try:
+        window.activate_action("win.refresh")
+
+        if scans:
+            msg = "the scan ran inside the dispatch that asked for one"
+            raise RuntimeError(msg)
+
+        context = GLib.MainContext.default()
+
+        while context.pending():
+            context.iteration(False)
+
+        if scans != [False]:
+            msg = f"the deferred scan did not run: {scans}"
+            raise RuntimeError(msg)
+    finally:
+        games.refresh = original
 
 
 def _check_cover_preview(window: Window):
