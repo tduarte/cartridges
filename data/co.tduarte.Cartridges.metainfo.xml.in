@@ -46,7 +46,7 @@
   </branding>
 
   <releases>
-    <release version="49.0" date="2025-11-28">
+    <release version="51.0" date="2026-11-22">
       <description>
         <p>The first release of this fork, continuing the rewrite the original project left unfinished.</p>
         <p>Your library is now kept:</p>

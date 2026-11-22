@@ -59,8 +59,25 @@ context, not a backlog.
 
 ## Commands
 
-One-time tooling setup — `meson`, `ninja`, `blueprint-compiler` and `ruff` are
-not expected on `PATH`; they come from `uv`:
+Builds and gates run in the `cartridges` distrobox, on the Fedora release whose
+GNOME matches the Flatpak runtime (see "Flatpak build" below). Its toolchain
+comes from `dnf`, so `meson`, `ninja` and `blueprint-compiler` resolve to the
+box's `/usr/bin` and nothing goes on the host:
+
+```bash
+distrobox create -n cartridges -i registry.fedoraproject.org/fedora-toolbox:45 --yes
+```
+
+```bash
+distrobox enter -n cartridges -T -- sudo dnf install -y meson ninja-build blueprint-compiler python3-gobject python3-pillow gtk4 libadwaita libmanette desktop-file-utils glib2-devel gettext appstream dbus-daemon dbus-tools python3-devel cairo-devel cairo-gobject-devel gobject-introspection-devel weston
+```
+
+Run every command below through
+`distrobox enter -n cartridges -T -- bash -lc 'cd "$PWD" && …'`. `_build` and
+`_install` bake in the interpreter that configured them, so delete both after
+moving the box to a new Fedora release. Give `uv sync --group dev` the box's
+`--python /usr/bin/python3`, or it builds PyGObject against a Python of its own.
+Outside the box, the same tools come from `uv` instead:
 
 ```bash
 uv tool install meson && uv tool install ninja && uv sync --group dev
@@ -220,11 +237,16 @@ client connects to a *filesystem* path of the same name, so they never meet:
 `-u <path>` makes the path socket but turns the HTTP server off, leaving nothing
 for a browser to load.
 
-Flatpak build. The manifest pins `runtime-version: 50`, which is on Flathub, so
-no extra remote is needed — that runtime ships GTK 4.22, libadwaita 1.9,
-PyGObject 3.56 and Python 3.13, which is every version this app requires and the
-same GTK/libadwaita/PyGObject the gates run against on the host. It used to pin
-`master`, which needs the `gnome-nightly` remote and moves without warning:
+Flatpak build. The manifest pins `runtime-version: 51`, which is on Flathub, so
+no extra remote is needed — that runtime ships GTK 4.24, libadwaita 1.10,
+PyGObject 3.58 and Python 3.14, which is every version this app requires and the
+same GTK/libadwaita/PyGObject the gates run against in the `cartridges`
+distrobox (`fedora-toolbox:45`). Move the pin and the box together, one GNOME
+release at a time: Flathub keeps only the last couple of runtimes alive, and a
+box a release behind the runtime tests against libraries no user has. The app's
+own version follows the same number (`meson.build`, the metainfo `<release>`).
+It used to pin `master`, which needs the `gnome-nightly` remote and moves without
+warning:
 
 ```bash
 flatpak-builder --user --install --force-clean _flatpak flatpak/co.tduarte.Cartridges.Devel.json
