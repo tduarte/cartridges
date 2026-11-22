@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: Copyright 2025 Zoey Ahmed
 # SPDX-FileCopyrightText: Copyright 2025-2026 kramo
 # SPDX-FileCopyrightText: Copyright 2025 Jamie Gravendeel
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
 import json
 import logging
@@ -72,6 +73,19 @@ _SCANNED = (
 
 _BY_NAME = {prop.name: prop for prop in PROPERTIES}
 
+EDITABLE = tuple(prop.name for prop in PROPERTIES if prop.editable)
+
+# Which of `EDITABLE` the user changed on a game a launcher supplied, stored
+# next to the v2.x keys rather than in `PROPERTIES`, because it is not one of
+# them. Every stored file holds a `name`, edited or not -- v2.x wrote every
+# property on every save -- so the presence of a value says nothing about who
+# chose it, and treating each one as an edit would stop a launcher's rename
+# ever reaching a library that had once been saved. v2.13.1 reads past a key it
+# does not know but writes back only its own, so a game it saves loses this
+# list, and with it the edits: the scan's values win again, exactly as they
+# did for every edit before the list existed. Nothing is lost beyond that.
+_EDITED = "edited"
+
 # What `save()` stamps, and it is deliberately the *oldest* format this can
 # write rather than the newest it can read. v2.13.1 -- still installed alongside
 # this app for most people upgrading -- declares `SPEC_VERSION = 1.5` and drops
@@ -117,6 +131,21 @@ class Game(Gio.SimpleActionGroup):
     # cover in memory came from, and the next scan works that out again.
     cover_is_icon = GObject.Property(type=bool, default=False)
 
+    def __init__(self, **kwargs: Any):
+        super().__init__(**kwargs)
+
+        # What the game's launcher says each editable property is, captured by
+        # `Source._get_games` before the user's edits are laid over the scan.
+        # Empty for a game no launcher supplied -- a manually added one is the
+        # user's from the first keystroke, so there is nothing to edit it away
+        # from -- and `edit()` only records an edit when there is.
+        self.launcher: dict[str, str | None] = {}
+
+        # Which of them the user changed. Never a property whose value merely
+        # matches: `edit()` drops a name from here as soon as the value is put
+        # back the way the launcher has it.
+        self.edited: set[str] = set()
+
     @classmethod
     def from_data(cls, data: dict[str, Any]) -> Self:
         """Create a game from data. Useful for loading from JSON."""
@@ -143,18 +172,24 @@ class Game(Gio.SimpleActionGroup):
 
             setattr(game, prop.name, value)
 
+        # The values are already the edited ones -- they are what the file
+        # holds -- but the list still has to come along, or the first `save()`
+        # of a game built this way would write it out without one. `--launch`
+        # does exactly that, by recording when the game was played.
+        game.edited = _edited(data)
+
         return game
 
     def merge_stored(self, data: dict[str, Any]):
         """Apply the user-owned state in `data` to `self`.
 
-        Only that state -- when the game was added, whether it is hidden,
-        removed or blacklisted, when it was last played. The editable
-        properties are deliberately left alone: `name`, `developer` and
-        `executable` come from the scan, and letting a stored `name` win would
-        mean a game renamed in its launcher never updates here again. Manually
-        added games are unaffected, because `sources/imported.py` builds them
-        out of these same files to begin with.
+        That state is when the game was added, whether it is hidden, removed
+        or blacklisted, when it was last played -- and whichever of `name`,
+        `developer` and `executable` the user edited, as listed under
+        `_EDITED`. An editable property nobody edited is left as the scan has
+        it, so a game renamed in its launcher is renamed here too. Manually
+        added games never have the list, because `sources/imported.py` builds
+        them out of these same files to begin with.
 
         A field that is missing or the wrong type is skipped rather than
         rejecting the whole record: half the stored state is still better than
@@ -168,6 +203,41 @@ class Game(Gio.SimpleActionGroup):
 
             setattr(self, name, bool(value) if name in _FLAGS else value)
 
+        for name in _edited(data):
+            value = data.get(name)
+            if not isinstance(value, _BY_NAME[name].types):
+                continue
+
+            if isinstance(value, list):
+                try:
+                    value = _join_executable(cast(list[Any], value))
+                except TypeError:
+                    continue
+
+            setattr(self, name, value)
+            self.edited.add(name)
+
+    def edit(self, name: str, value: str):
+        """Set editable property `name` to `value`, as the user asked.
+
+        Recorded as an edit only for a game a launcher supplied, and only while
+        `value` differs from what that launcher says: typing the launcher's
+        value back is how an edit is undone, and the property then follows the
+        launcher again.
+        """
+        setattr(self, name, value)
+
+        if name not in self.launcher:
+            return
+
+        # A launcher that names no developer leaves the property unset, while
+        # the entry it was edited in can only ever say "". Those are the same
+        # answer, and an Apply that changed nothing must not pin anything.
+        if value == (self.launcher[name] or ""):
+            self.edited.discard(name)
+        else:
+            self.edited.add(name)
+
     def merge_scanned(self, game: "Game"):
         """Apply what a fresh scan says about `self`.
 
@@ -175,9 +245,16 @@ class Game(Gio.SimpleActionGroup):
         game the user is already looking at instead of replacing the object
         underneath them -- which would hand every widget holding it an action
         group that no longer belongs to anything.
+
+        A property the user edited keeps the edit. What the launcher now says
+        about it is still taken, so the edit is measured against the launcher's
+        current value rather than the one it had when the session started.
         """
+        self.launcher = dict(game.launcher)
+
         for name in _SCANNED:
-            setattr(self, name, game.get_property(name))
+            if name not in self.edited:
+                setattr(self, name, game.get_property(name))
 
     def play(self) -> "subprocess.Popen[bytes]":
         """Run the executable command in a shell.
@@ -212,7 +289,14 @@ class Game(Gio.SimpleActionGroup):
         either a user action that has already happened or a startup scan that
         has to carry on regardless.
         """
-        properties = {prop.name: getattr(self, prop.name) for prop in PROPERTIES}
+        properties: dict[str, Any] = {
+            prop.name: getattr(self, prop.name) for prop in PROPERTIES
+        }
+
+        # Only when there is something in it, so an unedited game's file is
+        # byte for byte what v2.x would have written.
+        if self.edited:
+            properties[_EDITED] = sorted(self.edited)
 
         try:
             GAMES_DIR.mkdir(parents=True, exist_ok=True)
@@ -223,6 +307,16 @@ class Game(Gio.SimpleActionGroup):
             return
 
         stored()[self.game_id] = properties
+
+
+def _edited(data: dict[str, Any]) -> set[str]:
+    """Get which editable properties `data` lists as edited."""
+    edited = data.get(_EDITED)
+
+    if not isinstance(edited, list):
+        return set()
+
+    return {name for name in cast(list[Any], edited) if name in EDITABLE}
 
 
 @cache

@@ -58,6 +58,7 @@ def _probe(app: Application):
         _check_library()
         _check_game_item()
         _check_cover_preview(window)
+        _check_restore_buttons(window)
         _check_progress_bar(window)
         _check_refresh_is_deferred(window)
         _check_preferences(app)
@@ -379,6 +380,51 @@ def _check_cover_preview(window: Window):
         if preview.paintable is not stored:
             msg = "cancelling an edit did not bring the stored cover back"
             raise RuntimeError(msg)
+
+
+def _check_restore_buttons(window: Window):
+    """Check each field offers the launcher's value back only when it differs.
+
+    Visibility is set from Python on `notify::text`, so this is also the check
+    that the three buttons and both newly declared entries exist in the
+    Blueprint -- a missing `Gtk.Template.Child` is `None` here, not an error.
+    """
+    details = window.details
+    game = Game(game_id="steam_620", source="steam", name="Portal 2", executable="true")
+    game.launcher = {"name": "portal-2", "developer": None, "executable": "true"}
+
+    details.game = game
+    details.edit()
+
+    shown = {
+        name: getattr(details, f"{name}_restore").props.visible
+        for name in ("name", "developer", "executable")
+    }
+    if shown != {"name": True, "developer": False, "executable": False}:
+        msg = f"restore buttons do not match the edited fields: {shown}"
+        raise RuntimeError(msg)
+
+    details.name_restore.emit("clicked")
+
+    if details.name_entry.props.text != "portal-2":
+        msg = "restoring the title did not put the launcher's back"
+        raise RuntimeError(msg)
+
+    if details.name_restore.props.visible:
+        msg = "the restore button stayed after there was nothing to restore"
+        raise RuntimeError(msg)
+
+    # A manually added game has no launcher to go back to.
+    details.game = _seeded()
+
+    if any(
+        getattr(details, f"{name}_restore").props.visible
+        for name in ("name", "developer", "executable")
+    ):
+        msg = "a manually added game offers to restore a launcher's value"
+        raise RuntimeError(msg)
+
+    details.editing = False
 
 
 def _seeded() -> Game:

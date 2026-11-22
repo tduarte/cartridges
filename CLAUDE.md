@@ -496,13 +496,34 @@ Sources are authoritative for **which games exist**; disk is authoritative for
 `added` the first time it sees one, and saves it. Adding a merge (Phase 4's cover
 override) is one line there, not a new layer.
 
-`Game.merge_stored()` applies only `added`, `hidden`, `removed`, `blacklisted`
-and `last_played`. The editable properties — `name`, `developer`, `executable` —
-are **deliberately not** re-applied over a scan, or a game renamed in its
-launcher would never update here again. They still round-trip for manually added
-games, because `sources/imported.py` builds those out of the same files. This is
-a narrowing vs. the old app: editing a *scanned* game's name changes it for that
-session only.
+`Game.merge_stored()` applies `added`, `hidden`, `removed`, `blacklisted` and
+`last_played` — and, of the editable properties (`name`, `developer`,
+`executable`), **only the ones listed in the file's `edited` key.** Every stored
+file holds a `name` whether or not anyone changed it, because v2.x wrote every
+property on every save, so a stored value says nothing about who chose it.
+Treating each one as an edit would stop a launcher's rename ever reaching a
+library that had been saved once; the list is what tells them apart.
+
+- `Source._get_games` copies the scan's own values into `Game.launcher` **before**
+  the merge lays the edits over them — the only moment they are still on the
+  game. `merge_scanned` refreshes `launcher` and skips edited properties, so a
+  re-scan keeps the edit and still learns what the launcher now says.
+- `Game.edit()` is the only way an edit is recorded, and it records one only
+  while the value differs from `launcher`. Typing the launcher's value back is
+  the undo, and the restore buttons on the details page do exactly that. Compare
+  with `launcher[name] or ""`: an unset developer and an empty entry are the
+  same answer, and without that an Apply that changed nothing pins it.
+- `save()` writes the key only when the list is non-empty, so an unedited game's
+  file is what v2.x would have written. `from_data()` reads it back, or the first
+  save of a game built from its file — `--launch`, `prune()` — drops it.
+- A source module declaring `USER_OWNED = True` (only `imported`) gets no
+  `launcher` dict, so its games never record an `edited` list: they are built
+  out of these same files, and every field of them is the user's already.
+
+v2.13.1 reads past the key but writes back only its own properties, so a game
+the old app saves loses the list and with it the edits — the scan's values win
+again, and nothing else is lost. Accepted: it needs both apps on one library and
+the game saved by the old one, and the result is what every edit did before.
 
 A removed imported game keeps its file, marked `removed`. That is what keeps its
 id allocated, so `imported.new()` cannot hand the same one to a different game;
@@ -740,9 +761,8 @@ Verified missing or unwired — check before assuming a feature works:
   those platforms.
 - `GameItem._reveal_buttons` needs a pointer, so the per-game options menu is
   unreachable by keyboard or gamepad.
-- A re-scan does not re-apply the editable properties (`name`, `developer`,
-  `executable`) from disk, by the same rule `merge_stored` follows — see
-  "Persistence". A scanned game renamed by hand still reverts on the next scan.
+- An edit to a scanned game is lost if v2.x saves that game afterwards: it
+  drops the `edited` key it does not know — see "Persistence".
 
 One thing the archived tracker lists that turned out **not** to apply here:
 

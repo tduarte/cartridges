@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: Copyright 2025-2026 kramo
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
 # pyright: reportConstantRedefinition=false
 
@@ -18,7 +19,7 @@ from gi.repository import Gio, GLib, GObject
 
 from cartridges import SETTINGS, cover, errors, games, sgdb
 from cartridges.errors import FriendlyError
-from cartridges.games import Game
+from cartridges.games import EDITABLE, Game
 
 _logger = logging.getLogger(__name__)
 
@@ -72,6 +73,11 @@ class _SourceModule(Protocol):
 # a source a location override in preferences, and `resolve()` is how the
 # module reads it back. `desktop`, which reads every applications directory at
 # once, has no single location and declares none.
+#
+# It may also declare `USER_OWNED = True`: its games are built out of the
+# user's own stored files rather than out of a launcher's, so there is no
+# launcher value for an edit to differ from, and nothing to restore one to.
+# `imported` is the one that does.
 
 
 class Source(GObject.Object, Gio.ListModel[Game]):
@@ -89,6 +95,7 @@ class Source(GObject.Object, Gio.ListModel[Game]):
         super().__init__()
 
         self.id, self.name, self._module = module.ID, module.NAME, module
+        self._user_owned: bool = getattr(module, "USER_OWNED", False)
 
         # Empty until a scan says otherwise: every way out of this method that
         # is not a completed scan leaves it that way.
@@ -237,6 +244,12 @@ class Source(GObject.Object, Gio.ListModel[Game]):
 
         for game in self._module.get_games():
             first_seen = game.game_id not in stored
+
+            # Before the merge lays the user's edits over it: this is the only
+            # moment the scan's own values are still on the game.
+            if not self._user_owned:
+                game.launcher = {name: game.get_property(name) for name in EDITABLE}
+
             game.merge_stored(stored.get(game.game_id, {}))
 
             # A source that knows when a game was installed keeps its own

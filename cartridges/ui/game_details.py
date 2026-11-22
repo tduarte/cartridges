@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: Copyright 2022-2026 kramo
 # SPDX-FileCopyrightText: Copyright 2025 Jamie Gravendeel
 # SPDX-FileCopyrightText: Copyright 2026 Zoey Ahmed
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
 
 import sys
@@ -15,7 +16,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 from cartridges import cover
 from cartridges.config import PREFIX
 from cartridges.gamepads import GamepadNavigable
-from cartridges.games import Game
+from cartridges.games import EDITABLE, Game
 
 from . import active_window, closures
 from .collections import CollectionActions, CollectionsBox
@@ -46,6 +47,11 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
 
     collections_box: CollectionsBox = Gtk.Template.Child()
     name_entry: Adw.EntryRow = Gtk.Template.Child()
+    developer_entry: Adw.EntryRow = Gtk.Template.Child()
+    executable_entry: Adw.EntryRow = Gtk.Template.Child()
+    name_restore: Gtk.Button = Gtk.Template.Child()
+    developer_restore: Gtk.Button = Gtk.Template.Child()
+    executable_restore: Gtk.Button = Gtk.Template.Child()
     cover_overlay: Gtk.Overlay = Gtk.Template.Child()
 
     game_actions: GameActions = Gtk.Template.Child()
@@ -97,6 +103,16 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
         # stored.
         self.connect("notify::editing", lambda *_: self.game_editable.reset())
 
+        # Driven from here rather than bound in Blueprint: an expression bind
+        # is not evaluated until something it watches notifies, so a button
+        # bound that way would sit at its default on open.
+        for name in EDITABLE:
+            self._entry(name).connect("notify::text", self._update_restore)
+            self._restore(name).connect("clicked", self._restore_clicked, name)
+        self.connect("notify::game", self._update_restore)
+        self.connect("notify::editing", self._update_restore)
+        self._update_restore()
+
         for name in "hidden", "removed":
             self.game_signals.connect_closure(
                 f"notify::{name}",
@@ -140,6 +156,28 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
         self.game_editable.apply()
         self.game = self.game_editable.game
         self.editing = False
+
+    def _entry(self, name: str) -> Adw.EntryRow:
+        return getattr(self, f"{name}_entry")
+
+    def _restore(self, name: str) -> Gtk.Button:
+        return getattr(self, f"{name}_restore")
+
+    def _update_restore(self, *_args):
+        # Shown for a field that differs from what the game's launcher says,
+        # whether the user changed it in an earlier session or just now. A
+        # manually added game has no launcher, so it never shows one.
+        launcher = cast(Game, self.game).launcher if self.game else {}
+
+        for name in EDITABLE:
+            differs = self._entry(name).props.text != (launcher.get(name) or "")
+            self._restore(name).props.visible = name in launcher and differs
+
+    def _restore_clicked(self, _button: Gtk.Button, name: str):
+        # Only the entry: like every other change on this page, it is stored by
+        # Apply, which sees the launcher's value and stops counting it an edit.
+        if self.game:
+            self._entry(name).props.text = cast(Game, self.game).launcher[name] or ""
 
     def _choose_cover(self):
         images = Gtk.FileFilter(name=_("Images"))
