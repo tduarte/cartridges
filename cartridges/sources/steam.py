@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: Copyright 2023 Geoffrey Coulaud
 # SPDX-FileCopyrightText: Copyright 2022-2026 kramo
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
 import itertools
 import logging
@@ -36,6 +37,16 @@ _RELEVANT_TYPES = "game", "demo", "mod"
 _CAPSULE_NAMES = "library_600x900.jpg", "library_capsule.jpg", "capsule_231x87.jpg"
 _CAPSULE_KEYS = ("library_assets_full", "library_capsule", "image"), ("small_capsule",)
 _APPINFO_MAGIC = b")DV\x07"
+# Steam splits appinfo into 256 shards, `appcache/appinfo/appinfo_XX.vdf`, each
+# with its own key table and an index in front of the records. After the magic:
+# universe, shard, shard count, entry count, index size, key count, key table
+# size, data size, then 8 bytes not needed here.
+_SHARDED_APPINFO_MAGIC = b"*DV\x07"
+_SHARD_HEADER = struct.Struct("<8I8x")
+# appid, offset into the data, size, then 68 bytes not needed here.
+_SHARD_ENTRY = struct.Struct("<3I68x")
+# Each record starts with the SHA-1 of its VDF.
+_SHARD_RECORD_PREFIX = 20
 _VDF_TYPES = {
     b"\x00": lambda fp, table: dict(_load_binary_vdf(fp, table)),
     b"\x01": lambda fp, _: _read_string(fp),
@@ -110,8 +121,7 @@ class _AppInfo(NamedTuple):
 def get_games() -> Generator[Game]:
     """Installed Steam games."""
     librarycache = _data_dir() / "appcache" / "librarycache"
-    with (_data_dir() / "appcache" / "appinfo.vdf").open("rb") as fp:
-        appinfo = defaultdict(_AppInfo, _parse_appinfo_vdf(fp))
+    appinfo = defaultdict(_AppInfo, _appinfo())
 
     appids = set()
     for manifest in _manifests():
@@ -172,9 +182,34 @@ def _manifests() -> Generator[Path]:
     )
 
 
+def _appinfo() -> dict[str, _AppInfo]:
+    # Appinfo only adds a type, a developer and a capsule to what the manifests
+    # already say, so a file Steam has moved or reformatted costs those and not
+    # the library: it has done both, and each time the source came back empty.
+    appcache = _data_dir() / "appcache"
+    paths = sorted((appcache / "appinfo").glob("appinfo_*.vdf")) or [
+        appcache / "appinfo.vdf"
+    ]
+
+    appinfo: dict[str, _AppInfo] = {}
+    for path in paths:
+        try:
+            with path.open("rb") as fp:
+                appinfo.update(_parse_appinfo_vdf(fp))
+        except (OSError, SyntaxError, struct.error, UnicodeDecodeError) as e:
+            _logger.warning("Cannot read %s: %s", path, e)
+
+    return appinfo
+
+
 def _parse_appinfo_vdf(fp: BinaryIO) -> Generator[tuple[str, _AppInfo]]:
-    if fp.read(4) != _APPINFO_MAGIC:
-        _logger.warning("Magic number mismatch, parsing appinfo.vdf will likely fail.")
+    magic = fp.read(4)
+    if magic == _SHARDED_APPINFO_MAGIC:
+        yield from _parse_sharded_appinfo_vdf(fp)
+        return
+
+    if magic != _APPINFO_MAGIC:
+        _logger.warning("Magic number mismatch, parsing appinfo will likely fail.")
 
     fp.seek(4, SEEK_CUR)
     table_offset = struct.unpack("q", fp.read(8))[0]
@@ -185,6 +220,24 @@ def _parse_appinfo_vdf(fp: BinaryIO) -> Generator[tuple[str, _AppInfo]]:
     fp.seek(offset)
     while appid := struct.unpack("<I", fp.read(4))[0]:
         fp.seek(64, SEEK_CUR)
+        yield str(appid), _AppInfo.from_vdf(fp, table)
+
+
+def _parse_sharded_appinfo_vdf(fp: BinaryIO) -> Generator[tuple[str, _AppInfo]]:
+    _, _, _, entries, index_size, key_count, table_size, _ = _SHARD_HEADER.unpack(
+        fp.read(_SHARD_HEADER.size)
+    )
+    index = fp.tell()
+    records = tuple(
+        _SHARD_ENTRY.unpack(fp.read(_SHARD_ENTRY.size)) for _ in range(entries)
+    )
+
+    fp.seek(index + index_size)
+    table = tuple(_read_string(fp) for _ in range(key_count))
+
+    data = index + index_size + table_size
+    for appid, offset, _ in records:
+        fp.seek(data + offset + _SHARD_RECORD_PREFIX)
         yield str(appid), _AppInfo.from_vdf(fp, table)
 
 
