@@ -252,6 +252,23 @@ warning:
 flatpak-builder --user --install --force-clean _flatpak flatpak/co.tduarte.Cartridges.Devel.json
 ```
 
+On this machine `flatpak-builder` is the `org.flatpak.Builder` Flatpak, not a
+host binary, and that changes the command in two ways. The GNOME 51 SDK is in the
+*user* installation, which the sandbox does not see unless `FLATPAK_USER_DIR`
+points at it. And **never let it `--install`**: it installs with the `flatpak`
+inside its own sandbox, which exports the launcher as `Exec=/app/bin/flatpak run
+…` — a path that exists only in there, so GNOME drops the app from the grid while
+`flatpak list` still shows it installed. Build into a repo, then install with the
+host's `flatpak`:
+
+```bash
+flatpak run --env=FLATPAK_USER_DIR=$HOME/.local/share/flatpak --command=flatpak-builder org.flatpak.Builder --user --force-clean --repo=_flatpak-repo _flatpak flatpak/co.tduarte.Cartridges.Devel.json
+```
+
+```bash
+flatpak --user install --reinstall -y ./_flatpak-repo co.tduarte.Cartridges.Devel
+```
+
 **The app cannot run from a source checkout.** `cartridges/__init__.py` loads its
 GResource bundles from `cartridges.resources`, a directory that only exists after
 `ninja install` writes the compiled `.gresource` files there. Always install
