@@ -14,7 +14,10 @@ dev = [
   "pillow",
   "pre-commit",
   "pygobject-stubs @ git+https://github.com/jamiethecat/pygobject-stubs.git",
-  "ruff",
+  # Pinned, and to the same version as `rev:` in .pre-commit-config.yaml. With
+  # `select = ["ALL"]` every Ruff release adds rules, so an unpinned one makes
+  # the venv and the hook disagree about a tree neither of them changed.
+  "ruff==0.17.6",
 ]
 
 [tool.pyright]

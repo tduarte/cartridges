@@ -16,6 +16,12 @@ import sys
 import traceback
 from typing import cast
 
+import gi
+
+# `cartridges/__init__.py` pins these too, but import sorting puts it after
+# `gi.repository`, and by then GI has already picked a version and warned.
+gi.require_versions({"Gtk": "4.0", "Adw": "1"})
+
 from gi.events import GLibEventLoopPolicy
 from gi.repository import Adw, Gio, GLib, Gtk
 from PIL import Image

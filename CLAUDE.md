@@ -95,12 +95,27 @@ Lint, format, and typecheck run through pre-commit (Ruff with `select = ["ALL"]`
 Pyright in `strict` mode, plus blueprint/meson/prettier/svgo formatters):
 
 ```bash
-pre-commit run --all-files
+.venv/bin/pre-commit run --all-files
+```
+
+None of those tools is on `PATH`, in the box or out of it: `pre-commit` and
+`ruff` live in `.venv/bin`, and Pyright is not installed anywhere but
+pre-commit's own node environment, so it can only be run through its hook.
+Ruff on its own, for a faster loop:
+
+```bash
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 
 ```bash
-ruff check . && ruff format --check . && pyright
+.venv/bin/pre-commit run pyright --all-files
 ```
+
+Ruff is pinned twice, to the same version — `pyproject.toml` for the venv and
+`rev:` in `.pre-commit-config.yaml` for the hook — and the two have to move
+together. With `select = ["ALL"]` a newer Ruff brings new rules, and with
+`format.preview` it reformats what an older one left alone, so two versions
+give two answers about the same tree.
 
 ### Verifying changes
 
@@ -227,7 +242,8 @@ picture from inside the app rather than with a screenshot tool:
 paintable = Gtk.WidgetPaintable(widget=window)
 snapshot = Gtk.Snapshot()
 paintable.snapshot(snapshot, width, height)
-window.get_native().get_renderer().render_texture(snapshot.to_node(), None).save_to_png(path)
+renderer = window.get_native().get_renderer()
+renderer.render_texture(snapshot.to_node(), None).save_to_png(path)
 ```
 
 **Broadway does not work for this, for two separate reasons.** It only allocates
