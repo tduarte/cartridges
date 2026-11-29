@@ -62,6 +62,7 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
     view_stack: Adw.ViewStack = Gtk.Template.Child()
     grid: Gtk.GridView = Gtk.Template.Child()
     main_menu_button: Gtk.MenuButton = Gtk.Template.Child()
+    sort_button: Gtk.MenuButton = Gtk.Template.Child()
     prompts: Adw.WrapBox = Gtk.Template.Child()
     details: GameDetails = Gtk.Template.Child()
 
@@ -185,6 +186,15 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
         # What the buttons do depends on where the focus is, and every change
         # of context a controller can make moves it: into a menu, into a
         # dialog, onto another page.
+        # Set only by a controller's own button for a menu, so that a menu
+        # reached by moving to its button and activating it closes as GTK
+        # would have it: back on that button.
+        self._menu_return: Gtk.Widget | None = None
+        for button in self.main_menu_button, self.sort_button:
+            button.connect(
+                "notify::active", lambda button, _: self._header_menu_toggled(button)
+            )
+
         self._prompts: tuple[_Prompt, ...] = ()
         for signal in "notify::gamepad-active", "notify::focus-widget":
             self.connect(signal, lambda *_: self._update_prompts())
@@ -248,25 +258,23 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
                 dialog.close()
             return
 
-        grid_visible = self.view_stack.props.visible_child_name == "grid"
-        if self.header_bar.get_focus_child():
-            focus_widget = self.grid if grid_visible else self.sidebar
-
+        # From the grid to the sidebar, and from anywhere else -- the sidebar,
+        # the search entry, a button in the header bar -- back to the grid.
         # If the grid is not visible (i.e.  no search results or imports)
         # the search bar is focused as a fallback.
+        grid_visible = self.view_stack.props.visible_child_name == "grid"
         focus_widget = (
             self.search_entry
             if not grid_visible
-            else (self.grid if self.sidebar.get_focus_child() else self.sidebar)
+            else (self.sidebar if self._get_focused_game() else self.grid)
         )
 
         focus_widget.grab_focus()
         self.props.focus_visible = True
 
-    def search_button_pressed(self):
-        """Focus search entry."""
-        if not self._busy():
-            self.search_entry.grab_focus()
+    def filter_button_pressed(self):
+        """Open the Sort & Filter menu, or close it again."""
+        self._toggle_header_menu(self.sort_button)
 
     def secondary_button_pressed(self):
         """Do what the cover of the focused game does not.
@@ -289,11 +297,40 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
 
     def menu_button_pressed(self):
         """Open the main menu, or close it again."""
+        self._toggle_header_menu(self.main_menu_button)
+
+    def _toggle_header_menu(self, button: Gtk.MenuButton):
         if self.can_close_popover() or self.props.visible_dialog:
             return
 
-        gamepads.toggle_menu(self.main_menu_button)
+        # Where to put the focus back. A menu a button opened from the grid
+        # should leave the grid as it found it; left alone, GTK hands the
+        # focus to the menu's own button, up in the header bar, and the next
+        # direction starts from there.
+        self._menu_return = self.props.focus_widget
+        gamepads.toggle_menu(button)
         self.props.focus_visible = True
+
+    def _header_menu_toggled(self, button: Gtk.MenuButton):
+        if button.props.active or not (target := self._menu_return):
+            return
+
+        # Once GTK has finished closing it: the popover gives the focus to
+        # its button on the way out, after this, and would undo it.
+        self._menu_return = None
+        GLib.idle_add(self._return_menu_focus, button, target)
+
+    def _return_menu_focus(self, button: Gtk.MenuButton, target: Gtk.Widget) -> bool:
+        # Not when the focus has gone somewhere of its own accord: an entry
+        # in the menu can open a dialog or another page.
+        focus_widget = self.props.focus_widget
+        if not focus_widget or focus_widget.is_ancestor(button):
+            if target.get_mapped():
+                target.grab_focus()
+            else:
+                self._focus_content()
+
+        return GLib.SOURCE_REMOVE
 
     def switch_button_pressed(self, step: int):
         """Show the previous or the next source or collection in the sidebar."""
@@ -361,7 +398,7 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
             return (select, (("B",), back))
 
         common = (
-            (("Y",), _("Search")),
+            (("Y",), _("Sort & Filter")),
             (("LB", "RB"), _("Switch")),
             (("Select",), _("Main Menu")),
         )

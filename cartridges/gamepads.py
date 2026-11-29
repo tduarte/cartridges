@@ -77,7 +77,7 @@ class GamepadNavigable:
     def return_button_pressed(self):
         """Trigger action when right-most button is pressed (B on XBox Controllers)."""
 
-    def search_button_pressed(self):
+    def filter_button_pressed(self):
         """Trigger action when top button is pressed (Y on XBox Controllers)."""
 
     def secondary_button_pressed(self):
@@ -163,7 +163,7 @@ class Gamepad(GObject.Object):
             case 305:  # B / A / Cross
                 navigable.return_button_pressed()
             case 307:  # Y / X / Triangle
-                navigable.search_button_pressed()
+                navigable.filter_button_pressed()
             case 308:  # X / Y / Square
                 navigable.secondary_button_pressed()
             case 310:  # Left Shoulder Button

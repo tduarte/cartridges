@@ -807,7 +807,7 @@ codebase. `Gamepad.press()` is the one way in, for a real button and for
 | --- | --- | --- |
 | A / 304 | `activate_button_pressed()` | what clicking the cover does |
 | B / 305 | `return_button_pressed()` | close what is open, else back |
-| Y / 307 | `search_button_pressed()` | the search entry |
+| Y / 307 | `filter_button_pressed()` | the Sort & Filter menu |
 | X / 308 | `secondary_button_pressed()` | what the cover does *not* do |
 | LB, RB / 310, 311 | `switch_button_pressed(step)` | previous / next sidebar place |
 | Back / 314 | `menu_button_pressed()` | the main menu |
@@ -828,6 +828,13 @@ load-bearing, and `tests/gamepad_window.py` fails without any one of them:
   is left without it — on a real, active window too — so every direction walks
   the grid behind an open menu. `gamepads.activate()` routes a menu button
   through it, so the same holds for the main menu and the sort menu.
+- **A menu opened by its own button puts the focus back where it found it.**
+  Back and Y open the two menus in the header bar from wherever the focus is,
+  and left alone GTK hands it to the menu's button when the menu closes -- up
+  in the header bar, where the next direction starts from. `Window` remembers
+  the widget in `_menu_return` and restores it, unless the focus has already
+  gone somewhere of its own accord: an entry can open a dialog. A menu reached
+  by moving to its button and activating it is left to close as GTK has it.
 - **`move_focus()` asks `Window.move_popover_focus()` first.** `child_focus()`
   on the page happens to move through an open menu too, but it cannot wrap, and
   the "up from the first row goes to the search entry" rule fires from inside

@@ -35,7 +35,7 @@ gi.require_versions({"Gtk": "4.0", "Adw": "1"})
 from gi.events import GLibEventLoopPolicy
 from gi.repository import Adw, Gio, GLib, Gtk
 
-from cartridges import collections
+from cartridges import STATE_SETTINGS, collections
 from cartridges.application import Application
 from cartridges.collections import Collection
 from cartridges.config import APP_ID
@@ -47,7 +47,7 @@ from cartridges.ui.preferences import Preferences
 from cartridges.ui.window import Window
 
 # What evdev calls the buttons, as `Gamepad.press` reads them.
-ACTIVATE, RETURN, SECONDARY = 304, 305, 308
+ACTIVATE, RETURN, FILTER, SECONDARY = 304, 305, 307, 308
 LEFT_SHOULDER, RIGHT_SHOULDER = 310, 311
 MENU, OPTIONS = 314, 315
 UP, DOWN, RIGHT = 544, 545, 547
@@ -74,6 +74,7 @@ class _Probe:
         self.item: GameItem | None = None
         self.before: Gtk.Widget | None = None
         self.selected = 0
+        self.sort = ""
         self.switch: Adw.SwitchRow | None = None
         self.was_active = False
         self.group: Gtk.Widget | None = None
@@ -223,6 +224,43 @@ class _Probe:
                 self._in_main_menu,
             ),
             (
+                "closing it puts the focus back on the game, not in the header bar",
+                (RETURN,),
+                lambda: (
+                    not self.window.main_menu_button.props.active
+                    and self._focused_item() is self.item
+                ),
+            ),
+            (
+                "the filter button opens Sort & Filter and the focus goes into it",
+                (FILTER,),
+                lambda: self._in(self.window.sort_button),
+            ),
+            (
+                "picking an order there sorts, closes it, and returns to the grid",
+                (self._remember_sort, DOWN, ACTIVATE),
+                lambda: (
+                    STATE_SETTINGS.get_string("sort-mode") != self.sort
+                    and not self.window.sort_button.props.active
+                    and bool(self._focused_item())
+                ),
+            ),
+            (
+                "up from the first row is the search entry",
+                (UP,),
+                self._in_search,
+            ),
+            (
+                "and the return button goes from there to the grid, not the sidebar",
+                (RETURN,),
+                lambda: bool(self._focused_item()),
+            ),
+            (
+                "the view button opens the main menu again",
+                (MENU,),
+                self._in_main_menu,
+            ),
+            (
                 "a direction moves through it",
                 (DOWN,),
                 lambda: self._in_main_menu() and self._focus() is not self.before,
@@ -336,6 +374,9 @@ class _Probe:
 
     def _remember_place(self):
         self.selected = self.window.sidebar.props.selected
+
+    def _remember_sort(self):
+        self.sort = STATE_SETTINGS.get_string("sort-mode")
 
     def _remember_group(self):
         self.group = self._group()
