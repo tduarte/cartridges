@@ -14,7 +14,7 @@ Run it through `tests/smoke.sh`, which supplies the isolated environment.
 
 import sys
 import traceback
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import gi
 
@@ -23,7 +23,7 @@ import gi
 gi.require_versions({"Gtk": "4.0", "Adw": "1"})
 
 from gi.events import GLibEventLoopPolicy
-from gi.repository import Adw, Gio, GLib, Gtk
+from gi.repository import Adw, Gio, GLib, GObject, Gtk
 from PIL import Image
 
 from cartridges import SETTINGS, cover, sources
@@ -37,6 +37,9 @@ from cartridges.ui.game_item import GameItem
 from cartridges.ui.preferences import Preferences
 from cartridges.ui.sources import SourceSidebarItem
 from cartridges.ui.window import Window
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 # The game `tests/smoke.sh` seeds before running this.
 SEEDED = "imported_0"
@@ -61,6 +64,7 @@ def _probe(app: Application):
         _check_restore_buttons(window)
         _check_progress_bar(window)
         _check_refresh_is_deferred(window)
+        _check_watched_filters(window)
         _check_preferences(app)
         window.destroy()
     except Exception as error:  # noqa: BLE001
@@ -308,10 +312,8 @@ def _check_refresh_is_deferred(window: Window):
     Both ways in arrive from inside a GTK dispatch -- the menu item and Ctrl+R
     from a gesture, `auto-import` from the `notify::is-active` GTK emits while
     it is still delivering a focus change -- and a scan reaches the whole model
-    chain down to the grid. Re-entering that from inside an emission segfaults
-    rather than raising, so nothing downstream of it survives to be asserted
-    on. What is checkable is the deferral itself, and only here: the action
-    needs a real window.
+    chain down to the grid, so it waits for idle. Checkable only here: the
+    action needs a real window.
     """
     scans: list[bool] = []
     original = games.refresh
@@ -338,6 +340,43 @@ def _check_refresh_is_deferred(window: Window):
             raise RuntimeError(msg)
     finally:
         games.refresh = original
+
+
+def _check_watched_filters(window: Window):
+    """Check nothing GTK cannot watch sits in a multi filter of watched items.
+
+    `Gtk.MultiFilter` stops watching an item one child at a time, and gives up
+    at the first child that had no watch -- which is any filter with no
+    `expression` property, such as one written here. The children after it
+    stay connected to the item with a pointer to memory that has just been
+    freed, and the next time the property they watch changes, the app
+    segfaults inside GTK with no Python frame anywhere near. Which child comes
+    first is a hash table's business, so it happens in some runs and not in
+    others, and only once a game has left a model and then been renamed.
+
+    So the shape is what is checked: nothing else about this is repeatable.
+    """
+    model = cast("GObject.Object | None", window.grid.props.model)
+
+    while model:
+        if isinstance(model, Gtk.FilterListModel) and model.props.watch_items:
+            top = model.props.filter
+            pending: list[Gtk.Filter | None] = [top]
+
+            while pending:
+                if not (filter_ := pending.pop()):
+                    continue
+
+                if isinstance(filter_, Gtk.MultiFilter):
+                    pending += cast("Iterable[Gtk.Filter]", filter_)
+                elif filter_ is not top and not hasattr(filter_.props, "expression"):
+                    msg = f"{type(filter_).__name__} is in a watched multi filter"
+                    raise RuntimeError(msg)
+
+        model = cast(
+            "GObject.Object | None",
+            model.get_property("model") if hasattr(model.props, "model") else None,
+        )
 
 
 def _check_cover_preview(window: Window):

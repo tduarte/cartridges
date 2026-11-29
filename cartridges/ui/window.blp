@@ -310,33 +310,42 @@ template $Window: Adw.ApplicationWindow {
                           activate => $_activate_game();
 
                           model: NoSelection {
+                            // Two models, because the collection filter must
+                            // not sit in a multi filter whose items are
+                            // watched: it has no expression for GTK to watch,
+                            // and a multi filter that stops watching an item
+                            // gives up at the first child with no watch,
+                            // leaving the rest connected to memory it then
+                            // frees. The next rename of that game crashes.
                             model: FilterListModel {
-                              watch-items: true;
-
-                              filter: EveryFilter {
-                                $CollectionFilter {
-                                  collection: bind template.collection;
-                                }
-
-                                AnyFilter {
-                                  StringFilter {
-                                    expression: expr item as <$Game>.name;
-                                    search: bind template.search-text;
-                                  }
-
-                                  StringFilter {
-                                    expression: expr item as <$Game>.developer;
-                                    search: bind template.search-text;
-                                  }
-                                }
-
-                                BoolFilter {
-                                  expression: expr item as <$Game>.hidden;
-                                  invert: bind template.show-hidden inverted;
-                                }
+                              filter: $CollectionFilter {
+                                collection: bind template.collection;
                               };
 
-                              model: bind template.model;
+                              model: FilterListModel {
+                                watch-items: true;
+
+                                filter: EveryFilter {
+                                  AnyFilter {
+                                    StringFilter {
+                                      expression: expr item as <$Game>.name;
+                                      search: bind template.search-text;
+                                    }
+
+                                    StringFilter {
+                                      expression: expr item as <$Game>.developer;
+                                      search: bind template.search-text;
+                                    }
+                                  }
+
+                                  BoolFilter {
+                                    expression: expr item as <$Game>.hidden;
+                                    invert: bind template.show-hidden inverted;
+                                  }
+                                };
+
+                                model: bind template.model;
+                              };
                             };
                           };
 
