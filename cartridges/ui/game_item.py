@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: Copyright 2025 kramo
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
 from typing import Any
 
 from gi.repository import Gio, GObject, Gtk
 
-from cartridges import SETTINGS
+from cartridges import SETTINGS, gamepads
 from cartridges.config import PREFIX
 from cartridges.games import Game
 
@@ -61,9 +62,41 @@ class GameItem(Gtk.Box):
             widget.props.can_focus = widget.props.can_target = reveal
             (widget.remove_css_class if reveal else widget.add_css_class)("hidden")
 
+    def toggle_options(self):
+        """Open the options menu and put the focus in it, or close it again.
+
+        For input that has no pointer to hover with. The button itself stays
+        out of the focus chain -- `_reveal_buttons` only lets it in while the
+        pointer is over the item -- so this is the one way a controller or a
+        keyboard gets to the menu, and the menu being open is what reveals the
+        button.
+        """
+        gamepads.toggle_menu(self.options)
+
+    def _return_focus(self):
+        # Closing the menu can leave the focus on the button that opened it,
+        # which `_reveal_buttons` is about to hide and take out of the focus
+        # chain -- or on nothing at all. Either way the next direction pressed
+        # has nowhere to start from, so hand the focus back to the grid's own
+        # child. Not when it has already gone somewhere else: "Edit" closes
+        # this menu on its way to another page.
+        if not (root := self.props.root) or not (row := self.props.parent):
+            return
+
+        # `get_focus()`, not `props`: `focus-widget` belongs to `Gtk.Window`,
+        # and a root is only promised to be a `Gtk.Root`.
+        focus = root.get_focus()
+        if not focus or focus.is_ancestor(self):
+            row.grab_focus()
+
     @Gtk.Template.Callback()
     def _setup_collections(self, button: Gtk.MenuButton, *_args):
         if button.props.active:
             self.collections_box.build()
-        else:
-            self.collections_box.finish()
+            return
+
+        # Before the box is emptied, not after. `finish()` removes the buttons,
+        # and when the focus was on one of them GTK moves it to the next thing
+        # in tab order -- which is the game after this one.
+        self._return_focus()
+        self.collections_box.finish()

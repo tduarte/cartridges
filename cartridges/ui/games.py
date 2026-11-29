@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: Copyright 2025 Zoey Ahmed
 # SPDX-FileCopyrightText: Copyright 2025 kramo
 # SPDX-FileCopyrightText: Copyright 2025 Jamie Gravendeel
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
 import locale
 import logging
@@ -12,7 +13,7 @@ from typing import TYPE_CHECKING, Any, cast
 from gi.repository import Gdk, Gio, GLib, GObject, Gtk
 
 from cartridges import SETTINGS, STATE_SETTINGS, cover, sources
-from cartridges.games import Game
+from cartridges.games import EDITABLE, Game
 from cartridges.sources import imported
 
 from . import active_window, closures
@@ -159,11 +160,13 @@ class GameEditable(GObject.Object):
             sources.get(imported.ID).append(self.game)
 
         game = cast(Game, self.game)
-        game.executable = self.executable
-        if game.name != self.name:
-            game.name = self.name
+        renamed = game.name != self.name
+
+        for name in EDITABLE:
+            game.edit(name, self.get_property(name))
+
+        if renamed:
             sorter.changed(Gtk.SorterChange.DIFFERENT)
-        game.developer = self.developer
 
         if staged:
             _apply_cover(game, image)

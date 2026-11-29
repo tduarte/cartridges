@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: Copyright 2025 Zoey Ahmed
 # SPDX-FileCopyrightText: Copyright 2022-2026 kramo
 # SPDX-FileCopyrightText: Copyright 2025 Jamie Gravendeel
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
 import math
 import sys
@@ -12,7 +13,7 @@ from typing import Any, cast
 
 from gi.repository import Adw, Gio, GLib, GObject, Gtk
 
-from cartridges import SETTINGS, STATE_SETTINGS, cover, errors
+from cartridges import SETTINGS, STATE_SETTINGS, cover, errors, gamepads
 from cartridges.collections import Collection
 from cartridges.config import PREFIX, PROFILE
 from cartridges.errors import FriendlyError
@@ -26,10 +27,6 @@ from .game_item import GameItem
 from .games import GameActions
 from .sources import SourceSidebarItem
 
-if sys.platform.startswith("linux"):
-    from cartridges import gamepads
-    from cartridges.gamepads import Gamepad
-
 GObject.type_ensure(GObject.SignalGroup)
 
 # How long an automatic refresh waits before it is willing to run again.
@@ -39,6 +36,10 @@ GObject.type_ensure(GObject.SignalGroup)
 _REFRESH_INTERVAL = 30
 
 type _UndoFunc = Callable[[], Any]
+
+# The buttons a prompt names, by what an Xbox controller prints on them, and
+# what pressing one does.
+type _Prompt = tuple[tuple[str, ...], str]
 
 
 @Gtk.Template(resource_path=f"{PREFIX}/window.ui")
@@ -60,6 +61,9 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
     toast_overlay: Adw.ToastOverlay = Gtk.Template.Child()
     view_stack: Adw.ViewStack = Gtk.Template.Child()
     grid: Gtk.GridView = Gtk.Template.Child()
+    main_menu_button: Gtk.MenuButton = Gtk.Template.Child()
+    sort_button: Gtk.MenuButton = Gtk.Template.Child()
+    prompts: Adw.WrapBox = Gtk.Template.Child()
     details: GameDetails = Gtk.Template.Child()
 
     game_actions: GameActions = Gtk.Template.Child()
@@ -77,6 +81,11 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
     show_hidden = GObject.Property(type=bool, default=False)
 
     settings = GObject.Property(type=Gtk.Settings)
+
+    # Whether a controller is what the window was last worked with. Set by
+    # `Gamepad` on every press it acts on, and cleared here by a key or the
+    # pointer, so the prompts come and go with the thing they are about.
+    gamepad_active = GObject.Property(type=bool, default=False)
 
     _selected_sidebar_item = 0
 
@@ -116,6 +125,7 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
             ("search", lambda *_: self.search_entry.grab_focus()),
             ("undo", lambda *_: self._undo()),
             ("refresh", lambda *_: self._schedule_refresh(quiet=False)),
+            ("game-options", lambda *_: self._toggle_game_options()),
         ))
 
         # `sources.load()` runs once, in `do_startup`, so a game installed
@@ -162,8 +172,50 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
                 source, self.progress_bar, target, GObject.BindingFlags.SYNC_CREATE
             )
 
+        # In the capture phase, so that a key an entry consumes still counts.
+        keys = Gtk.EventControllerKey(propagation_phase=Gtk.PropagationPhase.CAPTURE)
+        keys.connect("key-pressed", lambda *_: self._gamepad_idle())
+        self.add_controller(keys)
+
+        pointer = Gtk.EventControllerMotion(
+            propagation_phase=Gtk.PropagationPhase.CAPTURE
+        )
+        pointer.connect("motion", lambda *_: self._gamepad_idle())
+        self.add_controller(pointer)
+
+        # What the buttons do depends on where the focus is, and every change
+        # of context a controller can make moves it: into a menu, into a
+        # dialog, onto another page.
+        # Set only by a controller's own button for a menu, so that a menu
+        # reached by moving to its button and activating it closes as GTK
+        # would have it: back on that button.
+        self._menu_return: Gtk.Widget | None = None
+        for button in self.main_menu_button, self.sort_button:
+            button.connect(
+                "notify::active", lambda button, _: self._header_menu_toggled(button)
+            )
+
+        self._prompts: tuple[_Prompt, ...] = ()
+        for signal in "notify::gamepad-active", "notify::focus-widget":
+            self.connect(signal, lambda *_: self._update_prompts())
+
     def move_focus(self, direction: Gtk.DirectionType):
         """Move focus in main page."""
+        if self.move_popover_focus(direction):
+            return
+
+        # The dialog and nothing behind it: every rule below is about the
+        # page, and would send the focus there from under an open dialog.
+        if dialog := self.props.visible_dialog:
+            self._move_dialog_focus(dialog, direction)
+            return
+
+        # Nowhere to move from: closing a dialog or emptying the grid can
+        # leave the focus on nothing, and then no direction leads anywhere.
+        if not self.props.focus_widget:
+            self._focus_content()
+            return
+
         # Override GTK's child focus by going up to the search bar,
         # instead of doing nothing when going up on the first row of games.
         if direction == Gtk.DirectionType.UP and (game := self._get_focused_game()):
@@ -192,44 +244,241 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
 
     def activate_button_pressed(self):
         """Activate currently focused widget in the main page."""
-        if not (focus_widget := self.props.focus_widget):
-            return
-
-        focus_widget.activate()
+        if focus_widget := self.props.focus_widget:
+            gamepads.activate(focus_widget)
 
     def return_button_pressed(self):
         """Return to last used widget in main page."""
         if self.can_close_popover():
             return
 
-        grid_visible = self.view_stack.props.visible_child_name == "grid"
-        if self.header_bar.get_focus_child():
-            focus_widget = self.grid if grid_visible else self.sidebar
+        if dialog := self.props.visible_dialog:
+            # One page back first, where the dialog has pages of its own.
+            if not (isinstance(dialog, Adw.PreferencesDialog) and dialog.pop_subpage()):
+                dialog.close()
+            return
 
+        # From the grid to the sidebar, and from anywhere else -- the sidebar,
+        # the search entry, a button in the header bar -- back to the grid.
         # If the grid is not visible (i.e.  no search results or imports)
         # the search bar is focused as a fallback.
+        grid_visible = self.view_stack.props.visible_child_name == "grid"
         focus_widget = (
             self.search_entry
             if not grid_visible
-            else (self.grid if self.sidebar.get_focus_child() else self.sidebar)
+            else (self.sidebar if self._get_focused_game() else self.grid)
         )
 
         focus_widget.grab_focus()
         self.props.focus_visible = True
 
-    def search_button_pressed(self):
-        """Focus search entry."""
-        self.search_entry.grab_focus()
+    def filter_button_pressed(self):
+        """Open the Sort & Filter menu, or close it again."""
+        self._toggle_header_menu(self.sort_button)
+
+    def secondary_button_pressed(self):
+        """Do what the cover of the focused game does not.
+
+        The button on the cover, for input that cannot hover to reveal it:
+        whichever of playing the game and showing its details the activate
+        button is not doing.
+        """
+        if self._busy() or not (item := self._get_focused_item()) or not item.game:
+            return
+
+        if SETTINGS.get_boolean("cover-launches-game"):
+            games.details(item.game)
+        else:
+            games.play(item.game)
+
+    def options_button_pressed(self):
+        """Open the options menu of the focused game, or close it again."""
+        self._toggle_game_options()
+
+    def menu_button_pressed(self):
+        """Open the main menu, or close it again."""
+        self._toggle_header_menu(self.main_menu_button)
+
+    def _toggle_header_menu(self, button: Gtk.MenuButton):
+        if self.can_close_popover() or self.props.visible_dialog:
+            return
+
+        # Where to put the focus back. A menu a button opened from the grid
+        # should leave the grid as it found it; left alone, GTK hands the
+        # focus to the menu's own button, up in the header bar, and the next
+        # direction starts from there.
+        self._menu_return = self.props.focus_widget
+        gamepads.toggle_menu(button)
+        self.props.focus_visible = True
+
+    def _header_menu_toggled(self, button: Gtk.MenuButton):
+        if button.props.active or not (target := self._menu_return):
+            return
+
+        # Once GTK has finished closing it: the popover gives the focus to
+        # its button on the way out, after this, and would undo it.
+        self._menu_return = None
+        GLib.idle_add(self._return_menu_focus, button, target)
+
+    def _return_menu_focus(self, button: Gtk.MenuButton, target: Gtk.Widget) -> bool:
+        # Not when the focus has gone somewhere of its own accord: an entry
+        # in the menu can open a dialog or another page.
+        focus_widget = self.props.focus_widget
+        if not focus_widget or focus_widget.is_ancestor(button):
+            if target.get_mapped():
+                target.grab_focus()
+            else:
+                self._focus_content()
+
+        return GLib.SOURCE_REMOVE
+
+    def switch_button_pressed(self, step: int):
+        """Show the previous or the next source or collection in the sidebar."""
+        if self._busy():
+            return
+
+        count = cast(Gio.ListModel, self.sidebar.props.items).get_n_items()
+        index = self.sidebar.props.selected
+
+        for _item in range(count):
+            index = (index + step) % count
+            item = self.sidebar.get_item(index)
+
+            # "New Collection" is in the sidebar's model but is a button, not
+            # somewhere to be.
+            if (
+                item
+                and item is not self.new_collection_item
+                and item.props.visible
+                and item.props.enabled
+            ):
+                break
+        else:
+            return
+
+        self.sidebar.props.selected = index
+        self._navigate(self.sidebar, index)
+        self._focus_content()
+
+    def _gamepad_idle(self) -> bool:
+        self.gamepad_active = False
+
+        # Seen, not handled: the key still goes wherever it was going.
+        return False
+
+    def _update_prompts(self):
+        if not self.gamepad_active or (prompts := self._get_prompts()) == self._prompts:
+            return
+
+        self._prompts = prompts
+        self.prompts.remove_all()
+
+        for buttons, action in prompts:
+            prompt = Gtk.Box(spacing=6)
+
+            for button in buttons:
+                label = Gtk.Label(label=button)
+                label.add_css_class("pad-button")
+                prompt.append(label)
+
+            label = Gtk.Label(label=action)
+            label.add_css_class("dimmed")
+            prompt.append(label)
+
+            self.prompts.append(prompt)
+
+    def _get_prompts(self) -> tuple[_Prompt, ...]:
+        select = (("A",), _("Select"))
+
+        if self._busy():
+            return (select, (("B",), _("Close")))
+
+        if self.navigation_view.props.visible_page is self.details:
+            back = _("Cancel") if self.details.editing else _("Back")
+            return (select, (("B",), back))
+
+        common = (
+            (("Y",), _("Sort & Filter")),
+            (("LB", "RB"), _("Switch")),
+            (("Select",), _("Main Menu")),
+        )
+
+        if not self._get_focused_item():
+            return (select, (("B",), _("Back")), *common)
+
+        # The same swap `_activate_game` and `secondary_button_pressed` make.
+        cover, other = _("Details"), _("Play")
+        if SETTINGS.get_boolean("cover-launches-game"):
+            cover, other = other, cover
+
+        return (
+            (("A",), cover),
+            (("X",), other),
+            (("Start",), _("Options")),
+            *common,
+        )
+
+    def _busy(self) -> bool:
+        # Something is open over the page, and has the buttons until it closes.
+        focus_widget = self.props.focus_widget
+        return bool(
+            self.props.visible_dialog
+            or (focus_widget and focus_widget.get_ancestor(Gtk.Popover))
+        )
+
+    def _focus_content(self):
+        grid_visible = self.view_stack.props.visible_child_name == "grid"
+        (self.grid if grid_visible else self.search_entry).grab_focus()
+        self.props.focus_visible = True
+
+    def _toggle_game_options(self):
+        if self.can_close_popover() or self.props.visible_dialog:
+            return
+
+        if item := self._get_focused_item():
+            item.toggle_options()
+            self.props.focus_visible = True
+
+    def _move_dialog_focus(self, dialog: Adw.Dialog, direction: Gtk.DirectionType):
+        # Into it first, should the focus have been left behind it.
+        focus_widget = self.props.focus_widget
+        inside = focus_widget and focus_widget.is_ancestor(dialog)
+
+        if dialog.child_focus(direction if inside else Gtk.DirectionType.TAB_FORWARD):
+            self.props.focus_visible = True
+
+    def move_popover_focus(self, direction: Gtk.DirectionType) -> bool:
+        """If a popover is open, move focus inside it rather than behind it.
+
+        Used by controller navigation. `child_focus()` on the page would walk
+        the widgets underneath the popover: the menu stays open while the
+        focus leaves it, and from then on nothing the controller does reaches
+        the menu at all.
+        """
+        if not (
+            (focus_widget := self.props.focus_widget)
+            and (popover := focus_widget.get_ancestor(Gtk.Popover))
+        ):
+            return False
+
+        # Whether or not it moved. At an edge the answer is to stay put, not to
+        # fall through to the page: a menu handles its own wrapping, and
+        # anything else has nowhere further to go.
+        if popover.child_focus(direction):
+            self.props.focus_visible = True
+
+        return True
 
     def can_close_popover(self) -> bool:
-        """If a pop-over menu is open, attempt to close it.
+        """If a popover is open, attempt to close it.
 
-        Used by controller navigation to exit popovers.
+        Used by controller navigation to exit popovers. Any popover, not only
+        a menu: the list a combo row drops down is one too.
         """
         if (focus_widget := self.props.focus_widget) and (
-            popover_menu := focus_widget.get_ancestor(Gtk.PopoverMenu)
+            popover := focus_widget.get_ancestor(Gtk.Popover)
         ):
-            popover_menu.popdown()
+            popover.popdown()
             return True
         return False
 
@@ -252,10 +501,9 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
         # GTK emits while it is still delivering a focus change. A scan
         # reaches the whole model chain -- every property it merges onto a
         # `Game` notifies through the flatten, the `watch-items` filter and
-        # the sort model, down to the grid -- and re-entering that from
-        # inside an emission does not raise. It segfaults inside GTK, with
-        # no Python frame to name and nothing in the log. So the scan waits
-        # for idle, which is after GTK has laid out and drawn.
+        # the sort model, down to the grid. So the scan waits for idle, which
+        # is after GTK has finished what it was in the middle of, and laid
+        # out and drawn.
         #
         # Dropped rather than queued when one is already waiting: the second
         # scan would find whatever the first had just found, and report
@@ -322,12 +570,15 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
             return focused_game
         return None
 
-    def _get_current_game_position(self) -> int:
+    def _get_focused_item(self) -> GameItem | None:
         if (game_widget := self._get_focused_game()) and isinstance(
             item := game_widget.get_first_child(), GameItem
         ):
-            return item.position
-        return 0
+            return item
+        return None
+
+    def _get_current_game_position(self) -> int:
+        return item.position if (item := self._get_focused_item()) else 0
 
     def _collection_removed(self):
         self.collection = None
@@ -380,9 +631,8 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
 
     @Gtk.Template.Callback()
     def _setup_gamepad_monitor(self, *_args):
-        if sys.platform.startswith("linux"):
-            Gamepad.window = self  # pyright: ignore[reportPossiblyUnboundVariable]
-            gamepads.setup_monitor()  # pyright: ignore[reportPossiblyUnboundVariable]
+        gamepads.Gamepad.window = self
+        gamepads.setup_monitor()
 
     @Gtk.Template.Callback()
     def _activate_game(self, grid: Gtk.GridView, position: int):

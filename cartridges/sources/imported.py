@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: Copyright 2025-2026 kramo
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
 import itertools
 import json
@@ -13,6 +14,9 @@ from cartridges import sources
 from cartridges.games import GAMES_DIR, Game
 
 ID, NAME = "imported", _("Added")
+
+# Every property of a manually added game is the user's to begin with.
+USER_OWNED = True
 
 
 def get_games() -> Generator[Game]:

@@ -14,10 +14,16 @@ Run it through `tests/smoke.sh`, which supplies the isolated environment.
 
 import sys
 import traceback
-from typing import cast
+from typing import TYPE_CHECKING, cast
+
+import gi
+
+# `cartridges/__init__.py` pins these too, but import sorting puts it after
+# `gi.repository`, and by then GI has already picked a version and warned.
+gi.require_versions({"Gtk": "4.0", "Adw": "1"})
 
 from gi.events import GLibEventLoopPolicy
-from gi.repository import Adw, Gio, GLib, Gtk
+from gi.repository import Adw, Gio, GLib, GObject, Gtk
 from PIL import Image
 
 from cartridges import SETTINGS, cover, sources
@@ -31,6 +37,9 @@ from cartridges.ui.game_item import GameItem
 from cartridges.ui.preferences import Preferences
 from cartridges.ui.sources import SourceSidebarItem
 from cartridges.ui.window import Window
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 # The game `tests/smoke.sh` seeds before running this.
 SEEDED = "imported_0"
@@ -52,8 +61,10 @@ def _probe(app: Application):
         _check_library()
         _check_game_item()
         _check_cover_preview(window)
+        _check_restore_buttons(window)
         _check_progress_bar(window)
         _check_refresh_is_deferred(window)
+        _check_watched_filters(window)
         _check_preferences(app)
         window.destroy()
     except Exception as error:  # noqa: BLE001
@@ -301,10 +312,8 @@ def _check_refresh_is_deferred(window: Window):
     Both ways in arrive from inside a GTK dispatch -- the menu item and Ctrl+R
     from a gesture, `auto-import` from the `notify::is-active` GTK emits while
     it is still delivering a focus change -- and a scan reaches the whole model
-    chain down to the grid. Re-entering that from inside an emission segfaults
-    rather than raising, so nothing downstream of it survives to be asserted
-    on. What is checkable is the deferral itself, and only here: the action
-    needs a real window.
+    chain down to the grid, so it waits for idle. Checkable only here: the
+    action needs a real window.
     """
     scans: list[bool] = []
     original = games.refresh
@@ -331,6 +340,43 @@ def _check_refresh_is_deferred(window: Window):
             raise RuntimeError(msg)
     finally:
         games.refresh = original
+
+
+def _check_watched_filters(window: Window):
+    """Check nothing GTK cannot watch sits in a multi filter of watched items.
+
+    `Gtk.MultiFilter` stops watching an item one child at a time, and gives up
+    at the first child that had no watch -- which is any filter with no
+    `expression` property, such as one written here. The children after it
+    stay connected to the item with a pointer to memory that has just been
+    freed, and the next time the property they watch changes, the app
+    segfaults inside GTK with no Python frame anywhere near. Which child comes
+    first is a hash table's business, so it happens in some runs and not in
+    others, and only once a game has left a model and then been renamed.
+
+    So the shape is what is checked: nothing else about this is repeatable.
+    """
+    model = cast("GObject.Object | None", window.grid.props.model)
+
+    while model:
+        if isinstance(model, Gtk.FilterListModel) and model.props.watch_items:
+            top = model.props.filter
+            pending: list[Gtk.Filter | None] = [top]
+
+            while pending:
+                if not (filter_ := pending.pop()):
+                    continue
+
+                if isinstance(filter_, Gtk.MultiFilter):
+                    pending += cast("Iterable[Gtk.Filter]", filter_)
+                elif filter_ is not top and not hasattr(filter_.props, "expression"):
+                    msg = f"{type(filter_).__name__} is in a watched multi filter"
+                    raise RuntimeError(msg)
+
+        model = cast(
+            "GObject.Object | None",
+            model.get_property("model") if hasattr(model.props, "model") else None,
+        )
 
 
 def _check_cover_preview(window: Window):
@@ -373,6 +419,51 @@ def _check_cover_preview(window: Window):
         if preview.paintable is not stored:
             msg = "cancelling an edit did not bring the stored cover back"
             raise RuntimeError(msg)
+
+
+def _check_restore_buttons(window: Window):
+    """Check each field offers the launcher's value back only when it differs.
+
+    Visibility is set from Python on `notify::text`, so this is also the check
+    that the three buttons and both newly declared entries exist in the
+    Blueprint -- a missing `Gtk.Template.Child` is `None` here, not an error.
+    """
+    details = window.details
+    game = Game(game_id="steam_620", source="steam", name="Portal 2", executable="true")
+    game.launcher = {"name": "portal-2", "developer": None, "executable": "true"}
+
+    details.game = game
+    details.edit()
+
+    shown = {
+        name: getattr(details, f"{name}_restore").props.visible
+        for name in ("name", "developer", "executable")
+    }
+    if shown != {"name": True, "developer": False, "executable": False}:
+        msg = f"restore buttons do not match the edited fields: {shown}"
+        raise RuntimeError(msg)
+
+    details.name_restore.emit("clicked")
+
+    if details.name_entry.props.text != "portal-2":
+        msg = "restoring the title did not put the launcher's back"
+        raise RuntimeError(msg)
+
+    if details.name_restore.props.visible:
+        msg = "the restore button stayed after there was nothing to restore"
+        raise RuntimeError(msg)
+
+    # A manually added game has no launcher to go back to.
+    details.game = _seeded()
+
+    if any(
+        getattr(details, f"{name}_restore").props.visible
+        for name in ("name", "developer", "executable")
+    ):
+        msg = "a manually added game offers to restore a launcher's value"
+        raise RuntimeError(msg)
+
+    details.editing = False
 
 
 def _seeded() -> Game:

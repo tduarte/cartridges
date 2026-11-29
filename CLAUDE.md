@@ -69,8 +69,11 @@ distrobox create -n cartridges -i registry.fedoraproject.org/fedora-toolbox:45 -
 ```
 
 ```bash
-distrobox enter -n cartridges -T -- sudo dnf install -y meson ninja-build blueprint-compiler python3-gobject python3-pillow gtk4 libadwaita libmanette desktop-file-utils glib2-devel gettext appstream dbus-daemon dbus-tools python3-devel cairo-devel cairo-gobject-devel gobject-introspection-devel weston
+distrobox enter -n cartridges -T -- sudo "$PWD/tests/deps.sh"
 ```
+
+`tests/deps.sh` is the one list of packages, and CI installs from it too. Add a
+dependency there, not to either place that runs it.
 
 Run every command below through
 `distrobox enter -n cartridges -T -- bash -lc 'cd "$PWD" && …'`. `_build` and
@@ -95,12 +98,27 @@ Lint, format, and typecheck run through pre-commit (Ruff with `select = ["ALL"]`
 Pyright in `strict` mode, plus blueprint/meson/prettier/svgo formatters):
 
 ```bash
-pre-commit run --all-files
+.venv/bin/pre-commit run --all-files
+```
+
+None of those tools is on `PATH`, in the box or out of it: `pre-commit` and
+`ruff` live in `.venv/bin`, and Pyright is not installed anywhere but
+pre-commit's own node environment, so it can only be run through its hook.
+Ruff on its own, for a faster loop:
+
+```bash
+.venv/bin/ruff check . && .venv/bin/ruff format --check .
 ```
 
 ```bash
-ruff check . && ruff format --check . && pyright
+.venv/bin/pre-commit run pyright --all-files
 ```
+
+Ruff is pinned twice, to the same version — `pyproject.toml` for the venv and
+`rev:` in `.pre-commit-config.yaml` for the hook — and the two have to move
+together. With `select = ["ALL"]` a newer Ruff brings new rules, and with
+`format.preview` it reformats what an older one left alone, so two versions
+give two answers about the same tree.
 
 ### Verifying changes
 
@@ -152,13 +170,44 @@ and needs a display:
 tests/smoke.sh
 ```
 
-It runs two stages. First `--gapplication-service`, which reaches `do_startup`
+It runs three stages. First `--gapplication-service`, which reaches `do_startup`
 — where `sources.load()` runs and where a single bad importer takes the whole
-app down — without presenting a window. Then `tests/smoke_window.py`, which
-builds the real `Window` through the real `Application` and destroys it without
-presenting it. **The second stage is the only check that a `.blp` still matches
-the `Gtk.Template.Child` declarations in Python**; a mismatch is a runtime
-`Gtk-CRITICAL` plus a `None` child, invisible to every other gate.
+app down — without presenting a window. It is also the only stage that goes
+through `__main__.py`, so it seeds a Legendary game whose cover has to be
+fetched: without the asyncio loop `__main__.py` sets up, `create_asyncio_task`
+raises "no running event loop" from inside the scan, and nothing else notices.
+Then `tests/smoke_window.py`, which builds the real `Window` through the real
+`Application` and destroys it without presenting it. **The second stage is the
+only check that a `.blp` still matches the `Gtk.Template.Child` declarations in
+Python**; a mismatch is a runtime `Gtk-CRITICAL` plus a `None` child, invisible
+to every other gate.
+
+The third stage is `tests/gamepad_window.py`, and it is the only one that
+presents the window. It hands `Gamepad.press` the button codes a controller
+would send and follows the focus through the grid, a game's menu, the main
+menu, two dialogs and a trip to the background. None of that can be asked of an
+unpresented window: the grid makes no children until it is allocated, and where
+the focus lands when a popover or a dialog opens or closes is decided by GTK as
+it happens.
+
+All three run on a headless display the script starts for itself, so nothing
+appears on the developer's screen and a CI runner, which has no display, runs
+the same thing. **The display is mutter, with a virtual keyboard, and both
+halves matter** — `tests/display.sh` starts it and says why at length. A
+headless compositor has no keyboard to give a window, and GTK only calls a
+window active once a keyboard has entered it. Until then `has-focus` is false
+on every widget, and that is not cosmetic: a list box asks the focused row
+whether it has the focus before moving on from it, so the arrow keys do nothing
+in a list, and a controller is ignored outright. Weston's headless backend has
+no seat at all, which is why this used to be Weston and no longer is — the
+checks passed there and described a window no user has. `tests/seat.py` holds
+the keyboard open through mutter's remote-desktop interface. Without `mutter`
+the third stage is skipped, and says so.
+
+A step in that probe that opens a menu waits for the menu to have a size before
+pressing a direction in it. Which entry is "down" from another is worked out
+from where they are, so a press that lands before the first layout goes
+somewhere else. No hand is that fast; a test is.
 
 The GNOME Shell search provider is a third process again, and has its own
 script. It needs no display and no Shell restart:
@@ -209,26 +258,54 @@ the portal back if any of this ever stops being enough. The symptom of getting
 it wrong used to be invisible — both harnesses passed — and it was the
 developer's desktop breaking half an hour later.
 
+### CI
+
+`.github/workflows/ci.yml` runs on every pull request and on pushes to `main`,
+in two jobs: the three test scripts, and `pre-commit run --all-files`. Both run
+in a `fedora:45` container and install from `tests/deps.sh`, so they are the
+development box by another name.
+
+The test job is `--privileged`, and has to be. GTK decodes images through
+glycin, which starts every loader under bubblewrap, and bubblewrap makes
+namespaces — which a container may not do by default. Without it nothing
+decodes: the SVG fallback in `cover.convert` and every cover the search
+provider reads fail, and the tests that look at one fail with them.
+
+A change to the workflow can be rehearsed without pushing it. This is the test
+job, near enough, from a clean copy of the tree:
+
+```bash
+podman run --rm --privileged -v ./:/src -w /src registry.fedoraproject.org/fedora:45 bash -c 'dnf install -y git && tests/deps.sh && tests/run.sh && tests/smoke.sh && tests/search-provider.sh'
+```
+
+Use a copy: it builds into `_build` and `_install` as root, with the
+container's Python baked in. `pre-commit run --all-files` only looks at tracked
+files, so a new file passes it locally until it is added — and then fails here.
+
 ### Seeing what a change looks like
 
 Neither gate renders anything, and a design change has to be looked at. The way
-that works on this machine is a headless Weston, which allocates and draws with
-nothing attached to it:
+that works on this machine is the headless display the smoke test uses, which
+allocates and draws with nothing attached to it:
 
 ```bash
-weston --backend=headless --width=1000 --height=700 --socket=wl-shots
+tests/headless.sh <command...>
 ```
 
-Run the installed app against it with `GDK_BACKEND=wayland`,
-`WAYLAND_DISPLAY=wl-shots` and the usual fixture redirections, and take the
-picture from inside the app rather than with a screenshot tool:
+It gives the command the display and a bus of its own and nothing else, so add
+the usual fixture redirections, and take the picture from inside the app rather
+than with a screenshot tool:
 
 ```python
 paintable = Gtk.WidgetPaintable(widget=window)
 snapshot = Gtk.Snapshot()
 paintable.snapshot(snapshot, width, height)
-window.get_native().get_renderer().render_texture(snapshot.to_node(), None).save_to_png(path)
+renderer = window.get_native().get_renderer()
+renderer.render_texture(snapshot.to_node(), None).save_to_png(path)
 ```
+
+A popover is a surface of its own and is not in a picture of the window; take
+one of the popover the same way. A dialog is in the window and is.
 
 **Broadway does not work for this, for two separate reasons.** It only allocates
 and draws while a browser page is attached, so the snapshot above returns `None`
@@ -375,17 +452,21 @@ run; here the sources *are* the library, so startup always scans and the setting
 only decides whether it happens again while the window is open.
 
 Both ways in go through `Window._schedule_refresh`, which puts the scan on an
-idle callback rather than running it where it was asked for. **A scan must not
-run from inside a GTK emission.** Both entry points are in one -- the menu item
-and Ctrl+R from a gesture, `auto-import` from the `notify::is-active` that GTK
-emits while it is still delivering a focus change -- and a scan reaches the
-whole model chain: every property merged onto a `Game` notifies through the
-flatten, the `watch-items` filter and the sort model, down to the grid.
-Re-entering that from inside an emission does not raise. It segfaults inside
-GTK, with no Python frame in the backtrace and nothing in the log, and not
-every time: it took a two-hour session and four auto-refreshes to land once.
-`tests/smoke_window.py` asserts the deferral itself, because nothing
-downstream of the crash survives to be asserted on.
+idle callback rather than running it where it was asked for. Both entry points
+are inside a GTK emission -- the menu item and Ctrl+R from a gesture,
+`auto-import` from the `notify::is-active` that GTK emits while it is still
+delivering a focus change -- and a scan reaches the whole model chain: every
+property merged onto a `Game` notifies through the flatten, the `watch-items`
+filter and the sort model, down to the grid. Doing that from idle keeps it out
+of whatever GTK was in the middle of. `tests/smoke_window.py` asserts the
+deferral.
+
+**The deferral is not what stops the app segfaulting on a re-scan**, though
+this section used to say it was. That crash -- inside GTK, no Python frame in
+the backtrace, nothing in the log, some sessions and not others -- came from
+the idle callback too once a core dump of it was read. Its cause is a GTK bug
+and is described under "The model pipeline"; the scan only triggers it, by
+setting every game's `name`.
 
 `sources/__init__.py` also owns all platform and sandbox path resolution
 (`DATA`, `CONFIG`, `CACHE`, `FLATPAK`, `APPDATA`, `APPLICATION_SUPPORT`, `OPEN`).
@@ -395,7 +476,16 @@ must use these constants rather than touching `GLib.get_user_data_dir()` directl
 Covers that require network access (itch, Legendary) are fetched off the main
 loop via `app.create_asyncio_task(...)` and assigned to the `Game.cover` property
 later; the GObject property notification updates the UI. This works because
-`__main__.py` installs `GLibEventLoopPolicy`.
+`__main__.py` installs `GLibEventLoopPolicy`, and only because of it:
+`Gio.Application.run` marks GLib's loop as the running asyncio one only when
+that policy is in place, and without it `create_asyncio_task` raises. Python
+3.16 removes event loop policies and PyGObject 3.58 has nothing to replace this
+one with yet — its own docstring says so — so there is nothing to move to. The
+first stage of `tests/smoke.sh` is what fails if the policy goes.
+
+Nothing awaits those tasks, so `cover._fetch` catches a failed download itself.
+Left alone, the failure is asyncio's to report: an `ERROR` with a traceback,
+once per game, for anyone who starts the app offline.
 
 ### The model pipeline
 
@@ -414,6 +504,30 @@ the same underlying stores. `Window._navigate()` swaps `Window.model` between
 `games.model` and a per-source model when the sidebar selection changes.
 `watch_items=True` is load-bearing: it makes filters re-evaluate when a `Game`
 property (e.g. `hidden`) changes, which is how the undo-toast flow works.
+
+**Never put a filter GTK cannot watch inside a multi filter whose items are
+watched.** GTK watches a filter through its `expression` property, so a filter
+without one -- `CollectionFilter`, or any `Gtk.CustomFilter` -- has no watch.
+`Gtk.MultiFilter` (`EveryFilter`, `AnyFilter`) stops watching an item one child
+at a time, and in GTK 4.24 the loop gives up at the first child with no watch
+(`gtkmultifilter.c`, `gtk_multi_filter_unwatch`: `&& child_watch` is in the
+loop's condition). The children after it stay connected to the item, holding a
+pointer to memory the multi filter then frees. Nothing happens until the
+property they watch next changes on an item that has left the model -- and
+then the app segfaults under `g_object_notify`.
+
+Which child comes first is the iteration order of a hash table keyed by
+pointer, so a given run either has the problem or does not. In one that does,
+all it takes is to show another place in the sidebar, which swaps the model
+under the filter and unwatches everything, and then to re-scan, which sets
+every game's `name`. That is the crash that used to be blamed on scanning from
+inside an emission.
+
+So the grid's filter is two `FilterListModel`s: `CollectionFilter` on its own
+in the outer one, unwatched because it announces its own changes, and the
+watched `EveryFilter` in the inner one with only filters that have an
+expression. `tests/smoke_window.py` checks that shape, because the crash itself
+cannot be made to happen on demand.
 
 ### Actions as controllers
 
@@ -480,13 +594,34 @@ Sources are authoritative for **which games exist**; disk is authoritative for
 `added` the first time it sees one, and saves it. Adding a merge (Phase 4's cover
 override) is one line there, not a new layer.
 
-`Game.merge_stored()` applies only `added`, `hidden`, `removed`, `blacklisted`
-and `last_played`. The editable properties — `name`, `developer`, `executable` —
-are **deliberately not** re-applied over a scan, or a game renamed in its
-launcher would never update here again. They still round-trip for manually added
-games, because `sources/imported.py` builds those out of the same files. This is
-a narrowing vs. the old app: editing a *scanned* game's name changes it for that
-session only.
+`Game.merge_stored()` applies `added`, `hidden`, `removed`, `blacklisted` and
+`last_played` — and, of the editable properties (`name`, `developer`,
+`executable`), **only the ones listed in the file's `edited` key.** Every stored
+file holds a `name` whether or not anyone changed it, because v2.x wrote every
+property on every save, so a stored value says nothing about who chose it.
+Treating each one as an edit would stop a launcher's rename ever reaching a
+library that had been saved once; the list is what tells them apart.
+
+- `Source._get_games` copies the scan's own values into `Game.launcher` **before**
+  the merge lays the edits over them — the only moment they are still on the
+  game. `merge_scanned` refreshes `launcher` and skips edited properties, so a
+  re-scan keeps the edit and still learns what the launcher now says.
+- `Game.edit()` is the only way an edit is recorded, and it records one only
+  while the value differs from `launcher`. Typing the launcher's value back is
+  the undo, and the restore buttons on the details page do exactly that. Compare
+  with `launcher[name] or ""`: an unset developer and an empty entry are the
+  same answer, and without that an Apply that changed nothing pins it.
+- `save()` writes the key only when the list is non-empty, so an unedited game's
+  file is what v2.x would have written. `from_data()` reads it back, or the first
+  save of a game built from its file — `--launch`, `prune()` — drops it.
+- A source module declaring `USER_OWNED = True` (only `imported`) gets no
+  `launcher` dict, so its games never record an `edited` list: they are built
+  out of these same files, and every field of them is the user's already.
+
+v2.13.1 reads past the key but writes back only its own properties, so a game
+the old app saves loses the list and with it the edits — the scan's values win
+again, and nothing else is lost. Accepted: it needs both apps on one library and
+the game saved by the old one, and the result is what every edit did before.
 
 A removed imported game keeps its file, marked `removed`. That is what keeps its
 id allocated, so `imported.new()` cannot hand the same one to a different game;
@@ -662,11 +797,72 @@ but it is why the `win32`/`darwin` branches elsewhere in the tree are dead code
 rather than a supported path.
 
 Controller input is forwarded to whatever holds focus: a widget opts in by
-mixing in `GamepadNavigable` and overriding `move_focus()`,
-`activate_button_pressed()`, `return_button_pressed()` or
-`search_button_pressed()`. Under that, it reimplements grid/sidebar focus
-navigation by hand on top of `child_focus()` and `keynav_failed()`, and is the
-most fragile part of the codebase.
+mixing in `GamepadNavigable` and overriding the methods it cares about. Under
+that, it reimplements grid/sidebar focus navigation by hand on top of
+`child_focus()` and `keynav_failed()`, and is the most fragile part of the
+codebase. `Gamepad.press()` is the one way in, for a real button and for
+`tests/gamepad_window.py` alike.
+
+| Button (Xbox / evdev) | Method | On the main page |
+| --- | --- | --- |
+| A / 304 | `activate_button_pressed()` | what clicking the cover does |
+| B / 305 | `return_button_pressed()` | close what is open, else back |
+| Y / 307 | `filter_button_pressed()` | the Sort & Filter menu |
+| X / 308 | `secondary_button_pressed()` | what the cover does *not* do |
+| LB, RB / 310, 311 | `switch_button_pressed(step)` | previous / next sidebar place |
+| Back / 314 | `menu_button_pressed()` | the main menu |
+| Start / 315 | `options_button_pressed()` | the focused game's menu |
+
+**A controller is ignored while the window is in the background.** Manette
+reads the device, not the window, so nothing else stops a button meant for the
+game being played from launching another one — which is exactly what happened
+before `Gamepad._navigable()` checked `is-active`.
+
+The options button opens the focused game's menu through
+`GameItem.toggle_options()`, and Menu and Shift+F10 reach the same thing from
+the keyboard through `win.game-options`. Three things there are each
+load-bearing, and `tests/gamepad_window.py` fails without any one of them:
+
+- **The focus has to be put into the popover by hand**, which is what
+  `gamepads.toggle_menu()` is for. One opened with no pointer and no key press
+  is left without it — on a real, active window too — so every direction walks
+  the grid behind an open menu. `gamepads.activate()` routes a menu button
+  through it, so the same holds for the main menu and the sort menu.
+- **A menu opened by its own button puts the focus back where it found it.**
+  Back and Y open the two menus in the header bar from wherever the focus is,
+  and left alone GTK hands it to the menu's button when the menu closes -- up
+  in the header bar, where the next direction starts from. `Window` remembers
+  the widget in `_menu_return` and restores it, unless the focus has already
+  gone somewhere of its own accord: an entry can open a dialog. A menu reached
+  by moving to its button and activating it is left to close as GTK has it.
+- **`move_focus()` asks `Window.move_popover_focus()` first.** `child_focus()`
+  on the page happens to move through an open menu too, but it cannot wrap, and
+  the "up from the first row goes to the search entry" rule fires from inside
+  the menu, because a menu entry also has the grid for an ancestor.
+- **The focus goes back to the grid's child before `CollectionsBox.finish()`
+  runs**, not after. `finish()` removes the collection buttons, and when one of
+  them had the focus GTK moves it to the next thing in tab order: the next game.
+
+A popover's parent chain runs through the widget it is attached to, so
+`get_gamepad_navigable_ancestor()` finds the page from inside one, and a menu
+needs no mixin of its own. **Dialogs are in the window too**: an `Adw.Dialog`
+presented on an `Adw.ApplicationWindow` is a child of it, not a root of its
+own, so the focus inside one still leads to `Window`. `Window.move_focus()`
+hands every direction to the dialog while one is open — the rules below that
+point are about the page, and would send the focus there from under it — and
+the return button closes it. Text still needs a keyboard: nothing here types.
+
+With the focus on nothing — which closing a dialog or emptying the grid can
+leave — `Gamepad` falls back to the window, and the window puts it on the grid.
+Before that, no button did anything from then on.
+
+`Window.gamepad_active` is whether a controller is what the window was last
+worked with: `Gamepad` sets it, a key or the pointer clears it, and the prompt
+bar at the bottom of the window is revealed by it. What the prompts say is
+worked out from where the focus is, in `Window._get_prompts()`, and redone
+whenever the focus moves — every change of context a controller can make moves
+it. They name the buttons as an Xbox controller prints them, whatever is
+plugged in.
 
 ## Conventions
 
@@ -722,11 +918,18 @@ Verified missing or unwired — check before assuming a feature works:
 - Also absent vs. `archive/main`: Windows/macOS packaging (`build-aux/`). The
   code still has `win32`/`darwin` branches, but there is no build path for
   those platforms.
-- `GameItem._reveal_buttons` needs a pointer, so the per-game options menu is
-  unreachable by keyboard or gamepad.
-- A re-scan does not re-apply the editable properties (`name`, `developer`,
-  `executable`) from disk, by the same rule `merge_stored` follows — see
-  "Persistence". A scanned game renamed by hand still reverts on the next scan.
+- A controller cannot type. It reaches every row of a dialog and can flip,
+  pick and close, but an entry — a collection's name, the SteamGridDB key, a
+  game's details in edit mode — needs a keyboard.
+- The button prompts say A, B, X and Y whatever is plugged in, and the button
+  codes in `gamepads.py` are fixed: there is no remapping, and a controller
+  that prints other letters on those buttons is not told so.
+- Whether plugging a controller in while the app is running is noticed inside
+  the Flatpak has not been checked. From the development box it is not: udev's
+  events do not reach a process in a rootless container, so start the app
+  after the controller. That is the container, not the app.
+- An edit to a scanned game is lost if v2.x saves that game afterwards: it
+  drops the `edited` key it does not know — see "Persistence".
 
 One thing the archived tracker lists that turned out **not** to apply here:
 

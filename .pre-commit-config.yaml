@@ -10,7 +10,7 @@ repos:
         files: po/LINGUAS|po/POTFILES\.in
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.14.10
+    rev: v0.17.6 # Keep in step with the `ruff` pin in pyproject.toml
     hooks:
       - id: ruff-check
         args: [--select, I, --fix] # Only fix unsorted imports automatically

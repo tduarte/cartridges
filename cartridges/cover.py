@@ -1,9 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: Copyright 2026 kramo
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
 import asyncio
 import logging
 from collections import defaultdict
+from http.client import HTTPException
 from io import BytesIO
 from os import PathLike
 from pathlib import Path
@@ -332,6 +334,12 @@ def update_async(game: "Game", url: str):
 async def _fetch(game: "Game", url: str):
     try:
         game.cover = await asyncio.to_thread(at_url, url)
+    except (OSError, HTTPException) as error:
+        # Offline, or the other end is. The game keeps whatever cover it has,
+        # and the next scan asks again. Caught here because nothing awaits
+        # this task: left alone, the failure is asyncio's to report, as an
+        # error with a traceback, once per game, when the app exits.
+        _logger.warning("Could not fetch %s: %s", url, error)
     finally:
         # In a `finally` because a fetch that raises is still a fetch that
         # stopped, and a bar that never empties is worse than no bar.

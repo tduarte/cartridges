@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Both jobs run in the Fedora release the development box uses, which is the
+# one whose GNOME matches the Flatpak runtime. Move all three together: see
+# "Flatpak build" in CLAUDE.md.
+#
+# The tests run privileged because GTK decodes images in a sandbox: glycin
+# starts each loader under bubblewrap, which needs to make namespaces, and a
+# container is not allowed to by default. Without it every cover fails to load
+# and the tests that read one fail with it.
+jobs:
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+    container:
+      image: registry.fedoraproject.org/fedora:45
+      options: --privileged
+    steps:
+      # Before the checkout, or it falls back to downloading an archive.
+      - run: dnf install -y git
+      - uses: actions/checkout@v5
+      - name: Install dependencies
+        run: tests/deps.sh
+      - name: Unit tests
+        run: tests/run.sh
+      - name: Startup, window and controller
+        run: tests/smoke.sh
+      - name: Search provider
+        run: tests/search-provider.sh
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - run: dnf install -y git
+      - uses: actions/checkout@v5
+      - name: Install dependencies
+        run: tests/deps.sh
+      # The checkout belongs to the runner's user and the job runs as root.
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      # The system interpreter, or `uv` builds PyGObject against one of its own.
+      - name: Create the lint environment
+        run: uv sync --group dev --python /usr/bin/python3
+      - name: pre-commit
+        run: .venv/bin/pre-commit run --all-files --show-diff-on-failure

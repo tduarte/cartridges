@@ -381,12 +381,36 @@ template $GameDetails: Adw.NavigationPage {
                       title: _("Title");
                       text: bind try { template.game as <$Game>.name, "" };
                       entry-activated => $_activate_apply();
+
+                      [suffix]
+                      Button name_restore {
+                        visible: false;
+                        valign: center;
+                        tooltip-text: _("Restore the Title From the Launcher");
+                        icon-name: "edit-undo-symbolic";
+
+                        styles [
+                          "flat",
+                        ]
+                      }
                     }
 
                     Adw.EntryRow developer_entry {
                       title: _("Developer (optional)");
                       text: bind try { template.game as <$Game>.developer, "" };
                       entry-activated => $_activate_apply();
+
+                      [suffix]
+                      Button developer_restore {
+                        visible: false;
+                        valign: center;
+                        tooltip-text: _("Restore the Developer From the Launcher");
+                        icon-name: "edit-undo-symbolic";
+
+                        styles [
+                          "flat",
+                        ]
+                      }
                     }
                   }
 
@@ -395,6 +419,18 @@ template $GameDetails: Adw.NavigationPage {
                       title: _("Executable");
                       text: bind try { template.game as <$Game>.executable, "" };
                       entry-activated => $_activate_apply();
+
+                      [suffix]
+                      Button executable_restore {
+                        visible: false;
+                        valign: center;
+                        tooltip-text: _("Restore the Executable From the Launcher");
+                        icon-name: "edit-undo-symbolic";
+
+                        styles [
+                          "flat",
+                        ]
+                      }
 
                       [suffix]
                       MenuButton {

@@ -24,6 +24,19 @@
   padding: 12px;
 }
 
+#prompts {
+  padding: 6px 12px;
+}
+
+#prompts .pad-button {
+  min-width: 1em;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgb(from currentcolor r g b / 15%);
+  font-size: smaller;
+  font-weight: bold;
+}
+
 #game-item overlay > button,
 #game-item overlay > menubutton > button,
 #cover-actions > button {
