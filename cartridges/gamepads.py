@@ -29,6 +29,42 @@ def get_gamepad_navigable_ancestor(target_widget: Gtk.Widget) -> Gtk.Widget | No
     return widget
 
 
+def toggle_menu(button: Gtk.MenuButton):
+    """Open the menu of `button` and put the focus in it, or close it again.
+
+    For input that has no pointer and no keyboard. A popover opened by
+    neither is not always given the focus, and where it is not, every
+    direction pressed afterwards moves through whatever is behind an open
+    menu while nothing reaches the menu itself.
+    """
+    if button.props.active:
+        button.popdown()
+        return
+
+    button.popup()
+
+    popover = button.props.popover
+    if popover and not popover.get_focus_child():
+        popover.child_focus(Gtk.DirectionType.TAB_FORWARD)
+
+
+def activate(widget: Gtk.Widget):
+    """Activate `widget`, as the activate button does.
+
+    A menu button is opened through `toggle_menu` rather than activated, so
+    that the focus follows into its menu. Not from inside a menu, though: a
+    popover's parent is the button it hangs off, so everything in one has a
+    menu button for an ancestor.
+    """
+    if not widget.get_ancestor(Gtk.Popover) and (
+        button := widget.get_ancestor(Gtk.MenuButton)
+    ):
+        toggle_menu(button)
+        return
+
+    widget.activate()
+
+
 class GamepadNavigable:
     """Abstract class for focused widgets to handle forwarded controller input."""
 
@@ -44,11 +80,27 @@ class GamepadNavigable:
     def search_button_pressed(self):
         """Trigger action when top button is pressed (Y on XBox Controllers)."""
 
+    def secondary_button_pressed(self):
+        """Trigger action when left-most button is pressed (X on XBox Controllers)."""
+
     def options_button_pressed(self):
         """Trigger action when the menu button is pressed (Start on XBox Controllers).
 
         The button every console's own shell opens a tile's menu with: Menu on
         an Xbox pad, Options on a PlayStation one, + on a Nintendo one.
+        """
+
+    def menu_button_pressed(self):
+        """Trigger action when the view button is pressed (Back on XBox Controllers).
+
+        The one beside the options button: View on an Xbox pad, Create or
+        Share on a PlayStation one, - on a Nintendo one.
+        """
+
+    def switch_button_pressed(self, step: int):
+        """Trigger action when a shoulder button is pressed.
+
+        `step` is -1 for the left one and 1 for the right.
         """
 
 
@@ -94,71 +146,61 @@ class Gamepad(GObject.Object):
 
     def _on_button_press_event(self, _device: Manette.Device, event: Manette.Event):
         _success, button = event.get_button()
+        self.press(button)
+
+    def press(self, button: int):
+        """Act on a button, named by its evdev code.
+
+        Everything a real press does from the mapping down, which is what lets
+        `tests/gamepad_window.py` work the window with no controller attached.
+        """
+        if not (navigable := self._navigable()):
+            return
+
         match button:  # Xbox / Nintendo / PlayStation
             case 304:  # A / B / Circle
-                self._activate()
+                navigable.activate_button_pressed()
             case 305:  # B / A / Cross
-                self._return()
+                navigable.return_button_pressed()
             case 307:  # Y / X / Triangle
-                self._search()
+                navigable.search_button_pressed()
             case 308:  # X / Y / Square
-                pass
+                navigable.secondary_button_pressed()
             case 310:  # Left Shoulder Button
-                pass
+                navigable.switch_button_pressed(-1)
             case 311:  # Right Shoulder Button
-                pass
+                navigable.switch_button_pressed(1)
             case 314:  # Back / - / Share
-                pass
+                navigable.menu_button_pressed()
             case 315:  # Start / + / Options
-                self._options()
+                navigable.options_button_pressed()
             case 544:
-                self._move(Gtk.DirectionType.UP)
+                navigable.move_focus(Gtk.DirectionType.UP)
             case 545:
-                self._move(Gtk.DirectionType.DOWN)
+                navigable.move_focus(Gtk.DirectionType.DOWN)
             case 546:
-                self._move(Gtk.DirectionType.LEFT)
+                navigable.move_focus(Gtk.DirectionType.LEFT)
             case 547:
-                self._move(Gtk.DirectionType.RIGHT)
+                navigable.move_focus(Gtk.DirectionType.RIGHT)
 
-    def _move(self, direction: Gtk.DirectionType):
-        if not (focus_widget := self.window.props.focus_widget) or not (
-            widget := get_gamepad_navigable_ancestor(focus_widget)
-        ):
-            return
+    def _navigable(self) -> GamepadNavigable | None:
+        window = self.window
 
-        cast(GamepadNavigable, widget).move_focus(direction)
+        # A controller is read from the device, not through the window, so
+        # nothing stops its input arriving while the window is in the
+        # background -- where a button meant for the game being played would
+        # launch another one.
+        if not window.props.is_active:
+            return None
 
-    def _activate(self):
-        if not (focus_widget := self.window.props.focus_widget) or not (
-            widget := get_gamepad_navigable_ancestor(focus_widget)
-        ):
-            return
+        window.gamepad_active = True
 
-        cast(GamepadNavigable, widget).activate_button_pressed()
-
-    def _return(self):
-        if not (focus_widget := self.window.props.focus_widget) or not (
-            widget := get_gamepad_navigable_ancestor(focus_widget)
-        ):
-            return
-
-        cast(GamepadNavigable, widget).return_button_pressed()
-
-    def _search(self):
-        if not (focus_widget := self.window.props.focus_widget) or not (
-            widget := get_gamepad_navigable_ancestor(focus_widget)
-        ):
-            return
-
-        cast(GamepadNavigable, widget).search_button_pressed()
-
-    def _options(self):
-        if not (focus_widget := self.window.props.focus_widget) or not (
-            widget := get_gamepad_navigable_ancestor(focus_widget)
-        ):
-            return
-
-        cast(GamepadNavigable, widget).options_button_pressed()
+        # With the focus nowhere, the window itself: it knows where to put it.
+        focus_widget = window.props.focus_widget
+        return cast(
+            "GamepadNavigable",
+            (focus_widget and get_gamepad_navigable_ancestor(focus_widget)) or window,
+        )
 
     def _on_analog_axis_event(self, _device: Manette.Device, event: Manette.Event):
         _, axis, value = event.get_absolute()
@@ -170,17 +212,16 @@ class Gamepad(GObject.Object):
                 direction = (
                     Gtk.DirectionType.LEFT if value < 0 else Gtk.DirectionType.RIGHT
                 )
-
-                if direction in self._allowed_inputs:
-                    self._lock_input(direction)
-                    self._move(direction)
             case 1:
                 direction = (
                     Gtk.DirectionType.UP if value < 0 else Gtk.DirectionType.DOWN
                 )
-                if direction in self._allowed_inputs:
-                    self._lock_input(direction)
-                    self._move(direction)
+            case _:
+                return
+
+        if direction in self._allowed_inputs and (navigable := self._navigable()):
+            self._lock_input(direction)
+            navigable.move_focus(direction)
 
 
 def _iterate_devices() -> Generator[Gamepad]:

@@ -12,12 +12,15 @@
 #      import error.
 #   3. That a corrupt launcher database is survivable end to end, not just
 #      inside `Source.__init__`.
-#   4. Working a game's options menu from a controller, which needs the window
-#      presented -- `gamepad_window.py`, on a headless Weston started here.
+#   4. Working the window from a controller, which needs it presented and
+#      active -- `gamepad_window.py`, on the headless display started here.
 #
 # `--gapplication-service` is handled generically by GApplication, so stage one
 # runs without presenting a window, and `smoke_window.py` builds the window
-# without presenting it either. A display is still needed for GTK to initialise.
+# without presenting it either. A display is still needed for GTK to initialise,
+# so all of it runs on the headless one when there is one: that is the only
+# display a CI runner has, and using it everywhere keeps a run here and a run
+# there the same run. See `tests/display.sh` for why it is mutter.
 #
 # Usage: tests/smoke.sh            run against throwaway fixtures
 #        tests/smoke.sh --keep     keep ./_fixtures afterwards for inspection
@@ -32,6 +35,8 @@ applog="$fixtures/cache/cartridges/logs/cartridges.log"
 
 # shellcheck source=tests/bus.sh
 . "$root/tests/bus.sh"
+# shellcheck source=tests/display.sh
+. "$root/tests/display.sh"
 
 [ -x "$install/bin/cartridges" ] || {
     echo "tests/smoke.sh: not installed yet. Run tests/run.sh first." >&2
@@ -88,11 +93,41 @@ fail() {
     exit 1
 }
 
+# --- a display -------------------------------------------------------------
+
+# A compositor will not start without a runtime directory, and a container
+# has none.
+export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-$fixtures/runtime}"
+
+display=()
+if start_display "$root/_build"; then
+    trap stop_display EXIT
+elif [ -z "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
+    fail "no display, and no mutter to start one with"
+fi
+
 # --- 1. startup ------------------------------------------------------------
+
+# A game whose cover has to be fetched, which is the one thing at startup that
+# needs the asyncio loop `__main__.py` sets up -- and this stage is the only
+# one that goes through `__main__.py`. Without it `create_asyncio_task` raises
+# "no running event loop" from inside the scan, and every other gate passes.
+# The address refuses the connection at once; only asking matters here.
+legendary="$fixtures/config/legendary"
+mkdir -p "$legendary/metadata"
+cat >"$legendary/installed.json" <<'JSON'
+{"Smoke": {"app_name": "Smoke", "title": "Smoke Fetch"}}
+JSON
+cat >"$legendary/metadata/Smoke.json" <<'JSON'
+{"metadata": {"keyImages": [
+    {"type": "DieselGameBoxTall", "url": "http://127.0.0.1:9/cover.png"}
+]}}
+JSON
 
 log="$root/_build/smoke.log"
 set +e
-isolated 20 DEBUG "$install/bin/cartridges" --gapplication-service >"$log" 2>&1
+isolated 20 DEBUG "${display[@]}" "$install/bin/cartridges" --gapplication-service \
+    >"$log" 2>&1
 status=$?
 set -e
 
@@ -104,6 +139,13 @@ fi
 grep -q "Traceback" "$log" && fail "traceback during startup" "$log"
 [ -s "$applog" ] || fail "no log file was written to $applog" "$log"
 grep -q " ERROR " "$applog" && fail "error logged during startup" "$applog"
+
+[ -e "$fixtures/data/cartridges/games/legendary_Smoke.json" ] ||
+    fail "the game with a cover to fetch was not scanned" "$log" "$applog"
+
+# Gone again before the window is built: the stages below count what is in
+# the library and where it sits in the sidebar.
+rm -rf "$legendary" "$fixtures/data/cartridges/games/legendary_Smoke.json"
 
 echo "smoke: startup clean (exit $status)"
 [ -s "$log" ] && { echo "--- output ---"; cat "$log"; }
@@ -155,7 +197,8 @@ COVER
 # stdout, so the traceback check below only sees unhandled ones.
 wlog="$root/_build/smoke-window.log"
 set +e
-isolated 30 CRITICAL /usr/bin/python3 "$root/tests/smoke_window.py" >"$wlog" 2>&1
+isolated 30 CRITICAL "${display[@]}" /usr/bin/python3 "$root/tests/smoke_window.py" \
+    >"$wlog" 2>&1
 wstatus=$?
 set -e
 
@@ -172,13 +215,15 @@ grep -q "Source 'itch' failed to load" "$applog" ||
 echo "smoke: window clean, corrupt database survived, library restored"
 [ -s "$wlog" ] && { echo "--- output ---"; cat "$wlog"; }
 
-# --- 3. the options menu, from a controller --------------------------------
+# --- 3. the window, from a controller --------------------------------------
 
 # The one stage that presents the window, because where the focus goes when a
-# popover opens and closes is only decided on a mapped one. On a compositor of
-# its own, headless, so it still never shows up on the developer's screen.
-command -v weston >/dev/null || {
-    echo "smoke: weston not found -- controller navigation was NOT checked" >&2
+# popover or a dialog opens and closes is only decided on a mapped one. On a
+# compositor of its own, headless, so it still never shows up on the
+# developer's screen -- and not on theirs even when there is one, because the
+# checks need the window to stay active for as long as they run.
+[ "${#display[@]}" -gt 0 ] || {
+    echo "smoke: mutter not found -- controller navigation was NOT checked" >&2
     exit 0
 }
 
@@ -190,35 +235,15 @@ for index in 1 2; do
         >"$fixtures/data/cartridges/games/imported_$index.json"
 done
 
-socket="cartridges-smoke-$$"
-weston --backend=headless --width=1000 --height=700 --socket="$socket" \
-    >"$root/_build/smoke-weston.log" 2>&1 &
-weston=$!
-trap 'kill "$weston" 2>/dev/null || true' EXIT
-
-for _ in $(seq 50); do
-    [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$socket" ] && break
-    sleep 0.1
-done
-[ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$socket" ] ||
-    fail "weston did not start" "$root/_build/smoke-weston.log"
-
-# `GSK_RENDERER=cairo`: nothing here looks at a pixel, and the headless
-# compositor has no GPU to offer, which GTK otherwise says at length.
 glog="$root/_build/smoke-gamepad.log"
 set +e
-isolated 60 CRITICAL env GDK_BACKEND=wayland WAYLAND_DISPLAY="$socket" GSK_RENDERER=cairo \
-    /usr/bin/python3 "$root/tests/gamepad_window.py" >"$glog" 2>&1
+isolated 60 CRITICAL "${display[@]}" /usr/bin/python3 "$root/tests/gamepad_window.py" \
+    >"$glog" 2>&1
 gstatus=$?
 set -e
 
 [ "$gstatus" -ne 0 ] && fail "controller navigation failed (exit $gstatus)" "$glog" "$applog"
+grep -q "Traceback\|CRITICAL" "$glog" && fail "unhandled error under the controller" "$glog"
 
-# One line is expected and is not ours: a headless Weston has no seat, and an
-# autohide popover asks GDK to release a grab it could never take. Anything
-# else at that level is a real one.
-grep -v "gdk_seat_ungrab: assertion 'GDK_IS_SEAT (seat)' failed" "$glog" |
-    grep -q "Traceback\|CRITICAL" && fail "unhandled error under the controller" "$glog"
-
-echo "smoke: options menu opens, moves and closes from a controller"
+echo "smoke: menus, dialogs and the grid work from a controller"
 exit 0

@@ -6,7 +6,7 @@ from typing import Any
 
 from gi.repository import Gio, GObject, Gtk
 
-from cartridges import SETTINGS
+from cartridges import SETTINGS, gamepads
 from cartridges.config import PREFIX
 from cartridges.games import Game
 
@@ -67,21 +67,11 @@ class GameItem(Gtk.Box):
 
         For input that has no pointer to hover with. The button itself stays
         out of the focus chain -- `_reveal_buttons` only lets it in while the
-        pointer is over the item -- so this is the one way a controller gets
-        to the menu, and the menu being open is what reveals the button.
+        pointer is over the item -- so this is the one way a controller or a
+        keyboard gets to the menu, and the menu being open is what reveals the
+        button.
         """
-        if self.options.props.active:
-            self.options.popdown()
-            return
-
-        self.options.popup()
-
-        # A popover opened without a pointer or a key press is left without
-        # the focus, which stays on the item underneath: every direction then
-        # moves through the grid behind an open menu, and nothing reaches it.
-        popover = self.options.props.popover
-        if popover and not popover.get_focus_child():
-            popover.child_focus(Gtk.DirectionType.TAB_FORWARD)
+        gamepads.toggle_menu(self.options)
 
     def _return_focus(self):
         # Closing the menu can leave the focus on the button that opened it,

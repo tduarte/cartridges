@@ -13,7 +13,7 @@ from urllib.parse import quote
 
 from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk
 
-from cartridges import cover
+from cartridges import cover, gamepads
 from cartridges.config import PREFIX
 from cartridges.gamepads import GamepadNavigable
 from cartridges.games import EDITABLE, Game
@@ -133,10 +133,8 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
 
     def activate_button_pressed(self):
         """Activate currently focused widget in the game details page."""
-        if not (focus_widget := active_window().props.focus_widget):
-            return
-
-        focus_widget.activate()
+        if focus_widget := active_window().props.focus_widget:
+            gamepads.activate(focus_widget)
 
     def return_button_pressed(self):
         """Cancel the current action in page."""
