@@ -122,6 +122,9 @@ class GameDetails(Adw.NavigationPage, GamepadNavigable):
 
     def move_focus(self, direction: Gtk.DirectionType):
         """Move focus in game details page."""
+        if active_window().move_popover_focus(direction):
+            return
+
         if self.child_focus(direction):
             active_window().props.focus_visible = True
             return

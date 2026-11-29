@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: Copyright 2025 Zoey Ahmed
+# SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 
 from collections.abc import Generator
 from typing import TYPE_CHECKING, Any, cast
@@ -42,6 +43,13 @@ class GamepadNavigable:
 
     def search_button_pressed(self):
         """Trigger action when top button is pressed (Y on XBox Controllers)."""
+
+    def options_button_pressed(self):
+        """Trigger action when the menu button is pressed (Start on XBox Controllers).
+
+        The button every console's own shell opens a tile's menu with: Menu on
+        an Xbox pad, Options on a PlayStation one, + on a Nintendo one.
+        """
 
 
 class Gamepad(GObject.Object):
@@ -99,10 +107,10 @@ class Gamepad(GObject.Object):
                 pass
             case 311:  # Right Shoulder Button
                 pass
-            case 314:  # Back / - / Options
+            case 314:  # Back / - / Share
                 pass
-            case 315:  # Start / + / Share
-                pass
+            case 315:  # Start / + / Options
+                self._options()
             case 544:
                 self._move(Gtk.DirectionType.UP)
             case 545:
@@ -143,6 +151,14 @@ class Gamepad(GObject.Object):
             return
 
         cast(GamepadNavigable, widget).search_button_pressed()
+
+    def _options(self):
+        if not (focus_widget := self.window.props.focus_widget) or not (
+            widget := get_gamepad_navigable_ancestor(focus_widget)
+        ):
+            return
+
+        cast(GamepadNavigable, widget).options_button_pressed()
 
     def _on_analog_axis_event(self, _device: Manette.Device, event: Manette.Event):
         _, axis, value = event.get_absolute()

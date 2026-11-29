@@ -164,6 +164,9 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
 
     def move_focus(self, direction: Gtk.DirectionType):
         """Move focus in main page."""
+        if self.move_popover_focus(direction):
+            return
+
         # Override GTK's child focus by going up to the search bar,
         # instead of doing nothing when going up on the first row of games.
         if direction == Gtk.DirectionType.UP and (game := self._get_focused_game()):
@@ -220,6 +223,39 @@ class Window(Adw.ApplicationWindow, GamepadNavigable):
     def search_button_pressed(self):
         """Focus search entry."""
         self.search_entry.grab_focus()
+
+    def options_button_pressed(self):
+        """Open the options menu of the focused game, or close it again."""
+        if self.can_close_popover():
+            return
+
+        if (game_widget := self._get_focused_game()) and isinstance(
+            item := game_widget.get_first_child(), GameItem
+        ):
+            item.toggle_options()
+            self.props.focus_visible = True
+
+    def move_popover_focus(self, direction: Gtk.DirectionType) -> bool:
+        """If a popover is open, move focus inside it rather than behind it.
+
+        Used by controller navigation. `child_focus()` on the page would walk
+        the widgets underneath the popover: the menu stays open while the
+        focus leaves it, and from then on nothing the controller does reaches
+        the menu at all.
+        """
+        if not (
+            (focus_widget := self.props.focus_widget)
+            and (popover := focus_widget.get_ancestor(Gtk.Popover))
+        ):
+            return False
+
+        # Whether or not it moved. At an edge the answer is to stay put, not to
+        # fall through to the page: a menu handles its own wrapping, and
+        # anything else has nowhere further to go.
+        if popover.child_focus(direction):
+            self.props.focus_visible = True
+
+        return True
 
     def can_close_popover(self) -> bool:
         """If a pop-over menu is open, attempt to close it.

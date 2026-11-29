@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SPDX-FileCopyrightText: Copyright 2026 Thiago Duarte
 #
-# Three things `unittest` cannot check, in order:
+# Four things `unittest` cannot check, in order:
 #
 #   1. `do_startup` -- where `sources.load()` and `collections.load()` run, and
 #      where a bad importer takes the whole app down.
@@ -12,6 +12,8 @@
 #      import error.
 #   3. That a corrupt launcher database is survivable end to end, not just
 #      inside `Source.__init__`.
+#   4. Working a game's options menu from a controller, which needs the window
+#      presented -- `gamepad_window.py`, on a headless Weston started here.
 #
 # `--gapplication-service` is handled generically by GApplication, so stage one
 # runs without presenting a window, and `smoke_window.py` builds the window
@@ -169,4 +171,54 @@ grep -q "Source 'itch' failed to load" "$applog" ||
 
 echo "smoke: window clean, corrupt database survived, library restored"
 [ -s "$wlog" ] && { echo "--- output ---"; cat "$wlog"; }
+
+# --- 3. the options menu, from a controller --------------------------------
+
+# The one stage that presents the window, because where the focus goes when a
+# popover opens and closes is only decided on a mapped one. On a compositor of
+# its own, headless, so it still never shows up on the developer's screen.
+command -v weston >/dev/null || {
+    echo "smoke: weston not found -- controller navigation was NOT checked" >&2
+    exit 0
+}
+
+# More than one game, so that moving through the grid is a thing that can be
+# seen to happen.
+for index in 1 2; do
+    sed -e "s/imported_0/imported_$index/" -e "s/Smoke Fixture/Smoke Fixture $index/" \
+        "$fixtures/data/cartridges/games/imported_0.json" \
+        >"$fixtures/data/cartridges/games/imported_$index.json"
+done
+
+socket="cartridges-smoke-$$"
+weston --backend=headless --width=1000 --height=700 --socket="$socket" \
+    >"$root/_build/smoke-weston.log" 2>&1 &
+weston=$!
+trap 'kill "$weston" 2>/dev/null || true' EXIT
+
+for _ in $(seq 50); do
+    [ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$socket" ] && break
+    sleep 0.1
+done
+[ -S "${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/$socket" ] ||
+    fail "weston did not start" "$root/_build/smoke-weston.log"
+
+# `GSK_RENDERER=cairo`: nothing here looks at a pixel, and the headless
+# compositor has no GPU to offer, which GTK otherwise says at length.
+glog="$root/_build/smoke-gamepad.log"
+set +e
+isolated 60 CRITICAL env GDK_BACKEND=wayland WAYLAND_DISPLAY="$socket" GSK_RENDERER=cairo \
+    /usr/bin/python3 "$root/tests/gamepad_window.py" >"$glog" 2>&1
+gstatus=$?
+set -e
+
+[ "$gstatus" -ne 0 ] && fail "controller navigation failed (exit $gstatus)" "$glog" "$applog"
+
+# One line is expected and is not ours: a headless Weston has no seat, and an
+# autohide popover asks GDK to release a grab it could never take. Anything
+# else at that level is a real one.
+grep -v "gdk_seat_ungrab: assertion 'GDK_IS_SEAT (seat)' failed" "$glog" |
+    grep -q "Traceback\|CRITICAL" && fail "unhandled error under the controller" "$glog"
+
+echo "smoke: options menu opens, moves and closes from a controller"
 exit 0

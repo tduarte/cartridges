@@ -167,13 +167,23 @@ and needs a display:
 tests/smoke.sh
 ```
 
-It runs two stages. First `--gapplication-service`, which reaches `do_startup`
+It runs three stages. First `--gapplication-service`, which reaches `do_startup`
 — where `sources.load()` runs and where a single bad importer takes the whole
 app down — without presenting a window. Then `tests/smoke_window.py`, which
 builds the real `Window` through the real `Application` and destroys it without
 presenting it. **The second stage is the only check that a `.blp` still matches
 the `Gtk.Template.Child` declarations in Python**; a mismatch is a runtime
 `Gtk-CRITICAL` plus a `None` child, invisible to every other gate.
+
+The third stage is `tests/gamepad_window.py`, and it is the only one that
+presents the window — on a headless Weston the script starts for it, so it still
+never appears on the developer's screen. It hands `Gamepad` the button codes a
+controller would send and follows the focus through a game's options menu.
+None of that can be asked of an unpresented window: the grid makes no children
+until it is allocated, and where the focus lands when a popover opens or closes
+is decided by GTK as it happens. Without `weston` the stage is skipped, and says
+so. One `Gdk-CRITICAL` is filtered out of its log by name — a headless Weston
+has no seat, and an autohide popover asks GDK to release a grab it never had.
 
 The GNOME Shell search provider is a third process again, and has its own
 script. It needs no display and no Shell restart:
@@ -700,10 +710,30 @@ rather than a supported path.
 
 Controller input is forwarded to whatever holds focus: a widget opts in by
 mixing in `GamepadNavigable` and overriding `move_focus()`,
-`activate_button_pressed()`, `return_button_pressed()` or
-`search_button_pressed()`. Under that, it reimplements grid/sidebar focus
-navigation by hand on top of `child_focus()` and `keynav_failed()`, and is the
-most fragile part of the codebase.
+`activate_button_pressed()`, `return_button_pressed()`,
+`search_button_pressed()` or `options_button_pressed()`. Under that, it
+reimplements grid/sidebar focus navigation by hand on top of `child_focus()` and
+`keynav_failed()`, and is the most fragile part of the codebase.
+
+The options button — Start, Menu, Options or +, evdev's `BTN_START` — opens the
+focused game's menu through `GameItem.toggle_options()`. Three things there are
+each load-bearing, and `tests/gamepad_window.py` fails without any one of them:
+
+- **The focus has to be put into the popover by hand.** One opened with no
+  pointer and no key press is left without it, so every direction walks the
+  grid behind an open menu.
+- **`move_focus()` asks `Window.move_popover_focus()` first.** `child_focus()`
+  on the page happens to move through an open menu too, but it cannot wrap, and
+  the "up from the first row goes to the search entry" rule fires from inside
+  the menu, because a menu entry also has the grid for an ancestor.
+- **The focus goes back to the grid's child before `CollectionsBox.finish()`
+  runs**, not after. `finish()` removes the collection buttons, and when one of
+  them had the focus GTK moves it to the next thing in tab order: the next game.
+
+A popover's parent chain runs through the widget it is attached to, so
+`get_gamepad_navigable_ancestor()` finds the page from inside one, and a menu
+needs no mixin of its own. Dialogs are another matter: `Preferences` and the
+collection editor are separate roots and take no controller input at all.
 
 ## Conventions
 
@@ -760,7 +790,12 @@ Verified missing or unwired — check before assuming a feature works:
   code still has `win32`/`darwin` branches, but there is no build path for
   those platforms.
 - `GameItem._reveal_buttons` needs a pointer, so the per-game options menu is
-  unreachable by keyboard or gamepad.
+  unreachable from the keyboard. A controller opens it with its options button;
+  nothing is bound for a key.
+- Controller support stops at the window's own pages. Dialogs (preferences, the
+  collection editor, "New Collection" from a game's menu) take no controller
+  input, nothing on screen says which button does what, and the button codes in
+  `gamepads.py` are fixed.
 - An edit to a scanned game is lost if v2.x saves that game afterwards: it
   drops the `edited` key it does not know — see "Persistence".
 
